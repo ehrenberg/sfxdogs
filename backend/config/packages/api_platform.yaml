@@ -1,0 +1,19 @@
+api_platform:
+    title: SFX Dogs API
+    version: '%app.version%'
+    mapping:
+        paths:
+            - '%kernel.project_dir%/src'
+    formats:
+        json: ['application/json']
+    docs_formats:
+        jsonopenapi: ['application/vnd.openapi+json']
+    error_formats:
+        jsonproblem: ['application/problem+json']
+    enable_entrypoint: false
+    enable_swagger_ui: false
+    enable_re_doc: false
+    defaults:
+        stateless: true
+        cache_headers:
+            vary: ['Content-Type', 'Authorization', 'Origin']
