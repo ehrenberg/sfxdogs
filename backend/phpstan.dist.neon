@@ -1,0 +1,18 @@
+parameters:
+    level: max
+    paths:
+        - bin/console
+        - config
+        - migrations
+        - public
+        - src
+        - tests
+        - tools
+        - .php-cs-fixer.dist.php
+        - rector.php
+    excludePaths:
+        - config/reference.php
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tools/phpstan/object-manager.php
