@@ -4,8 +4,12 @@ title = "SFX Dogs"
 useDefault = true
 
 [allowlist]
-description = "Binärdateien und Lockfiles"
+description = "Binärdateien, Lockfiles, fremde Pakete und erzeugte Ordner"
 paths = [
+  '''(^|/)backend/vendor/''',
+  '''(^|/)backend/var/''',
+  '''(^|/)frontend/node_modules/''',
+  '''(^|/)frontend/dist/''',
   '''design/fonts/.*\.woff2$''',
   '''(^|/)package-lock\.json$''',
   '''(^|/)composer\.lock$''',
