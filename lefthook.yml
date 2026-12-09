@@ -4,61 +4,52 @@ pre-commit:
     gitleaks:
       run: gitleaks git --staged --redact --no-banner
     prettier:
-      root: frontend/
-      glob: "*.{ts,vue,js,mjs,json,css,md,yml,yaml}"
+      glob: "frontend/**/*"
       skip:
-        - run: test ! -f frontend/package.json
-      run: npx --no -- prettier --check {staged_files}
+        - run: test ! -d frontend/node_modules
+      run: docker compose run --rm -T --no-deps node npm run format:check
     eslint:
-      root: frontend/
-      glob: "*.{ts,vue,js,mjs}"
+      glob: "frontend/**/*.{ts,vue,js,mjs}"
       skip:
-        - run: test ! -f frontend/package.json
-      run: npx --no -- eslint {staged_files}
+        - run: test ! -d frontend/node_modules
+      run: docker compose run --rm -T --no-deps node npm run lint
     php-cs-fixer:
-      root: backend/
-      glob: "*.php"
+      glob: "backend/**/*.php"
       skip:
-        - run: test ! -f backend/composer.json
-      run: vendor/bin/php-cs-fixer check --diff {staged_files}
+        - run: test ! -d backend/vendor
+      run: docker compose run --rm -T --no-deps php composer run cs:check
 
 commit-msg:
   commands:
     commitlint:
       skip:
-        - run: test ! -f frontend/package.json
-      run: cd frontend && npx --no -- commitlint --edit "../{1}"
+        - run: test ! -d frontend/node_modules
+      run: docker compose run --rm -T --no-deps node npx --no -- commitlint < {1}
 
 pre-push:
   parallel: true
   commands:
     phpstan:
-      root: backend/
       skip:
-        - run: test ! -f backend/composer.json
-      run: vendor/bin/phpstan analyse --no-progress
+        - run: test ! -d backend/vendor
+      run: docker compose run --rm -T --no-deps php composer run stan
     phpunit:
-      root: backend/
       skip:
-        - run: test ! -f backend/composer.json
-      run: vendor/bin/phpunit --testsuite unit
+        - run: test ! -d backend/vendor
+      run: docker compose run --rm -T --no-deps php composer run test:unit
     composer-audit:
-      root: backend/
       skip:
-        - run: test ! -f backend/composer.json
-      run: composer audit
+        - run: test ! -d backend/vendor
+      run: docker compose run --rm -T --no-deps php composer audit
     vue-tsc:
-      root: frontend/
       skip:
-        - run: test ! -f frontend/package.json
-      run: npx --no -- vue-tsc --noEmit
+        - run: test ! -d frontend/node_modules
+      run: docker compose run --rm -T --no-deps node npm run typecheck
     vitest:
-      root: frontend/
       skip:
-        - run: test ! -f frontend/package.json
-      run: npx --no -- vitest run
+        - run: test ! -d frontend/node_modules
+      run: docker compose run --rm -T --no-deps node npm run test
     npm-audit:
-      root: frontend/
       skip:
-        - run: test ! -f frontend/package.json
-      run: npm audit --audit-level=high
+        - run: test ! -d frontend/node_modules
+      run: docker compose run --rm -T --no-deps node npm audit --audit-level=high
