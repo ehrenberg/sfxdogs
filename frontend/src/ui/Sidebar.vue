@@ -1,0 +1,86 @@
+<script setup lang="ts">
+import { RouterLink } from 'vue-router'
+import appIcon from '@design/logos/app-icon.svg'
+import SfxIcon from './SfxIcon.vue'
+import type { NavItem } from './navItem'
+
+defineProps<{
+  items: readonly NavItem[]
+  label: string
+  appName: string
+}>()
+</script>
+
+<template>
+  <aside class="sidebar">
+    <p class="sidebar__brand">
+      <img class="sidebar__logo" :src="appIcon" alt="" width="44" height="44" />
+      <span>{{ appName }}</span>
+    </p>
+    <nav :aria-label="label">
+      <ul class="sidebar__list">
+        <li v-for="item in items" :key="item.path">
+          <RouterLink class="sidebar__link" :to="item.path">
+            <SfxIcon :name="item.icon" />
+            <span>{{ item.label }}</span>
+          </RouterLink>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+</template>
+
+<style scoped>
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: var(--sidebar-width);
+  padding: var(--space-6) var(--space-4);
+  background: var(--leash);
+  color: var(--on-dark);
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-2);
+  font: 800 1.625rem/1 var(--font-display);
+}
+
+.sidebar__logo {
+  display: block;
+}
+
+.sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--on-dark);
+  font: 800 1rem/1 var(--font-text);
+  text-decoration: none;
+}
+
+.sidebar__link[aria-current='page'] {
+  background: var(--sun);
+  color: var(--leash);
+}
+
+.sidebar__link:focus-visible {
+  outline-color: var(--on-dark);
+}
+</style>
