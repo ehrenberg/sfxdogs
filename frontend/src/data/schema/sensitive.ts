@@ -1,0 +1,35 @@
+import type { TableName } from './entities'
+import type { FieldsOf, TagGroup } from './records'
+
+export type SensitivityCondition = 'always' | 'whenTagGroupIsSensitive'
+
+export type SensitiveFieldMap = {
+  readonly [Table in TableName]: {
+    readonly [Field in keyof FieldsOf<Table>]?: SensitivityCondition
+  }
+}
+
+export const sensitiveFields = {
+  dogs: {},
+  walks: {},
+  taskChecks: {},
+  moments: {},
+  firstTimes: { note: 'always' },
+  topics: {},
+  methods: {},
+  tasks: {},
+  tags: { name: 'whenTagGroupIsSensitive' },
+  walkTags: { tagId: 'whenTagGroupIsSensitive' },
+  notes: { text: 'always' },
+  affirmations: {},
+  inboxItems: {},
+  settings: {},
+} as const satisfies SensitiveFieldMap
+
+export const sensitiveTagGroups = ['ich', 'hund'] as const satisfies readonly TagGroup[]
+
+export type SensitiveTagGroup = (typeof sensitiveTagGroups)[number]
+
+export function isSensitiveTagGroup(group: TagGroup): group is SensitiveTagGroup {
+  return sensitiveTagGroups.some((sensitive) => sensitive === group)
+}
