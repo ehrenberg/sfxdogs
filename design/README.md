@@ -42,7 +42,7 @@ Linien SVG, 24er Raster, Strich 2, runde Enden, `currentColor`. Die Dateien unte
 
 ## Logo
 
-Gewählt ist Variante B, der Funkenhund: Hundekopf in `leash`, Ohren in `spark`, Funken in `dusk`. Wortmarke „SFX Dogs“ in Baloo 2 800, „Dogs“ in `spark`. Auf `leash` wird „Dogs“ `#ff8a6a` für genug Kontrast.
+Gewählt ist Variante B, der Funkenhund: Hundekopf in `leash`, Ohren in `spark`, Funken in `dusk`. Wortmarke „SFX Dogs“ in Baloo 2 800, „Dogs“ in `spark`. Auf `leash` wird „Dogs“ `#ff8a6a` für genug Kontrast. Dafür gibt es das Token `spark-on-dark`.
 
 ## Komponenten
 
