@@ -92,6 +92,7 @@ Hier besonders sorgfältig arbeiten und Basti im PR ausdrücklich darauf hinweis
 
 | Pfad | Inhalt |
 | --- | --- |
+| `docs/stand.md` | Wo die Arbeit steht und womit die nächste Sitzung beginnt. Zuerst lesen |
 | `docs/architektur.md` | Technischer Plan, laufend aktuell |
 | `docs/roadmap.md` | Phasen und Epics mit Aufwand |
 | `docs/offene-fragen.md` | Was Basti noch entscheiden muss |
