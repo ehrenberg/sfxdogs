@@ -86,6 +86,18 @@ Bewusste Abweichungen von den Entwürfen, alle noch ungeprüft im Browser und vo
 - Die Steine im Spazierweg sind nicht antippbar, weil 14 Steine auf 358px keine 44px Ziele ergeben.
 - Radien und Abstände sind auf die nächsten Tokens gerundet.
 
+## Auf GitHub
+
+| Zweig | Inhalt |
+| --- | --- |
+| `chore/aufbau-stand` | Der lokale Stand von `develop` am Ende der ersten Sitzung: E1, E2, E3 und die Doku |
+| `feat/e5-datenschicht` | Zwischenstand der Datenschicht |
+| `feat/e6-ui-bausteine` | Zwischenstand der UI Bausteine |
+
+`origin/develop` steht noch auf dem ersten Commit. Claude Code darf nicht direkt auf `develop` pushen, das sperrt `.claude/settings.json`. Basti kann den Stand mit `git push origin develop` hochladen. Dafür gilt die Branch Protection auf `develop` nicht mehr für Admins. Auf `main` gilt sie weiter für alle. PR 4 ist geschlossen, sein Inhalt steckt in `chore/aufbau-stand`.
+
+Vor der nächsten Sitzung: `git fetch`, dann prüfen, ob lokales `develop` und `origin/develop` gleich sind.
+
 ## Nächste Schritte
 
 1. E5 auf `feat/e5-datenschicht` abschließen, mit Tests zuerst für das, was schon geschrieben ist. Dann nach `develop`.
