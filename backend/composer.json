@@ -88,15 +88,15 @@
         "cs:check": "php-cs-fixer check --diff",
         "cs:fix": "php-cs-fixer fix",
         "stan": [
-            "@php bin/console cache:warmup --env=dev --no-interaction",
+            "@php bin/console cache:warmup --env=test --no-interaction",
             "phpstan analyse --no-progress --memory-limit=1G"
         ],
         "rector:check": [
-            "@php bin/console cache:warmup --env=dev --no-interaction",
+            "@php bin/console cache:warmup --env=test --no-interaction",
             "rector process --dry-run --no-progress-bar"
         ],
         "rector:fix": [
-            "@php bin/console cache:warmup --env=dev --no-interaction",
+            "@php bin/console cache:warmup --env=test --no-interaction",
             "rector process --no-progress-bar"
         ],
         "test:db": [

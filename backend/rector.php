@@ -19,7 +19,7 @@ return RectorConfig::configure()
         __DIR__ . '/config/reference.php',
     ])
     ->withCache(__DIR__ . '/var/cache/rector')
-    ->withSymfonyContainerXml(__DIR__ . '/var/cache/dev/App_KernelDevDebugContainer.xml')
+    ->withSymfonyContainerXml(__DIR__ . '/var/cache/test/App_KernelTestDebugContainer.xml')
     ->withPhpSets(php85: true)
     ->withComposerBased(doctrine: true, phpunit: true, symfony: true)
     ->withAttributesSets()

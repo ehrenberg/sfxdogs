@@ -50,5 +50,8 @@ Starten: `docker compose up php db`, danach antwortet `http://localhost:8000/api
 - Entitäten liegen in `src/<Modul>/Entity/`. Doctrine und API Platform lesen ganz `src/`.
 - Eigene Controller bekommen das Präfix `/api` aus `config/routes.yaml`. Die Route nennt nur den Rest, zum Beispiel `/health`.
 - Fehler unter `/api` wandelt `src/Shared/Problem/ProblemResponseListener.php` in RFC 7807. Ressourcen von API Platform behandelt API Platform selbst.
+- Ein `detail` bekommt nur, wer `App\Shared\Problem\ProblemException` wirft. Meldungen aus dem Framework gehen nie nach außen.
+- `tests/Integration/Shared/Logging/LogPrivacyTest.php` prüft, dass Logs weder IP noch Inhalte der Anfrage enthalten. Neue Logzeilen müssen diesen Test bestehen.
+- PHPStan und Rector lesen den Container der Umgebung `test`.
 - Tests liegen in `tests/Unit/` und `tests/Integration/` und spiegeln die Module. Jede Testklasse nennt mit `#[CoversClass]`, was sie abdeckt.
 - Rezepte von Symfony Flex bringen Kommentare mit. Die löschst du nach jedem `composer require`.
