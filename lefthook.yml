@@ -1,0 +1,64 @@
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks git --staged --redact --no-banner
+    prettier:
+      root: frontend/
+      glob: "*.{ts,vue,js,mjs,json,css,md,yml,yaml}"
+      skip:
+        - run: test ! -f frontend/package.json
+      run: npx --no -- prettier --check {staged_files}
+    eslint:
+      root: frontend/
+      glob: "*.{ts,vue,js,mjs}"
+      skip:
+        - run: test ! -f frontend/package.json
+      run: npx --no -- eslint {staged_files}
+    php-cs-fixer:
+      root: backend/
+      glob: "*.php"
+      skip:
+        - run: test ! -f backend/composer.json
+      run: vendor/bin/php-cs-fixer check --diff {staged_files}
+
+commit-msg:
+  commands:
+    commitlint:
+      skip:
+        - run: test ! -f frontend/package.json
+      run: cd frontend && npx --no -- commitlint --edit "../{1}"
+
+pre-push:
+  parallel: true
+  commands:
+    phpstan:
+      root: backend/
+      skip:
+        - run: test ! -f backend/composer.json
+      run: vendor/bin/phpstan analyse --no-progress
+    phpunit:
+      root: backend/
+      skip:
+        - run: test ! -f backend/composer.json
+      run: vendor/bin/phpunit --testsuite unit
+    composer-audit:
+      root: backend/
+      skip:
+        - run: test ! -f backend/composer.json
+      run: composer audit
+    vue-tsc:
+      root: frontend/
+      skip:
+        - run: test ! -f frontend/package.json
+      run: npx --no -- vue-tsc --noEmit
+    vitest:
+      root: frontend/
+      skip:
+        - run: test ! -f frontend/package.json
+      run: npx --no -- vitest run
+    npm-audit:
+      root: frontend/
+      skip:
+        - run: test ! -f frontend/package.json
+      run: npm audit --audit-level=high

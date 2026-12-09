@@ -1,0 +1,50 @@
+body { margin: 0; font-family: var(--font-text); background: var(--sun); color: var(--leash); font-size: 16px; line-height: 1.45; }
+.sfx-stage { padding: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.sfx-stage--col { flex-direction: column; align-items: stretch; }
+.sfx-stage--card { background: var(--card); }
+.sfx-btn { font: 800 17px/1 var(--font-text); min-height: var(--touch-min); padding: 0 var(--space-4); border-radius: var(--radius-lg); border: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); cursor: pointer; text-decoration: none; }
+.sfx-btn--main { min-height: var(--touch-main); padding: 0 22px; }
+.sfx-btn--primary { background: var(--leash); color: var(--on-dark); }
+.sfx-btn--spark { background: var(--spark-strong); color: var(--white); }
+.sfx-btn--soft { background: var(--card); color: var(--leash); }
+.sfx-btn--ghost { background: transparent; color: var(--leash); box-shadow: inset 0 0 0 2px var(--leash); }
+.sfx-btn--float { box-shadow: var(--shadow-float); }
+.sfx-btn--icon { width: var(--touch-min); padding: 0; border-radius: var(--radius-md); }
+.sfx-btn:focus-visible, .sfx-chip:focus-visible, .sfx-field:focus-visible, .sfx-switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sfx-btn[disabled] { opacity: .45; cursor: default; }
+.sfx-dog { min-height: var(--touch-min); padding: 0 14px; border-radius: var(--radius-pill); border: 0; background: var(--leash); color: var(--on-dark); font: 800 15px var(--font-text); display: inline-flex; align-items: center; gap: 6px; }
+.sfx-card { background: var(--card); border-radius: var(--radius-xl); padding: var(--space-4); }
+.sfx-card--entry { border-radius: var(--radius-lg); padding: 12px 14px; }
+.sfx-meta { font-size: 14px; line-height: 20px; font-weight: 700; color: var(--muted); }
+.sfx-affirm { background: var(--dusk); color: var(--white); border-radius: var(--radius-xl); padding: var(--space-4); display: flex; gap: var(--space-3); align-items: center; justify-content: space-between; }
+.sfx-affirm p { margin: 0; font: 600 19px/1.2 var(--font-display); }
+.sfx-chip { min-height: var(--touch-min); padding: 0 14px; border-radius: var(--radius-pill); border: 2px solid var(--line-strong); background: var(--card); color: var(--leash); font: 700 15px var(--font-text); display: inline-flex; align-items: center; gap: var(--space-1); }
+.sfx-chip[aria-pressed="true"] { background: var(--leash); border-color: var(--leash); color: var(--on-dark); }
+.sfx-chip--add { border-style: dashed; }
+.sfx-counter { border-radius: var(--radius-xl); padding: 12px; display: flex; flex-direction: column; gap: var(--space-2); align-items: center; text-align: center; }
+.sfx-counter--ok { background: var(--spark-strong); color: var(--white); }
+.sfx-counter--away { background: var(--dusk); color: var(--white); }
+.sfx-counter--calm { background: var(--calm); color: var(--leash); }
+.sfx-counter b { font: 800 44px/1 var(--font-display); }
+.sfx-counter small { font: 800 14px var(--font-text); }
+.sfx-task { background: var(--card); border-radius: var(--radius-lg); padding: 8px 8px 8px 14px; display: flex; align-items: center; gap: var(--space-2); }
+.sfx-task span { flex: 1; font-weight: 700; }
+.sfx-yn { width: var(--touch-min); height: var(--touch-min); border-radius: var(--radius-md); border: 2px solid var(--line-strong); background: var(--card); color: var(--leash); display: inline-flex; align-items: center; justify-content: center; }
+.sfx-yn[aria-pressed="true"].is-yes { background: var(--spark-strong); border-color: var(--spark-strong); color: var(--white); }
+.sfx-yn[aria-pressed="true"].is-no { background: var(--calm); border-color: var(--leash); }
+.sfx-note { width: 150px; min-height: 130px; box-sizing: border-box; padding: 18px 14px 14px; box-shadow: var(--shadow-note); position: relative; font: 700 15px/1.3 var(--font-text); }
+.sfx-note::before { content: ""; position: absolute; top: -8px; left: 50%; width: 56px; height: 18px; margin-left: -28px; background: #ffffff99; transform: rotate(-3deg); }
+.sfx-note small { display: block; margin-top: var(--space-2); font: 800 12px var(--font-text); color: var(--muted); }
+.sfx-field { width: 100%; box-sizing: border-box; min-height: var(--touch-min); padding: 10px 14px; border-radius: var(--radius-md); border: 2px solid var(--line-strong); background: var(--card); color: var(--leash); font: 400 16px var(--font-text); }
+.sfx-label { display: block; font: 800 14px var(--font-text); margin-bottom: 6px; }
+.sfx-switch { width: 52px; height: 32px; border-radius: var(--radius-pill); border: 0; background: var(--line-strong); position: relative; padding: 0; }
+.sfx-switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--card); }
+.sfx-switch[aria-checked="true"] { background: var(--dusk); }
+.sfx-switch[aria-checked="true"]::after { left: 24px; }
+.sfx-nav { height: var(--nav-height); box-sizing: border-box; padding: 8px 8px 18px; background: var(--card); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.sfx-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: 800 12px var(--font-text); color: var(--leash); text-decoration: none; min-height: var(--touch-min); }
+.sfx-nav a[aria-current="page"] { color: var(--spark-strong); }
+.sfx-side { width: var(--sidebar-width); box-sizing: border-box; background: var(--leash); color: var(--on-dark); padding: var(--space-6) var(--space-4); display: flex; flex-direction: column; gap: 4px; }
+.sfx-side a { min-height: var(--touch-min); display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: var(--radius-md); color: var(--on-dark); text-decoration: none; font: 800 16px var(--font-text); }
+.sfx-side a[aria-current="page"] { background: var(--sun); color: var(--leash); }
+.sfx-tag-example { display: inline-block; font: 800 12px var(--font-text); color: var(--muted); border: 1.5px dashed var(--muted); border-radius: var(--radius-pill); padding: 2px 8px; }

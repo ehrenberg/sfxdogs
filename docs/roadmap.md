@@ -1,0 +1,63 @@
+# Roadmap
+
+Stand 9.12.2026. Aufwand in Personentagen (PT, 8 Stunden) von Basti mit Claude Code. Zum Vergleich steht der Aufwand ohne Claude Code dabei.
+
+Phase 1 mit Claude Code: 26 bis 45 PT. Alle drei Phasen: 45 bis 80 PT.
+
+Nach E6 ist die App lokal nutzbar und kann mit ersten Haltern getestet werden.
+
+## Phase 1: lokale App, Konto und Sync
+
+| Epic | Inhalt | Mit Claude Code | Manuell | Stand |
+| --- | --- | --- | --- | --- |
+| E1 Repo und Qualität | Monorepo, Branch Protection, Lefthook, Gitleaks, Commitlint, CI Gerüst, Dependabot, CodeQL, CLAUDE.md, Skills | 1 bis 2 | 3 bis 5 | begonnen |
+| E2 Backend Gerüst | Symfony 7.4, API Platform, Doctrine, MariaDB lokal, PHPStan max, Rector, PHPUnit mit Test DB, Health Endpunkt | 1 bis 2 | 2 bis 3 | offen |
+| E3 Frontend Gerüst | Vite, Vue, TS strikt, Pinia, Router, Vitest, Playwright mit axe, PWA Grundlage, Schriften und Tokens | 2 bis 4 | 5 bis 8 | offen |
+| E4 Deploy Kette | Subdomain, SSH Key, release-please, Deploy per rsync, „Hallo SFX Dogs“ live | 1 bis 2 | 2 bis 3 | offen |
+| E5 Datenschicht | Dexie Schema, Sync Felder, Repositories, Export und Import JSON | 2 bis 3 | 4 bis 6 | offen |
+| E6 Kernfunktionen | Hunde und Umschalter, Heute mit Spazierweg und Affirmation, „Gut geklappt“, Schnellcheck, Details später, Erste Male | 4 bis 7 | 10 bis 15 | offen |
+| E7 Themen und Methoden | Themen, Methoden, Aufgaben (höchstens 3), Eingang, Web Share Target | 2 bis 4 | 5 bis 8 | offen |
+| E8 Fortschritt und Muster | Kennzahlen, Wochenbalken, Weißt du noch, Vergleiche, Muster aus Tags | 2 bis 3 | 5 bis 8 | offen |
+| E9 Feedback und Mini Fragen | API, Mail per Messenger, Honeypot, Rate Limit, Admin | 2 bis 3 | 4 bis 6 | offen |
+| E10 Konto und Login | Magic Link mit Code, Passkey, Sitzungen, Konto löschen | 2 bis 4 | 5 bis 8 | offen |
+| E11 Verschlüsselung und Sync | Schlüssel, Wiederherstellungscode, Push und Pull, Übernahme, Zusammenführen | 5 bis 8 | 10 bis 15 | offen |
+| E12 Start | Datenschutzerklärung, Sicherheits Header, Lasttest, Version 0.1.0 für Testnutzer | 2 bis 3 | 3 bis 5 | offen |
+
+## Phase 2: weitere Module
+
+| Epic | Inhalt | Mit Claude Code | Manuell |
+| --- | --- | --- | --- |
+| E13 Gesundheit | Tierarzt, Medikamente, Gewicht, Läufigkeit, Schmerzen, verschlüsselt | 2 bis 4 | 5 bis 8 |
+| E14 Hilfsmittel und Snacks | Zähler, Bewertung, Top Snacks | 1 bis 2 | 3 bis 5 |
+| E15 Unsere Woche | Karte als Bild für den Gruppenchat, Web Share | 1 bis 2 | 3 bis 5 |
+| E16 Lernen aus Eingaben | Opt in, wöchentlicher Upload, Zählung, Freigabe im Admin | 2 bis 4 | 5 bis 8 |
+
+## Phase 3: Trainer
+
+| Epic | Inhalt | Mit Claude Code | Manuell |
+| --- | --- | --- | --- |
+| E17 Freigabe pro Hund | Einladungslink, Rollen, Widerruf, Schlüsselteilung | 5 bis 8 | 10 bis 15 |
+| E18 Trainer Arbeitsbereich | Lesen, Kommentare, Pläne und Aufgaben | 4 bis 7 | 10 bis 15 |
+| E19 Kurse | Kursstruktur, Teilnehmer, Inhalte | 4 bis 8 | 10 bis 20 |
+
+Größte Unsicherheiten: E6 (Feinschliff auf echten Geräten) und E11 (Sync und Schlüssel auf iOS).
+
+## E1 im Detail
+
+Schon erledigt mit dem Grundgerüst:
+
+- [x] Monorepo Ordner, README, CLAUDE.md für Wurzel, Frontend und Backend
+- [x] Doku: Architektur, Roadmap, offene Fragen, erste ADRs
+- [x] Designsystem im Repo unter `design/`
+- [x] `.claude/settings.json` und Skills
+- [x] `.editorconfig`, `.gitignore`, `.gitattributes`, `lefthook.yml`, `.gitleaks.toml`
+- [x] PR Vorlage, Issue Vorlagen, Dependabot, CI mit Gitleaks
+- [x] Lokales git mit `main` und `develop`
+
+Noch offen:
+
+- [ ] GitHub Repo anlegen und als Remote eintragen
+- [ ] Branch Protection für `main` und `develop`: PR Pflicht, Checks grün, lineare Historie, Squash Merge
+- [ ] Commitlint in `frontend/` (entsteht mit E3) und Job in CI
+- [ ] CodeQL Workflow, sobald es TypeScript Code gibt
+- [ ] Lefthook Befehle für Frontend und Backend scharf schalten, sobald die Gerüste stehen

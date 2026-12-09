@@ -1,0 +1,12 @@
+title = "SFX Dogs"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Binärdateien und Lockfiles"
+paths = [
+  '''design/fonts/.*\.woff2$''',
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)composer\.lock$''',
+]
