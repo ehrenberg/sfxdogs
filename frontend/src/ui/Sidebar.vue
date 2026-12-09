@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 import appIcon from '@design/logos/app-icon.svg'
 import SfxIcon from './SfxIcon.vue'
+import WordMark from './WordMark.vue'
 import type { NavItem } from './navItem'
 
 defineProps<{
@@ -15,7 +16,7 @@ defineProps<{
   <aside class="sidebar">
     <p class="sidebar__brand">
       <img class="sidebar__logo" :src="appIcon" alt="" width="44" height="44" />
-      <span>{{ appName }}</span>
+      <WordMark :name="appName" on-dark />
     </p>
     <nav :aria-label="label">
       <ul class="sidebar__list">
@@ -27,6 +28,9 @@ defineProps<{
         </li>
       </ul>
     </nav>
+    <div v-if="$slots.footer" class="sidebar__footer">
+      <slot name="footer" />
+    </div>
   </aside>
 </template>
 
@@ -47,7 +51,7 @@ defineProps<{
   gap: var(--space-3);
   margin: 0;
   padding: 0 var(--space-2);
-  font: 800 1.625rem/1 var(--font-display);
+  font-size: 1.625rem;
 }
 
 .sidebar__logo {
@@ -82,5 +86,13 @@ defineProps<{
 
 .sidebar__link:focus-visible {
   outline-color: var(--on-dark);
+}
+
+.sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: auto;
 }
 </style>
