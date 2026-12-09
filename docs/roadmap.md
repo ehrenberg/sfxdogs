@@ -11,7 +11,7 @@ Nach E6 ist die App lokal nutzbar und kann mit ersten Haltern getestet werden.
 | Epic | Inhalt | Mit Claude Code | Manuell | Stand |
 | --- | --- | --- | --- | --- |
 | E1 Repo und Qualität | Monorepo, Branch Protection, Lefthook, Gitleaks, Commitlint, CI Gerüst, Dependabot, CodeQL, CLAUDE.md, Skills | 1 bis 2 | 3 bis 5 | begonnen |
-| E2 Backend Gerüst | Symfony 7.4, API Platform, Doctrine, MariaDB lokal, PHPStan max, Rector, PHPUnit mit Test DB, Health Endpunkt | 1 bis 2 | 2 bis 3 | offen |
+| E2 Backend Gerüst | Symfony 7.4, API Platform, Doctrine, MariaDB lokal, PHPStan max, Rector, PHPUnit mit Test DB, Health Endpunkt | 1 bis 2 | 2 bis 3 | fertig |
 | E3 Frontend Gerüst | Vite, Vue, TS strikt, Pinia, Router, Vitest, Playwright mit axe, PWA Grundlage, Schriften und Tokens | 2 bis 4 | 5 bis 8 | fertig |
 | E4 Deploy Kette | Subdomain, SSH Key, release-please, Deploy per rsync, „Hallo SFX Dogs“ live | 1 bis 2 | 2 bis 3 | offen |
 | E5 Datenschicht | Dexie Schema, Sync Felder, Repositories, Export und Import JSON | 2 bis 3 | 4 bis 6 | offen |
@@ -65,5 +65,5 @@ Noch offen:
 - [ ] Commitlint als Job in CI
 - [ ] CodeQL Workflow, sobald es TypeScript Code gibt
 - [x] Lefthook Befehle für das Frontend laufen in Docker
-- [ ] Lefthook Befehle für das Backend prüfen, sobald E2 steht
+- [x] Lefthook Befehle für das Backend laufen in Docker
 - [ ] CI Jobs für Frontend, Backend und E2E. Zurückgestellt, die Aufbauphase läuft lokal

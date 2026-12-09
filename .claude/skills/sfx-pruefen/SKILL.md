@@ -11,12 +11,8 @@ Prüfe alles, was die CI auch prüft. Erst wenn alles grün ist, gilt eine Aufga
 
 1. `git status` und `git diff --stat`: Welche Seiten sind betroffen?
 2. Immer: `gitleaks git --staged --redact --no-banner` und `gitleaks dir . --redact --no-banner`.
-3. Backend, wenn `backend/` betroffen ist, im Ordner `backend/`:
-   - `vendor/bin/php-cs-fixer check --diff`
-   - `vendor/bin/phpstan analyse --no-progress`
-   - `vendor/bin/rector process --dry-run`
-   - `vendor/bin/phpunit` mit Abdeckung, mindestens 80 %
-   - `composer audit`
+3. Backend, wenn `backend/` betroffen ist, aus dem Wurzelordner in Docker:
+   - `docker compose run --rm -T php composer run check` (PHP CS Fixer, PHPStan max, Rector, PHPUnit gegen MariaDB mit Abdeckung mindestens 80 %, composer audit)
 4. Frontend, wenn `frontend/` betroffen ist, aus dem Wurzelordner in Docker:
    - `docker compose run --rm -T --no-deps node npm run check` (Prettier, ESLint, vue-tsc, Vitest mit Abdeckung mindestens 80 %, Build)
    - `docker compose run --rm -T e2e npm run e2e` (Playwright in fünf Projekten, axe auf jeder Seite)
@@ -27,8 +23,6 @@ Prüfe alles, was die CI auch prüft. Erst wenn alles grün ist, gilt eine Aufga
    - keine Bindestriche oder Gedankenstriche in UI Texten und Doku
    - keine externen URLs zur Laufzeit, keine CDNs
    - keine fest eingetragenen Farbwerte außerhalb von `design/`
-
-Sobald das Backend Gerüst steht, ersetze die Befehle für das Backend durch die `composer run` Skripte in Docker.
 
 ## Fehler
 

@@ -113,5 +113,8 @@ Alles läuft in Docker aus dem Wurzelordner. Auf dem Rechner selbst gibt es kein
 | Frontend: alles prüfen | `docker compose run --rm node npm run check` |
 | Frontend: E2E mit axe | `docker compose run --rm e2e npm run e2e` |
 | Frontend: Audit | `docker compose run --rm node npm audit --audit-level=high` |
+| Backend: Abhängigkeiten | `docker compose run --rm php composer install` |
+| Backend: starten | `docker compose up php db`, dann http://localhost:8000/api/health |
+| Backend: alles prüfen | `docker compose run --rm php composer run check` |
 
-Einzelne Skripte im Frontend: `format`, `format:check`, `lint`, `typecheck`, `test`, `test:watch`, `build`, `preview`, `e2e`. Die Befehle für das Backend folgen mit E2.
+Einzelne Skripte im Frontend: `format`, `format:check`, `lint`, `typecheck`, `test`, `test:watch`, `build`, `preview`, `e2e`. Im Backend: `cs:check`, `cs:fix`, `stan`, `rector:check`, `rector:fix`, `test`, `test:unit`.
