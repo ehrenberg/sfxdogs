@@ -12,6 +12,8 @@ Thumbs.db
 *.swp
 
 .claude/settings.local.json
+.claude/settings.local.json.tmp.*
+.claude/worktrees/
 
 node_modules/
 frontend/dist/

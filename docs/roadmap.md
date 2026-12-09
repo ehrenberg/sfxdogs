@@ -58,8 +58,9 @@ Noch offen:
 
 - [x] GitHub Repo anlegen und als Remote eintragen: https://github.com/ehrenberg/sfxdogs
 - [x] Lizenz MIT und lokale Umgebung mit Docker Compose
-- [ ] Erster Push von `main` und `develop` durch Basti
-- [ ] Branch Protection für `main` und `develop`: PR Pflicht, Checks grün, lineare Historie, Squash Merge
+- [x] Erster Push von `main` und `develop` durch Basti
+- [x] Branch Protection für `main` und `develop`: PR Pflicht, Check `gitleaks` grün, lineare Historie, gilt auch für Admins. Merge nur als Squash oder Rebase. `develop` ist der Standardzweig
+- [ ] Weitere Pflichtchecks eintragen, sobald die Jobs für Backend, Frontend und E2E laufen
 - [ ] Commitlint in `frontend/` (entsteht mit E3) und Job in CI
 - [ ] CodeQL Workflow, sobald es TypeScript Code gibt
 - [ ] Lefthook Befehle für Frontend und Backend scharf schalten, sobald die Gerüste stehen
