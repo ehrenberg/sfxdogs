@@ -30,6 +30,19 @@ Leitlinien:
 
 Die Document Root der Subdomain zeigt auf `backend/public/` im App Ordner. Symfony liefert dort auch die gebaute PWA aus.
 
+## Lokale Umgebung
+
+**Entschieden.** Lokal läuft alles in Docker Compose, siehe ADR 0008. Der Server bleibt ohne Docker.
+
+| Dienst | Image | Aufgabe |
+| --- | --- | --- |
+| `php` | PHP 8.5 CLI mit Composer, aus `backend/docker/` | Symfony, Prüfungen und Tests des Backends |
+| `db` | MariaDB 11.8 | Datenbank für Entwicklung und Tests |
+| `node` | Node 24 | Vite, Prüfungen und Unit Tests des Frontends |
+| `e2e` | Playwright | E2E Tests mit axe in allen Browsern |
+
+`compose.yaml` im Wurzelordner bindet `backend/compose.yaml` und `frontend/compose.yaml` ein. Befehle laufen über `docker compose run --rm <dienst> <befehl>`.
+
 ## Repo Struktur
 
 **Entschieden.**
@@ -42,6 +55,7 @@ design/      Designsystem
 docs/        Architektur, Roadmap, ADRs, offene Fragen
 .claude/     Einstellungen und Skills für Claude Code
 .github/     Workflows, Vorlagen, Dependabot
+compose.yaml Lokale Umgebung mit Docker
 ```
 
 - Ordner innen sind nach Fachlichkeit geschnitten, nicht nach Technik.

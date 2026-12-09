@@ -17,13 +17,12 @@ Diese Punkte entscheidet Basti. Bis dahin nichts dazu bauen, was sich schwer zur
 - [ ] Sync wie vorgeschlagen: generische Tabelle `sync_record`, neuestes `updatedAt` gewinnt?
 - [ ] Admin Dashboard mit EasyAdmin oder schlank im Vue Frontend?
 - [ ] Releases mit release-please?
-- [ ] Unterstützt das netcup Paket PHP 8.5 schon, und läuft MariaDB oder MySQL in welcher Version? Davon hängt die Version in CI ab.
+- [ ] Unterstützt das netcup Paket PHP 8.5 schon, und läuft MariaDB oder MySQL in welcher Version? Davon hängt die Version in CI ab. Bis dahin laufen lokal und in CI PHP 8.5 und MariaDB 11.8.
 - [ ] Mailversand über das Postfach bei netcup oder einen eigenen SMTP Dienst? Magic Links dürfen nicht im Spam landen.
 
 ## Organisation
 
-- [ ] Lizenz: privat, Open Source (zum Beispiel AGPL) oder später?
-- [ ] GitHub Repo: Name und Sichtbarkeit?
+- [ ] Bestätigen: MIT als Lizenz (ADR 0007). Sie verlangt die Nennung, erlaubt aber geschlossene Ableger. Die AGPL würde das verhindern.
 - [ ] Name „SFX Dogs“: Namensprüfung (Marke, Domain, App Stores) noch offen.
 - [ ] Subdomain `sfxdogs.bastianswelt.de` und SSH Key für den Deploy anlegen.
 

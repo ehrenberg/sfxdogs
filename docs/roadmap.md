@@ -56,7 +56,9 @@ Schon erledigt mit dem Grundgerüst:
 
 Noch offen:
 
-- [ ] GitHub Repo anlegen und als Remote eintragen
+- [x] GitHub Repo anlegen und als Remote eintragen: https://github.com/ehrenberg/sfxdogs
+- [x] Lizenz MIT und lokale Umgebung mit Docker Compose
+- [ ] Erster Push von `main` und `develop` durch Basti
 - [ ] Branch Protection für `main` und `develop`: PR Pflicht, Checks grün, lineare Historie, Squash Merge
 - [ ] Commitlint in `frontend/` (entsteht mit E3) und Job in CI
 - [ ] CodeQL Workflow, sobald es TypeScript Code gibt

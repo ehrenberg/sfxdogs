@@ -1,0 +1,5 @@
+name: sfxdogs
+
+include:
+  - backend/compose.yaml
+  - frontend/compose.yaml

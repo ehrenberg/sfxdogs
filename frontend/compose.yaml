@@ -1,0 +1,12 @@
+services:
+  node:
+    image: node:24-alpine
+    user: "1000:1000"
+    working_dir: /app/frontend
+    environment:
+      npm_config_cache: /tmp/npm
+    volumes:
+      - ..:/app
+    ports:
+      - "127.0.0.1:5173:5173"
+    command: npm run dev -- --host 0.0.0.0

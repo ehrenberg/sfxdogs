@@ -31,3 +31,5 @@ Was wird leichter, was schwerer?
 | 0004 | Kein Staging, einfaches rsync Deploy | Entschieden |
 | 0005 | Umsetzung mit Claude Code | Entschieden |
 | 0006 | Keine KI, keine Fremdquellen zur Laufzeit | Entschieden |
+| 0007 | Öffentliches Repo unter MIT Lizenz | Entschieden |
+| 0008 | Lokale Entwicklung mit Docker | Entschieden |

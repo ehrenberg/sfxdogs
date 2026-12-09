@@ -15,7 +15,7 @@ Special Effects Dogs ist ein kostenloses Trainingstagebuch für Menschen mit rea
 ## Einstieg
 
 1. `CLAUDE.md` lesen. Dort stehen Regeln, Stack und Ablauf.
-2. Werkzeuge installieren: `git`, `lefthook`, `gitleaks`. Später PHP 8.5, Composer, Node 24 und MariaDB.
+2. Werkzeuge installieren: `git`, `docker` mit Compose, `lefthook`, `gitleaks`. PHP, Composer, Node und MariaDB laufen in Docker.
 3. Hooks aktivieren: `lefthook install`.
 4. Nächste Schritte stehen in `docs/roadmap.md` unter „E1 im Detail“.
 
@@ -24,6 +24,10 @@ Special Effects Dogs ist ein kostenloses Trainingstagebuch für Menschen mit rea
 - `main`: ausgelieferter Stand. Jedes Release deployt.
 - `develop`: Integration. Deployt nicht.
 - Arbeit läuft in `feat/...`, `fix/...`, `chore/...` oder `docs/...` und geht per PR nach `develop`.
+
+## Lizenz
+
+MIT, siehe `LICENSE`. Wer den Code nutzt, nennt Bastian Ehrenberg. Die Schriften unter `design/fonts/` stehen unter SIL OFL 1.1.
 
 ## Impressum
 
