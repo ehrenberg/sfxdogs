@@ -73,7 +73,7 @@ Domain: `sfxdogs.bastianswelt.de`. App und API liegen unter derselben Subdomain,
 6. PR nach `develop` mit der Vorlage aus `.github/`. Basti prüft und merged.
 7. `develop` geht per PR nach `main`, wenn ein Stand ausgeliefert wird.
 
-Aufbauphase, Stand 9.12.2026: Basti will derzeit nicht jeden Schritt freigeben. Claude Code plant selbst, hält Entscheidungen als ADR fest und merged die eigenen PRs nach `develop`, sobald alle Checks grün sind. Blocker, die nur Basti lösen kann, stehen in `docs/offene-fragen.md`. Sobald Basti das ändert, gilt wieder der Ablauf oben.
+Aufbauphase, Stand 9.12.2026: Basti will derzeit nicht jeden Schritt freigeben, und Pipelines sind vorerst egal. Claude Code plant selbst, hält Entscheidungen als ADR fest, arbeitet lokal auf Zweigen und führt sie lokal nach `develop` zusammen, sobald alle Prüfungen lokal grün sind. Gepusht wird erst, wenn Basti es sagt. Blocker, die nur Basti lösen kann, stehen in `docs/offene-fragen.md`. Sobald Basti das ändert, gilt wieder der Ablauf oben.
 
 Verboten: Push auf `main` oder `develop`, Force Push auf fremde Zweige, `--no-verify`, Tests überspringen oder abschwächen, um grün zu werden, PHPStan Baseline anlegen.
 
