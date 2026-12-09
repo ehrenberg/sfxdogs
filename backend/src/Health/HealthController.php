@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Health;
 
+use App\Shared\Problem\ProblemException;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DatabaseException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[AsController]
@@ -28,7 +29,7 @@ final readonly class HealthController
         try {
             $this->connection->executeQuery('SELECT 1');
         } catch (DatabaseException $exception) {
-            throw new ServiceUnavailableHttpException(null, 'Die Datenbank ist nicht erreichbar.', $exception);
+            throw new ProblemException(Response::HTTP_SERVICE_UNAVAILABLE, 'Die Datenbank ist nicht erreichbar.', $exception);
         }
 
         return new JsonResponse(['status' => 'ok', 'version' => $this->appVersion]);

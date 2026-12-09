@@ -43,8 +43,8 @@ final readonly class ProblemResponseListener
         $problem['title'] = Response::$statusTexts[$status] ?? 'Error';
         $problem['status'] = $status;
 
-        if ($exception instanceof HttpExceptionInterface && '' !== $exception->getMessage()) {
-            $problem['detail'] = $exception->getMessage();
+        if ($exception instanceof ProblemException) {
+            $problem['detail'] = $exception->detail();
         }
 
         $event->setResponse(new JsonResponse(

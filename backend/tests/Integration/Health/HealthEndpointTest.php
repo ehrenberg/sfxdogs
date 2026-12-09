@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Health;
 
 use App\Health\HealthController;
+use App\Shared\Problem\ProblemException;
 use App\Shared\Problem\ProblemResponseListener;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 #[CoversClass(HealthController::class)]
+#[CoversClass(ProblemException::class)]
 #[CoversClass(ProblemResponseListener::class)]
 final class HealthEndpointTest extends WebTestCase
 {
@@ -93,15 +95,19 @@ final class HealthEndpointTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request('GET', '/api/gibt-es-nicht');
+        $client->request('GET', '/api/gibt-es-nicht?geheim=abc123');
 
         $response = $client->getResponse();
-        $problem = json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        $inhalt = (string) $response->getContent();
+        $problem = json_decode($inhalt, true, flags: \JSON_THROW_ON_ERROR);
         self::assertSame(404, $response->getStatusCode());
         self::assertStringStartsWith('application/problem+json', (string) $response->headers->get('Content-Type'));
         self::assertIsArray($problem);
         self::assertSame(404, $problem['status'] ?? null);
         self::assertSame('Not Found', $problem['title'] ?? null);
+        self::assertArrayNotHasKey('detail', $problem);
+        self::assertStringNotContainsString('gibt-es-nicht', $inhalt);
+        self::assertStringNotContainsString('abc123', $inhalt);
     }
 
     private function trenneDieDatenbank(): void

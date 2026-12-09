@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Shared\Problem;
 
+use App\Shared\Problem\ProblemException;
 use App\Shared\Problem\ProblemResponseListener;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -14,12 +15,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
+#[CoversClass(ProblemException::class)]
 #[CoversClass(ProblemResponseListener::class)]
 final class ProblemResponseListenerTest extends TestCase
 {
-    public function testWandeltHttpFehlerInEinProblemMitStatusTitelUndDetail(): void
+    public function testWandeltEigeneProblemeInEineAntwortMitStatusTitelUndDetail(): void
     {
-        $event = $this->ereignis('/api/health', new TooManyRequestsHttpException(30, 'Bitte warte kurz.'));
+        $event = $this->ereignis('/api/health', new ProblemException(429, 'Bitte warte kurz.', null, ['Retry-After' => '30']));
 
         new ProblemResponseListener()($event);
 
@@ -34,6 +36,26 @@ final class ProblemResponseListenerTest extends TestCase
                 'title' => 'Too Many Requests',
                 'status' => 429,
                 'detail' => 'Bitte warte kurz.',
+            ],
+            json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR),
+        );
+    }
+
+    public function testGibtMeldungenFremderHttpFehlerNichtWeiter(): void
+    {
+        $event = $this->ereignis('/api/x', new TooManyRequestsHttpException(30, 'Meldung aus dem Framework mit /api/x'));
+
+        new ProblemResponseListener()($event);
+
+        $response = $event->getResponse();
+        self::assertInstanceOf(Response::class, $response);
+        self::assertSame(429, $response->getStatusCode());
+        self::assertSame('30', $response->headers->get('Retry-After'));
+        self::assertSame(
+            [
+                'type' => 'about:blank',
+                'title' => 'Too Many Requests',
+                'status' => 429,
             ],
             json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR),
         );
