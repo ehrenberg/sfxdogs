@@ -38,3 +38,27 @@ tests/
 - Barrierefreiheit: semantisches HTML, sichtbarer Fokus, Treffflächen ab 44px, `aria-live` für Zähler, `prefers-reduced-motion` beachten. Jede Seite hat einen Playwright Test mit axe.
 - Mobil zuerst ab 390px. Ab 960px Sidebar statt BottomNav.
 - Kein `any`, kein `@ts-ignore`, keine ESLint Ausnahmen ohne Rücksprache.
+
+## Befehle
+
+Alles läuft in Docker, gestartet im Wurzelordner des Repos. Nie das Node des Rechners nutzen.
+
+| Zweck                         | Befehl                                                      |
+| ----------------------------- | ----------------------------------------------------------- |
+| Abhängigkeiten installieren   | `docker compose run --rm node npm ci`                       |
+| App starten                   | `docker compose up node`                                    |
+| Alles prüfen außer E2E        | `docker compose run --rm node npm run check`                |
+| Stil prüfen                   | `docker compose run --rm node npm run format:check`         |
+| Stil schreiben                | `docker compose run --rm node npm run format`               |
+| Linter                        | `docker compose run --rm node npm run lint`                 |
+| Typen                         | `docker compose run --rm node npm run typecheck`            |
+| Unit Tests mit Abdeckung      | `docker compose run --rm node npm run test`                 |
+| Bauen                         | `docker compose run --rm node npm run build`                |
+| E2E mit axe in allen Browsern | `docker compose run --rm e2e npm run e2e`                   |
+| Abhängigkeiten prüfen         | `docker compose run --rm node npm audit --audit-level=high` |
+| App Icons neu erzeugen        | `docker compose run --rm node npm run icons`                |
+
+- `check` fährt `format:check`, `lint`, `typecheck`, `test` und `build` in Folge.
+- Die Version von `@playwright/test` und das Image des Dienstes `e2e` in `compose.yaml` müssen gleich sein.
+- Ein neues Icon aus `design/icons/` bekommt einen Eintrag in `src/ui/icons.ts`.
+- Eine neue Seite bekommt einen Eintrag in `tests/e2e/pages.ts`, damit axe sie prüft.
