@@ -1,6 +1,6 @@
 # Backend
 
-Ergänzt die `CLAUDE.md` im Wurzelordner. Das Gerüst entsteht in Epic E2. Vor dem Anlegen den Plan mit Basti abstimmen.
+Ergänzt die `CLAUDE.md` im Wurzelordner. Das Gerüst steht seit Epic E2.
 
 ## Stack
 
@@ -23,3 +23,32 @@ Ordner unter `src/` nach Fachlichkeit: `Account`, `Sync`, `Feedback`, `Survey`, 
 - Logs ohne volle IP und ohne Inhalte von Nutzerdaten.
 - Hintergrundarbeit als Messenger Nachricht. Der Worker läuft per Cron jede Minute mit `--time-limit=55` und `flock`.
 - Tests: Unit Tests für Logik, Integrationstests gegen eine echte Datenbank. Mindestens 80 % Abdeckung.
+
+## Befehle
+
+Alle Befehle laufen aus dem Wurzelordner über Docker Compose. Davor steht immer `docker compose run --rm php`.
+
+| Zweck | Befehl |
+| --- | --- |
+| Abhängigkeiten installieren | `composer install` |
+| Alles prüfen wie die CI | `composer run check` |
+| Stil prüfen | `composer run cs:check` |
+| Stil korrigieren | `composer run cs:fix` |
+| PHPStan | `composer run stan` |
+| Rector als Probelauf | `composer run rector:check` |
+| Rector anwenden | `composer run rector:fix` |
+| Alle Tests mit Abdeckung ab 80 % | `composer run test` |
+| Unit Tests ohne Datenbank | `composer run test:unit` |
+| Migration erzeugen | `bin/console doctrine:migrations:diff` |
+| Migrationen einspielen | `bin/console doctrine:migrations:migrate --no-interaction` |
+
+Starten: `docker compose up php db`, danach antwortet `http://localhost:8000/api/health`.
+
+## Aufbau
+
+- Module liegen unter `src/<Modul>/`. Jetzt gibt es `Health` und `Shared`. Die anderen entstehen mit ihren Epics.
+- Entitäten liegen in `src/<Modul>/Entity/`. Doctrine und API Platform lesen ganz `src/`.
+- Eigene Controller bekommen das Präfix `/api` aus `config/routes.yaml`. Die Route nennt nur den Rest, zum Beispiel `/health`.
+- Fehler unter `/api` wandelt `src/Shared/Problem/ProblemResponseListener.php` in RFC 7807. Ressourcen von API Platform behandelt API Platform selbst.
+- Tests liegen in `tests/Unit/` und `tests/Integration/` und spiegeln die Module. Jede Testklasse nennt mit `#[CoversClass]`, was sie abdeckt.
+- Rezepte von Symfony Flex bringen Kommentare mit. Die löschst du nach jedem `composer require`.
