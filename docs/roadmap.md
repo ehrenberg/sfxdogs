@@ -12,7 +12,7 @@ Nach E6 ist die App lokal nutzbar und kann mit ersten Haltern getestet werden.
 | --- | --- | --- | --- | --- |
 | E1 Repo und Qualität | Monorepo, Branch Protection, Lefthook, Gitleaks, Commitlint, CI Gerüst, Dependabot, CodeQL, CLAUDE.md, Skills | 1 bis 2 | 3 bis 5 | begonnen |
 | E2 Backend Gerüst | Symfony 7.4, API Platform, Doctrine, MariaDB lokal, PHPStan max, Rector, PHPUnit mit Test DB, Health Endpunkt | 1 bis 2 | 2 bis 3 | offen |
-| E3 Frontend Gerüst | Vite, Vue, TS strikt, Pinia, Router, Vitest, Playwright mit axe, PWA Grundlage, Schriften und Tokens | 2 bis 4 | 5 bis 8 | offen |
+| E3 Frontend Gerüst | Vite, Vue, TS strikt, Pinia, Router, Vitest, Playwright mit axe, PWA Grundlage, Schriften und Tokens | 2 bis 4 | 5 bis 8 | fertig |
 | E4 Deploy Kette | Subdomain, SSH Key, release-please, Deploy per rsync, „Hallo SFX Dogs“ live | 1 bis 2 | 2 bis 3 | offen |
 | E5 Datenschicht | Dexie Schema, Sync Felder, Repositories, Export und Import JSON | 2 bis 3 | 4 bis 6 | offen |
 | E6 Kernfunktionen | Hunde und Umschalter, Heute mit Spazierweg und Affirmation, „Gut geklappt“, Schnellcheck, Details später, Erste Male | 4 bis 7 | 10 bis 15 | offen |
@@ -61,6 +61,9 @@ Noch offen:
 - [x] Erster Push von `main` und `develop` durch Basti
 - [x] Branch Protection für `main` und `develop`: PR Pflicht, Check `gitleaks` grün, lineare Historie, gilt auch für Admins. Merge nur als Squash oder Rebase. `develop` ist der Standardzweig
 - [ ] Weitere Pflichtchecks eintragen, sobald die Jobs für Backend, Frontend und E2E laufen
-- [ ] Commitlint in `frontend/` (entsteht mit E3) und Job in CI
+- [x] Commitlint in `frontend/`, läuft im Hook `commit-msg`
+- [ ] Commitlint als Job in CI
 - [ ] CodeQL Workflow, sobald es TypeScript Code gibt
-- [ ] Lefthook Befehle für Frontend und Backend scharf schalten, sobald die Gerüste stehen
+- [x] Lefthook Befehle für das Frontend laufen in Docker
+- [ ] Lefthook Befehle für das Backend prüfen, sobald E2 steht
+- [ ] CI Jobs für Frontend, Backend und E2E. Zurückgestellt, die Aufbauphase läuft lokal

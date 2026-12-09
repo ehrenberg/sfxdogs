@@ -102,9 +102,16 @@ Hier besonders sorgfältig arbeiten und Basti im PR ausdrücklich darauf hinweis
 
 ## Befehle
 
-Die Gerüste für Frontend und Backend entstehen in Epic E2 und E3. Bis dahin gibt es nur die Hooks. Sobald die Gerüste stehen, ergänzt du hier die Befehle für Prüfen, Testen und Starten.
+Alles läuft in Docker aus dem Wurzelordner. Auf dem Rechner selbst gibt es kein Node, PHP oder Composer für dieses Projekt.
 
 | Zweck | Befehl |
 | --- | --- |
 | Hooks installieren | `lefthook install` |
 | Geheimnisse prüfen | `gitleaks git --staged` |
+| Frontend: Abhängigkeiten | `docker compose run --rm node npm ci` |
+| Frontend: starten | `docker compose up node`, dann http://localhost:5173 |
+| Frontend: alles prüfen | `docker compose run --rm node npm run check` |
+| Frontend: E2E mit axe | `docker compose run --rm e2e npm run e2e` |
+| Frontend: Audit | `docker compose run --rm node npm audit --audit-level=high` |
+
+Einzelne Skripte im Frontend: `format`, `format:check`, `lint`, `typecheck`, `test`, `test:watch`, `build`, `preview`, `e2e`. Die Befehle für das Backend folgen mit E2.

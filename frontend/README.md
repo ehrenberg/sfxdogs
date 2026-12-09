@@ -89,5 +89,5 @@ Die Version aus `package.json` steht zur Bauzeit als `appVersion` in `src/app/ve
 Commitlint liegt hier, weil das Repo im Wurzelordner kein `package.json` hat:
 
 ```
-cd frontend && npx commitlint --edit ../.git/COMMIT_EDITMSG
+docker compose run --rm -T --no-deps node npx --no -- commitlint < .git/COMMIT_EDITMSG
 ```

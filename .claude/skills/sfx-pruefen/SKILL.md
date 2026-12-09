@@ -17,13 +17,10 @@ Prüfe alles, was die CI auch prüft. Erst wenn alles grün ist, gilt eine Aufga
    - `vendor/bin/rector process --dry-run`
    - `vendor/bin/phpunit` mit Abdeckung, mindestens 80 %
    - `composer audit`
-4. Frontend, wenn `frontend/` betroffen ist, im Ordner `frontend/`:
-   - `npx prettier --check .`
-   - `npx eslint .`
-   - `npx vue-tsc --noEmit`
-   - `npx vitest run --coverage`, mindestens 80 %
-   - `npx playwright test` mit axe auf jeder Seite
-   - `npm audit --audit-level=high`
+4. Frontend, wenn `frontend/` betroffen ist, aus dem Wurzelordner in Docker:
+   - `docker compose run --rm -T --no-deps node npm run check` (Prettier, ESLint, vue-tsc, Vitest mit Abdeckung mindestens 80 %, Build)
+   - `docker compose run --rm -T e2e npm run e2e` (Playwright in fünf Projekten, axe auf jeder Seite)
+   - `docker compose run --rm -T --no-deps node npm audit --audit-level=high`
 5. Doku: Passt `docs/architektur.md` noch? Braucht es ein ADR? Ist die Roadmap aktuell?
 6. Regeln aus `CLAUDE.md` gegenprüfen:
    - keine Code Kommentare im Diff
@@ -31,7 +28,7 @@ Prüfe alles, was die CI auch prüft. Erst wenn alles grün ist, gilt eine Aufga
    - keine externen URLs zur Laufzeit, keine CDNs
    - keine fest eingetragenen Farbwerte außerhalb von `design/`
 
-Sobald die Gerüste stehen, ersetze die Befehle oben durch die `npm run` und `composer run` Skripte des Projekts.
+Sobald das Backend Gerüst steht, ersetze die Befehle für das Backend durch die `composer run` Skripte in Docker.
 
 ## Fehler
 
