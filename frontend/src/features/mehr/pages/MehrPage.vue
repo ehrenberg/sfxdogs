@@ -6,6 +6,8 @@ import { appVersion } from '@/app/version'
 import { useDogsStore } from '@/features/hunde/store'
 import { lastBackupText } from '@/features/sichern/domain/backup'
 import { useBackupStore } from '@/features/sichern/store'
+import { topicCountText } from '@/features/themen/domain/topicText'
+import { useTopicsStore } from '@/features/themen/store'
 import ListGroup from '@/ui/ListGroup.vue'
 import ListRow from '@/ui/ListRow.vue'
 import PageTitle from '@/ui/PageTitle.vue'
@@ -13,6 +15,7 @@ import SectionHeading from '@/ui/SectionHeading.vue'
 
 const dogs = useDogsStore()
 const backup = useBackupStore()
+const topics = useTopicsStore()
 
 const dogNames = computed(() => dogs.dogs.map((dog) => dog.name).join(', '))
 const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer().clock()))
@@ -25,10 +28,16 @@ const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer(
 
     <ListGroup>
       <ListRow title="Hunde" :subtitle="dogNames" icon="hund" to="/mehr/hunde" />
+      <ListRow
+        title="Themen und Methoden"
+        :subtitle="topicCountText(topics.topics.length)"
+        icon="thema"
+        to="/themen"
+      />
     </ListGroup>
 
-    <section class="mehr__section" aria-labelledby="mehr-einstellungen">
-      <SectionHeading id="mehr-einstellungen" title="Einstellungen" />
+    <section class="mehr__section">
+      <SectionHeading title="Einstellungen" />
       <ListGroup>
         <ListRow
           title="Sichern und Wiederherstellen"
@@ -39,8 +48,8 @@ const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer(
       </ListGroup>
     </section>
 
-    <section class="mehr__section" aria-labelledby="mehr-ueber">
-      <SectionHeading id="mehr-ueber" title="Über die App" />
+    <section class="mehr__section">
+      <SectionHeading title="Über die App" />
       <ListGroup>
         <ListRow title="Datenschutz" icon="schloss" to="/mehr/datenschutz" />
         <ListRow

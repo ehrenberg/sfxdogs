@@ -11,6 +11,10 @@ import MehrPage from '@/features/mehr/pages/MehrPage.vue'
 import ErsterHundPage from '@/features/onboarding/pages/ErsterHundPage.vue'
 import WillkommenPage from '@/features/onboarding/pages/WillkommenPage.vue'
 import DatenschutzPage from '@/features/rechtliches/pages/DatenschutzPage.vue'
+import EingangPage from '@/features/themen/pages/EingangPage.vue'
+import TeilenPage from '@/features/themen/pages/TeilenPage.vue'
+import ThemaDetailPage from '@/features/themen/pages/ThemaDetailPage.vue'
+import ThemenPage from '@/features/themen/pages/ThemenPage.vue'
 import GassiDetailsPage from '@/features/schnellcheck/pages/GassiDetailsPage.vue'
 import SchnellcheckPage from '@/features/schnellcheck/pages/SchnellcheckPage.vue'
 import SichernPage from '@/features/sichern/pages/SichernPage.vue'
@@ -85,6 +89,25 @@ const flowRoutes: RouteRecordRaw[] = [
     path: '/erste-male/:id',
     component: ErstesMalPage,
     meta: { title: 'Erstes Mal', bare: true },
+  },
+  { name: 'themen', path: '/themen', component: ThemenPage, meta: { title: 'Themen' } },
+  {
+    name: 'eingang',
+    path: '/themen/eingang',
+    component: EingangPage,
+    meta: { title: 'Geteilte Links', bare: true },
+  },
+  {
+    name: 'thema',
+    path: '/themen/:id',
+    component: ThemaDetailPage,
+    meta: { title: 'Thema', bare: true },
+  },
+  {
+    name: 'teilen',
+    path: '/teilen',
+    component: TeilenPage,
+    meta: { title: 'Link merken', bare: true },
   },
   { name: 'hunde', path: '/mehr/hunde', component: HundePage, meta: { title: 'Hunde' } },
   {

@@ -16,6 +16,10 @@ export class MethodRepository extends Repository<'methods'> {
     return this.whereAnyOf('topicId', topicIds)
   }
 
+  watchForTopics(topicIds: readonly string[]): LiveQuery<Method[]> {
+    return this.observe(() => this.listForTopics(topicIds))
+  }
+
   watchForTopic(topicId: string): LiveQuery<Method[]> {
     return this.observe(() => this.listForTopic(topicId))
   }

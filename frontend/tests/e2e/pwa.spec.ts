@@ -13,6 +13,11 @@ test('das Manifest beschreibt die App auf Deutsch', async ({ page, request }) =>
     display: 'standalone',
     theme_color: '#fbe7a1',
     background_color: '#fbe7a1',
+    share_target: {
+      action: '/teilen',
+      method: 'GET',
+      params: { title: 'title', text: 'text', url: 'url' },
+    },
   })
   for (const icon of ['pwa-192.png', 'pwa-512.png', 'pwa-maskable-512.png']) {
     expect((await request.get(`/${icon}`)).ok()).toBe(true)

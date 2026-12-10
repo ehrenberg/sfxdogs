@@ -119,6 +119,7 @@ describe('MehrPage und Datenschutz', () => {
     const links = app.findAll('main a').map((link) => link.attributes('href'))
     expect(links).toEqual([
       '/mehr/hunde',
+      '/themen',
       '/mehr/sichern',
       '/mehr/datenschutz',
       'https://bastianswelt.de/impressum',

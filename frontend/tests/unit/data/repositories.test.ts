@@ -154,6 +154,7 @@ describe('TopicRepository und MethodRepository', () => {
     await layer.methods.create({ topicId: other.id, title: 'Kauartikel' })
 
     expect(first).toMatchObject({ status: 'wantToTry', url: null, source: null })
+    expect(await nextValue(layer.methods.watchForTopics([topic.id, other.id]))).toHaveLength(3)
     expect((await layer.methods.listForTopic(topic.id)).map((method) => method.id)).toEqual([
       first.id,
       second.id,
