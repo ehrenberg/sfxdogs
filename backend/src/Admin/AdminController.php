@@ -6,6 +6,7 @@ namespace App\Admin;
 
 use App\Account\SessionManager;
 use App\Feedback\Entity\Feedback;
+use App\Learning\LearningStore;
 use App\Shared\Http\JsonBody;
 use App\Shared\Problem\ProblemException;
 use App\Survey\Entity\SurveyAnswer;
@@ -33,6 +34,7 @@ final readonly class AdminController
         private SessionManager $sessions,
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock,
+        private LearningStore $learning,
     ) {
     }
 
@@ -128,6 +130,30 @@ final readonly class AdminController
         if ($question instanceof SurveyQuestion) {
             $this->entityManager->remove($question);
             $this->entityManager->flush();
+        }
+
+        return new Response(status: Response::HTTP_NO_CONTENT);
+    }
+
+    #[Route('/learning', name: 'learning', methods: ['GET'])]
+    public function learning(Request $request): JsonResponse
+    {
+        $this->sessions->requireAdmin($request);
+
+        return new JsonResponse([
+            'visibleFrom' => LearningStore::VISIBLE_FROM_DEVICES,
+            'contributors' => $this->learning->contributorCount(),
+            'terms' => $this->learning->visibleTerms(),
+        ]);
+    }
+
+    #[Route('/learning/{id}/approved', name: 'learning_approved', methods: ['PUT'])]
+    public function approveTerm(Request $request, string $id): Response
+    {
+        $this->sessions->requireAdmin($request);
+
+        if (!$this->learning->setApproved($id, JsonBody::of($request)->boolean('approved'))) {
+            throw new ProblemException(Response::HTTP_NOT_FOUND, 'Diesen Begriff gibt es nicht.');
         }
 
         return new Response(status: Response::HTTP_NO_CONTENT);

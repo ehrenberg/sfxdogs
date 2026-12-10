@@ -15,6 +15,9 @@ abstract class ApiTestCase extends WebTestCase
     use ClockSensitiveTrait;
 
     private const array TABLES = [
+        'learning_sighting',
+        'learning_term',
+        'learning_contributor',
         'survey_answer',
         'survey_question',
         'feedback',
