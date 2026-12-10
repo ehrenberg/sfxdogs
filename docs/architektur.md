@@ -225,7 +225,7 @@ Aufbau unter `frontend/src/data/`:
 | Admin | `/api/admin/…`: Feedback lesen und löschen, Fragen anlegen, freischalten, auswerten. Nur für Adressen aus `ADMIN_EMAILS`. Oberfläche in der App unter `/admin` |
 | Health | `GET /api/health` für den Deploy |
 
-Messenger: Transport Doctrine. Cron jede Minute mit `flock -n var/consume.lock php bin/console messenger:consume async --time-limit=55 --memory-limit=128M`.
+Messenger: Transport Doctrine. Cron jede Minute mit `php bin/console messenger:consume async --time-limit=55 --memory-limit=128M`. `flock` gibt es bei netcup nicht, die Warteschlange gibt jede Nachricht nur an einen Lauf.
 
 Schutz: RateLimiter pro IP und Konto (Feedback 5, Antworten 20, Anmelden 20 pro Stunde und IP, Abgleich 600 pro Stunde und Konto), Honeypot statt Captcha, CORS nur eigene Domain, Fehler im Format RFC 7807 ohne Stacktrace.
 

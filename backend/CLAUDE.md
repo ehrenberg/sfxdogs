@@ -21,7 +21,7 @@ Ordner unter `src/` nach Fachlichkeit: `Account`, `Sync`, `Feedback`, `Survey`, 
 - RateLimiter für alles, was von außen kommt. Strenger für Login und Feedback.
 - Geheimnisse nur in `.env.local` auf dem Server oder in GitHub Secrets. Nie committen, nie lesen.
 - Logs ohne volle IP und ohne Inhalte von Nutzerdaten.
-- Hintergrundarbeit als Messenger Nachricht. Der Worker läuft per Cron jede Minute mit `--time-limit=55` und `flock`.
+- Hintergrundarbeit als Messenger Nachricht. Der Worker läuft per Cron jede Minute mit `--time-limit=55`. `flock` gibt es bei netcup nicht.
 - Tests: Unit Tests für Logik, Integrationstests gegen eine echte Datenbank. Mindestens 80 % Abdeckung.
 
 ## Befehle
