@@ -141,6 +141,8 @@ Dazu kommt die lokale Tabelle `dogPhotos` mit dem Foto je Hund. Sie hat keine Sy
 
 Aid und HealthEntry kamen in Phase 2 mit Dexie Version 3 dazu. Die Version legt nur die beiden Tabellen an, bestehende Daten bleiben unverändert. Im Export sind beide Tabellen freiwillig, damit ältere Sicherungen weiter gelesen werden.
 
+Die Karte „Unsere Woche“ unter `/fortschritt/woche` wird auf dem Gerät auf ein Canvas gezeichnet. `features/woche/domain/weekCard.ts` rechnet Inhalt und Zeichenschritte als reine Funktionen aus, `paintCard.ts` setzt sie um. Die Farben kommen zur Laufzeit aus den Tokens. Gespeichert wird als PNG, geteilt über Web Share, wenn das Gerät Dateien teilen kann. Die App selbst sendet dabei nichts.
+
 Snacks sind keine eigene Entität. Die Rangliste wird aus dem Feld `snack` der guten Momente der letzten 28 Tage berechnet.
 
 Gesundheit verlässt das Gerät nur, wenn die lokale Einstellung `device.healthSync` gesetzt ist. Der Schalter liegt auf `/mehr/gesundheit`, ist nur mit Konto sichtbar und zeigt vor dem Einschalten, was gesendet wird. Die Einwilligung gilt je Gerät. Nach dem Ausschalten bleiben schon gesendete Einträge verschlüsselt im Konto, einzeln vom Server löschen kann die App sie noch nicht. Ohne sie überspringt der Abgleich die Tabelle `healthEntries` beim Senden und zählt sie nicht als offen. Empfangen wird immer.

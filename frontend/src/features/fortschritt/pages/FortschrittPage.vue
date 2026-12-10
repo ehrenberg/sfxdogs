@@ -7,6 +7,7 @@ import ChipGroup from '@/ui/ChipGroup.vue'
 import EmptyState from '@/ui/EmptyState.vue'
 import PageTitle from '@/ui/PageTitle.vue'
 import SectionHeading from '@/ui/SectionHeading.vue'
+import InviteCard from '@/ui/InviteCard.vue'
 import SfxCard from '@/ui/SfxCard.vue'
 import {
   bucketText,
@@ -243,6 +244,13 @@ function segments(counted: Counted): { kind: string; count: number }[] {
         </ul>
       </SfxCard>
     </section>
+
+    <InviteCard
+      title="Unsere Woche teilen"
+      text="Eine Karte als Bild für den Gruppenchat."
+      icon="teilen"
+      to="/fortschritt/woche"
+    />
   </article>
 </template>
 

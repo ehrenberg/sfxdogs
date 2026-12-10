@@ -22,6 +22,7 @@ import ThemenPage from '@/features/themen/pages/ThemenPage.vue'
 import GassiDetailsPage from '@/features/schnellcheck/pages/GassiDetailsPage.vue'
 import SchnellcheckPage from '@/features/schnellcheck/pages/SchnellcheckPage.vue'
 import SichernPage from '@/features/sichern/pages/SichernPage.vue'
+import WochePage from '@/features/woche/pages/WochePage.vue'
 import GesundheitPage from '@/features/gesundheit/pages/GesundheitPage.vue'
 import SnacksPage from '@/features/snacks/pages/SnacksPage.vue'
 import { navigationEntries, pageTitle } from './navigation'
@@ -133,6 +134,12 @@ const flowRoutes: RouteRecordRaw[] = [
     path: '/teilen',
     component: TeilenPage,
     meta: { title: 'Link merken', bare: true },
+  },
+  {
+    name: 'woche',
+    path: '/fortschritt/woche',
+    component: WochePage,
+    meta: { title: 'Unsere Woche', bare: true },
   },
   { name: 'hunde', path: '/mehr/hunde', component: HundePage, meta: { title: 'Hunde' } },
   {
