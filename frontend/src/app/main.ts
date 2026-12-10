@@ -1,7 +1,7 @@
-import { createPinia } from 'pinia'
-import { createApp } from 'vue'
 import '@/styles/main.css'
-import App from './App.vue'
-import { createAppRouter } from './router'
+import { startApp } from './bootstrap'
 
-createApp(App).use(createPinia()).use(createAppRouter()).mount('#app')
+const root = document.querySelector('#app')
+if (root) {
+  void startApp(root)
+}

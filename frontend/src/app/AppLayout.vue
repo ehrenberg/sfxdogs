@@ -1,14 +1,19 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import BottomNav from '@/ui/BottomNav.vue'
 import Sidebar from '@/ui/Sidebar.vue'
+import UndoToast from '@/ui/UndoToast.vue'
 import UpdatePrompt from './UpdatePrompt.vue'
 import { appName, navigationEntries } from './navigation'
+import { toastDuration, useToastStore } from './toastStore'
 
 const navigationLabel = 'Hauptnavigation'
 const route = useRoute()
 const content = ref<HTMLElement | null>(null)
+const toast = useToastStore()
+const bare = computed(() => route.meta.bare === true)
+const welcome = computed(() => route.meta.onboarding === true)
 
 function focusContent(): void {
   content.value?.focus()
@@ -18,9 +23,10 @@ watch(() => route.path, focusContent, { flush: 'post' })
 </script>
 
 <template>
-  <div class="app-layout">
+  <div class="app-layout" :class="{ 'app-layout--bare': bare, 'app-layout--welcome': welcome }">
     <a class="app-layout__skip" href="#inhalt" @click.prevent="focusContent">Zum Inhalt springen</a>
     <Sidebar
+      v-if="!welcome"
       class="app-layout__sidebar"
       :items="navigationEntries"
       :label="navigationLabel"
@@ -29,8 +35,23 @@ watch(() => route.path, focusContent, { flush: 'post' })
     <main id="inhalt" ref="content" class="app-layout__content" tabindex="-1">
       <RouterView />
     </main>
-    <UpdatePrompt class="app-layout__update" />
-    <BottomNav class="app-layout__bottom-nav" :items="navigationEntries" :label="navigationLabel" />
+    <div class="app-layout__notices">
+      <UndoToast
+        :open="toast.open"
+        :message="toast.message"
+        :action-label="toast.canUndo ? 'Rückgängig' : ''"
+        :duration="toastDuration"
+        @action="toast.undo"
+        @dismiss="toast.dismiss"
+      />
+      <UpdatePrompt />
+    </div>
+    <BottomNav
+      v-if="!bare"
+      class="app-layout__bottom-nav"
+      :items="navigationEntries"
+      :label="navigationLabel"
+    />
   </div>
 </template>
 
@@ -80,7 +101,10 @@ watch(() => route.path, focusContent, { flush: 'post' })
   z-index: 1;
 }
 
-.app-layout__update {
+.app-layout__notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   position: fixed;
   right: var(--space-4);
   bottom: calc(var(--nav-height) + var(--space-3) + env(safe-area-inset-bottom, 0px));
@@ -88,9 +112,26 @@ watch(() => route.path, focusContent, { flush: 'post' })
   z-index: 2;
 }
 
+.app-layout--bare .app-layout__content {
+  padding-bottom: calc(var(--space-8) + env(safe-area-inset-bottom, 0px));
+}
+
+.app-layout--bare .app-layout__notices {
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+
 @media (min-width: 960px) {
   .app-layout {
     padding-left: var(--sidebar-width);
+  }
+
+  .app-layout--welcome {
+    padding-left: 0;
+  }
+
+  .app-layout--welcome .app-layout__content {
+    max-width: 560px;
+    margin: 0 auto;
   }
 
   .app-layout__sidebar {
@@ -112,7 +153,10 @@ watch(() => route.path, focusContent, { flush: 'post' })
     padding: var(--space-12) var(--space-8);
   }
 
-  .app-layout__update {
+  .app-layout__notices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
     right: var(--space-8);
     bottom: var(--space-8);
     left: auto;

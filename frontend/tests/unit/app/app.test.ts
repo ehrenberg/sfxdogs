@@ -1,13 +1,12 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { createMemoryHistory } from 'vue-router'
-import App from '@/app/App.vue'
 import UpdatePrompt from '@/app/UpdatePrompt.vue'
 import { navigationEntries } from '@/app/navigation'
-import { createAppRouter } from '@/app/router'
+import { useToastStore } from '@/app/toastStore'
 import { useAppUpdate } from '@/app/useAppUpdate'
 import { appVersion } from '@/app/version'
+import { click, createHarness, settle } from '../harness'
 
 const serviceWorker = vi.hoisted(() => ({
   needRefresh: { value: false },
@@ -23,64 +22,84 @@ beforeEach(() => {
   serviceWorker.updateServiceWorker = vi.fn<() => Promise<void>>().mockResolvedValue()
 })
 
-async function mountApp(path: string) {
-  const router = createAppRouter(createMemoryHistory())
-  await router.push(path)
-  await router.isReady()
-  const app = mount(App, { global: { plugins: [router] }, attachTo: document.body })
-  return { app, router }
-}
-
 describe('App', () => {
-  it('begrüßt auf Heute im Ton der App', async () => {
-    const { app } = await mountApp('/')
-    expect(app.find('h1').text()).toBe('Hallo SFX Dogs')
+  it('zeigt Heute mit dem Namen des Hundes', async () => {
+    const { mountApp } = await createHarness()
+    const app = await mountApp('/')
+    expect(app.find('h1').text()).toBe('Heute mit Bruno')
     expect(document.title).toBe('Heute | SFX Dogs')
-    app.unmount()
   })
 
   it.each(navigationEntries.filter((entry) => entry.name !== 'heute'))(
-    'zeigt $label mit eigenem Titel und leerem Zustand',
+    'zeigt $label mit eigenem Titel',
     async (entry) => {
-      const { app } = await mountApp(entry.path)
+      const { mountApp } = await createHarness()
+      const app = await mountApp(entry.path)
       expect(app.find('h1').text()).toBe(entry.label)
-      expect(app.find('.empty-state p').text()).not.toBe('')
       expect(document.title).toBe(`${entry.label} | SFX Dogs`)
-      app.unmount()
     },
   )
 
   it('führt unbekannte Adressen zu Heute', async () => {
-    const { app, router } = await mountApp('/gibt/es/nicht')
+    const { mountApp, router } = await createHarness()
+    await mountApp('/gibt/es/nicht')
     expect(router.currentRoute.value.name).toBe('heute')
-    app.unmount()
   })
 
   it('hat genau einen Hauptbereich und zwei Navigationen mit demselben Namen', async () => {
-    const { app } = await mountApp('/')
+    const { mountApp } = await createHarness()
+    const app = await mountApp('/')
     expect(app.findAll('main')).toHaveLength(1)
     expect(app.find('main').attributes('id')).toBe('inhalt')
     const labels = app.findAll('nav').map((nav) => nav.attributes('aria-label'))
     expect(labels).toEqual(['Hauptnavigation', 'Hauptnavigation'])
-    app.unmount()
   })
 
   it('setzt den Fokus nach einem Seitenwechsel auf den Inhalt', async () => {
-    const { app, router } = await mountApp('/')
+    const { mountApp, router } = await createHarness()
+    const app = await mountApp('/')
     expect(document.activeElement).toBe(document.body)
     await router.push('/snacks')
     await flushPromises()
     expect(document.activeElement).toBe(app.find('main').element)
-    app.unmount()
   })
 
   it('springt über den Skip Link zum Inhalt', async () => {
-    const { app } = await mountApp('/')
+    const { mountApp } = await createHarness()
+    const app = await mountApp('/')
     const skip = app.find('a[href="#inhalt"]')
     expect(skip.text()).toBe('Zum Inhalt springen')
     await skip.trigger('click')
     expect(document.activeElement).toBe(app.find('main').element)
-    app.unmount()
+  })
+
+  it('lässt auf Seiten ohne Leiste die untere Navigation weg', async () => {
+    const { mountApp } = await createHarness({ dogs: [] })
+    const app = await mountApp('/willkommen')
+    expect(app.findAll('nav')).toHaveLength(0)
+    expect(app.find('.app-layout').classes()).toEqual(
+      expect.arrayContaining(['app-layout--bare', 'app-layout--welcome']),
+    )
+  })
+
+  it('zeigt Hinweise mit Rückgängig und räumt sie wieder ab', async () => {
+    const { mountApp } = await createHarness()
+    const app = await mountApp('/')
+    const toast = useToastStore()
+    const undo = vi.fn()
+    toast.show({ message: 'Gespeichert', undo })
+    await settle()
+    expect(app.find('.undo-toast__card').text()).toContain('Gespeichert')
+    await click('Rückgängig')
+    expect(undo).toHaveBeenCalledOnce()
+    expect(app.find('.undo-toast__card').exists()).toBe(false)
+
+    toast.show({ message: 'Ohne Rückweg' })
+    await settle()
+    expect(app.find('.undo-toast__action').exists()).toBe(false)
+    toast.dismiss()
+    await toast.undo()
+    expect(toast.open).toBe(false)
   })
 })
 

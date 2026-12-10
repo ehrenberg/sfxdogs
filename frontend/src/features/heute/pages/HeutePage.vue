@@ -1,10 +1,27 @@
 <script setup lang="ts">
-import PageFrame from '@/app/PageFrame.vue'
-import EmptyState from '@/ui/EmptyState.vue'
+import { computed } from 'vue'
+import TopBar from '@/app/TopBar.vue'
+import { dataLayer } from '@/app/dataLayer'
+import { formatLongDate } from '@/app/dates'
+import { useDogsStore } from '@/features/hunde/store'
+import PageTitle from '@/ui/PageTitle.vue'
+
+const dogs = useDogsStore()
+const today = computed(() => dataLayer().clock())
+const title = computed(() => `Heute mit ${dogs.currentDog?.name ?? 'deinem Hund'}`)
 </script>
 
 <template>
-  <PageFrame title="Hallo SFX Dogs" lead="Schön, dass du da bist.">
-    <EmptyState icon="pfote" text="Hier steht bald, was heute gut geklappt hat." />
-  </PageFrame>
+  <article class="heute">
+    <TopBar />
+    <PageTitle :title="title" :eyebrow="formatLongDate(today)" />
+  </article>
 </template>
+
+<style scoped>
+.heute {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+</style>
