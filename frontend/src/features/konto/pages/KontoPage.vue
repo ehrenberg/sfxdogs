@@ -123,6 +123,7 @@ async function deleteAccount(): Promise<void> {
             letzten Änderung und die Kennung deines Geräts.
           </li>
           <li>Fotos der Hunde gehen mit, verkleinert und genauso verschlüsselt.</li>
+          <li>Einträge zur Gesundheit gehen mit, genauso verschlüsselt.</li>
         </ul>
       </SfxCard>
 

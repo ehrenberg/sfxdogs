@@ -303,6 +303,14 @@ describe('Pflege: Lernen aus Eingaben', () => {
     expect(app.text()).toContain('Freigegeben')
     await click('Freigabe zurückziehen')
     expect(server.learningTerms[0]?.approved).toBe(false)
+
+    await fill('Schreibweise für baustelle', ' ')
+    await click('Schreibweise speichern')
+    expect(app.text()).toContain('Ein Begriff braucht eine Schreibweise.')
+    await fill('Schreibweise für baustelle', 'Baustelle')
+    await click('Schreibweise speichern')
+    expect(server.learningTerms[0]?.label).toBe('Baustelle')
+    expect(app.find('input').exists()).toBe(true)
   })
 
   it('sagt, wenn noch nichts über der Schwelle liegt', async () => {

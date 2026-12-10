@@ -22,6 +22,7 @@ const admin = useAdminStore()
 const message = ref('')
 const questionText = ref('')
 const optionsText = ref('')
+const labels = ref<Record<string, string>>({})
 
 async function attempt(action: () => Promise<unknown>): Promise<boolean> {
   message.value = ''
@@ -43,6 +44,23 @@ watch(
   },
   { immediate: true },
 )
+
+watch(
+  () => admin.learning.terms,
+  (terms) => {
+    labels.value = Object.fromEntries(terms.map((term) => [term.id, term.label ?? term.text]))
+  },
+  { immediate: true },
+)
+
+async function saveLabel(id: string): Promise<void> {
+  const label = (labels.value[id] ?? '').trim()
+  if (label === '') {
+    message.value = 'Ein Begriff braucht eine Schreibweise.'
+    return
+  }
+  await attempt(() => admin.setTermLabel(id, label))
+}
 
 async function createQuestion(): Promise<void> {
   const options = parseOptions(optionsText.value)
@@ -130,7 +148,14 @@ function when(timestamp: string): string {
               <SfxBadge v-if="term.approved" tone="calm">Freigegeben</SfxBadge>
               {{ devicesText(term.devices) }}
             </p>
-            <p class="pflege__text">{{ term.label ?? term.text }}</p>
+            <form class="pflege__label" novalidate @submit.prevent="saveLabel(term.id)">
+              <TextField
+                :model-value="labels[term.id] ?? ''"
+                :label="`Schreibweise für ${term.text}`"
+                @update:model-value="labels[term.id] = $event"
+              />
+              <SfxButton variant="ghost" type="submit">Schreibweise speichern</SfxButton>
+            </form>
             <SfxButton
               variant="soft"
               @click="attempt(() => admin.setTermApproved(term.id, !term.approved))"
@@ -157,7 +182,8 @@ function when(timestamp: string): string {
 .pflege,
 .pflege__section,
 .pflege__list,
-.pflege__card {
+.pflege__card,
+.pflege__label {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

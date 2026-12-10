@@ -18,7 +18,7 @@ Bestätigt wie vorgeschlagen:
 
 Geändert gegenüber ADR 0012:
 
-- Gesundheit: Beim Widerruf der Einwilligung fragt die App, ob die Einträge im Konto bleiben oder dort gelöscht werden. Das Löschen läuft über `DELETE /api/sync/tables/healthEntries`. Auf dem Gerät bleibt alles. Die Einträge gelten danach wieder als ungesendet. Andere Geräte behalten ihre Kopie.
+- Gesundheit, ersetzt durch ADR 0014: Beim Widerruf der Einwilligung fragt die App, ob die Einträge im Konto bleiben oder dort gelöscht werden. Das Löschen läuft über `DELETE /api/sync/tables/healthEntries`. Auf dem Gerät bleibt alles. Die Einträge gelten danach wieder als ungesendet. Andere Geräte behalten ihre Kopie.
 - Lernen: Einzelne Begriffe lassen sich in der Vorschau dauerhaft abwählen. Die Auswahl bleibt auf dem Gerät. Ist Lernen an, ersetzt die App das Paket sofort.
 - Lernen: Freigegebene Begriffe erscheinen als Vorschlag beim Anlegen von Thema, Methode, Hilfsmittel und Tag der Gruppe Umgebung. Die App lädt die Liste nur, wenn Lernen eingeschaltet ist, zusammen mit dem Wochenpaket. Beim Ausschalten verwirft sie die Liste.
 
@@ -37,4 +37,4 @@ Für Phase 3 entschieden:
 
 ## Folgen
 
-Der Server speichert zu jedem Begriff die Schreibweise des ersten Geräts, damit Vorschläge lesbar sind. Die Pflege sieht sie vor der Freigabe. Das Löschen einer Tabelle ist endgültig und nicht auf Gesundheit beschränkt, die App nutzt es aber nur dort. Ein Gerät mit Einwilligung, das einen Eintrag später ändert, schickt ihn wieder ins Konto. Fotos machen Abgleich und Sicherung größer, ein Foto braucht verschlüsselt bis zu 360 kB. Die alte Tabelle `dogPhotos` entfällt mit Dexie Version 5, Fotos über 200 kB zieht das Upgrade nicht um. Die Punkte aus ADR 0011, nach denen nicht gefragt wurde, bleiben vorgeschlagen: Admin im Frontend, Mail über netcup, release-please, Sitzung ohne Security Bundle, Design.
+Der Server speichert zu jedem Begriff die Schreibweise des ersten Geräts, damit Vorschläge lesbar sind. Die Pflege sieht sie vor der Freigabe. Das Löschen einer Tabelle ist endgültig und nicht auf Gesundheit beschränkt, die App nutzt es aber nur dort. Ein Gerät mit Einwilligung, das einen Eintrag später ändert, schickt ihn wieder ins Konto. Fotos machen Abgleich und Sicherung größer, ein Foto braucht verschlüsselt bis zu 360 kB. Die alte Tabelle `dogPhotos` entfällt mit Dexie Version 5, Fotos über 200 kB zieht das Upgrade nicht um. Die übrigen Punkte aus ADR 0011 entscheidet ADR 0014.

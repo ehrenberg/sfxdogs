@@ -40,6 +40,11 @@ export const useAdminStore = defineStore('admin', () => {
     await load()
   }
 
+  async function setTermLabel(id: string, label: string): Promise<void> {
+    await data.admin.setTermLabel(id, label)
+    await load()
+  }
+
   return {
     feedback,
     questions,
@@ -50,5 +55,6 @@ export const useAdminStore = defineStore('admin', () => {
     setActive,
     deleteQuestion,
     setTermApproved,
+    setTermLabel,
   }
 })

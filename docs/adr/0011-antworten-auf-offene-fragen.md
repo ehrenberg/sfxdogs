@@ -1,6 +1,6 @@
 # 0011 Antworten auf die offenen Fragen
 
-Status: Vorgeschlagen
+Status: Entschieden
 Datum: 2026-12-10
 
 ## Kontext
@@ -22,7 +22,7 @@ Basti hat am 10.12.2026 gesagt: offene Fragen vorerst selbst beantworten und wei
 - MIT bleibt die Lizenz.
 - Design: `spark` nur für große Zahlen und Flächen, Eskaliert in `calm`, nur helles Theme.
 
-Basti hat am 10.12.2026 bestätigt: Verschlüsselung, Regel bei Konflikten, Login ohne Passkeys zum Start. Siehe ADR 0013. Der Rest bleibt vorgeschlagen.
+Basti hat am 10.12.2026 bestätigt: Verschlüsselung, Regel bei Konflikten, Login ohne Passkeys zum Start. Siehe ADR 0013. Den Rest hat ADR 0014 bestätigt.
 
 ## Folgen
 

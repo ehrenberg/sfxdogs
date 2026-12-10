@@ -42,10 +42,8 @@ import SfxCard from '@/ui/SfxCard.vue'
         nicht lesen. Das gilt auch für Notizen und für die Fotos deiner Hunde.
       </p>
       <p>
-        Angaben zur Gesundheit deines Hundes bleiben auf deinem Gerät. Sie gehen nur dann
-        verschlüsselt in dein Konto, wenn du auf der Seite Gesundheit ausdrücklich einwilligst (Art.
-        6 Abs. 1 lit. a DSGVO). Du kannst das dort jederzeit wieder ausschalten und die Einträge
-        dabei im Konto löschen.
+        Angaben zur Gesundheit deines Hundes gehen mit einem Konto genauso verschlüsselt mit. Ohne
+        Konto bleiben sie auf deinem Gerät. Wir teilen sie nie, auch nicht anonym.
       </p>
       <p>
         Lesbar für uns sind nur die Art eines Eintrags, seine Kennung, der Zeitpunkt der letzten

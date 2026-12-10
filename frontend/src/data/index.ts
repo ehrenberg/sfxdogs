@@ -207,4 +207,3 @@ export {
   isStoragePersistent,
   requestPersistentStorage,
 } from './storagePersistence'
-export { healthSyncKey } from './sync/engine'

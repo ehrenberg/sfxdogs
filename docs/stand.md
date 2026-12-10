@@ -18,18 +18,18 @@ Alles liegt lokal auf `develop`. Nichts davon ist gepusht.
 | E10 Konto und Login | Fertig mit Code und Link per Mail. Passkeys kommen nach dem Start (ADR 0013) |
 | E11 Verschlüsselung und Sync | Fertig, alles Ende zu Ende verschlüsselt, auch die Fotos der Hunde |
 | E12 Start | Datenschutzseite und Sicherheits Header fertig. Lasttest und Version 0.1.0 brauchen den Server |
-| E13 Gesundheit | Fertig unter `/mehr/gesundheit`. Der Widerruf fragt, ob die Einträge im Konto bleiben |
+| E13 Gesundheit | Fertig unter `/mehr/gesundheit`. Mit Konto geht sie verschlüsselt mit, ohne eigenen Schalter (ADR 0014) |
 | E14 Hilfsmittel und Snacks | Fertig unter `/snacks` |
 | E15 Unsere Woche | Fertig unter `/fortschritt/woche` |
-| E16 Lernen aus Eingaben | Fertig unter `/mehr/lernen` und in der Pflege. Begriffe sind abwählbar, freigegebene erscheinen als Vorschlag beim Anlegen |
+| E16 Lernen aus Eingaben | Fertig unter `/mehr/lernen` und in der Pflege. Begriffe sind abwählbar, freigegebene erscheinen als Vorschlag beim Anlegen, die Pflege kann die Schreibweise ändern |
 | Phase 3 | Geplant in `docs/phase-3-trainer.md`, nichts gebaut |
 
 Letzte Prüfung am 10.12.2026:
 
-- Frontend `npm run check` grün: 557 Tests, 98,2 % Abdeckung, Build ohne Fehler.
+- Frontend `npm run check` grün: 554 Tests, 98,2 % Abdeckung, Build ohne Fehler.
 - E2E grün: 440 Tests in fünf Projekten, axe ohne Verstöße auf jeder Seite.
 - E2E gegen das echte Backend grün: `./scripts/e2e-full.sh`, drei Browser, zwei Geräte, eigene Datenbank.
-- Backend `composer run check` grün: 55 Tests, 99,5 % Abdeckung, PHPStan max, Rector, CS Fixer.
+- Backend `composer run check` grün: 54 Tests, 99,5 % Abdeckung, PHPStan max, Rector, CS Fixer.
 - `npm audit --audit-level=high` sauber. Gitleaks ohne Fund.
 
 Starten: `docker compose up php db node`, dann http://localhost:5173. Lokal werden Mails verworfen (`MAILER_DSN=null://null`). Ein Anmeldecode kommt also erst an, wenn ein echter SMTP Zugang eingetragen ist. Der Lauf gegen das echte Backend hat dafür einen eigenen Mail Auffang.
@@ -40,9 +40,9 @@ Starten: `docker compose up php db node`, dann http://localhost:5173. Lokal werd
 - Login: `backend/src/Account/`. Code und Link per Mail, nur Hashes in der Datenbank, eigenes Sitzungscookie.
 - Sync Konflikte: `backend/src/Sync/SyncStore.php` und `frontend/src/data/sync/engine.ts`. Neueres `updatedAt` gewinnt.
 - Migrationen: sechs Doctrine Migrationen. Dexie Version 2 bis 4 legen nur Tabellen an. Version 5 zieht die Fotos aus `dogPhotos` in die neue Tabelle `photos` um und löscht die alte. Das ist der erste Umbau bestehender Daten.
-- Endgültiges Löschen: `DELETE /api/sync/tables/<Tabelle>` löscht im eigenen Konto eine ganze Tabelle. Die App nutzt es nur beim Widerruf für Gesundheit.
+- Gesundheit: Wer ein Konto hat, sendet Einträge zur Gesundheit ohne weitere Nachfrage, immer verschlüsselt. Das ersetzt eine feste Regel aus `CLAUDE.md`, siehe ADR 0014.
 - Datenübernahme beim Anlegen eines Kontos: `adoptLocalData` in `engine.ts`. Es wird immer zusammengeführt.
-- Alles, was sendet: Abgleich samt Fotos, Feedback, Mini Fragen, Gesundheit im Abgleich, Lernen aus Eingaben. Mit Lernen holt die App auch die Liste freigegebener Begriffe. Jedes ist aus, bis es eingeschaltet wird, und zeigt vorher, was gesendet wird.
+- Alles, was sendet: Abgleich samt Fotos und Gesundheit, Feedback, Mini Fragen, Lernen aus Eingaben. Mit Lernen holt die App auch die Liste freigegebener Begriffe. Jedes ist aus, bis es eingeschaltet wird, und zeigt vorher, was gesendet wird.
 - Der Datenschutztext ist nicht juristisch geprüft.
 
 ## Was nie echt gelaufen ist
@@ -52,16 +52,16 @@ Starten: `docker compose up php db node`, dann http://localhost:5173. Lokal werd
 - Die App auf echten Handys, vor allem Web Share und der Download der Wochenkarte auf iOS.
 - Das Backend auf dem Server von netcup. Lokal läuft der eingebaute Server von PHP.
 
-## Entscheidungen, die Basti bestätigen sollte
+## Entscheidungen
 
-ADR 0013 hält fest, was Basti am 10.12.2026 entschieden hat. ADR 0009 und 0010 und die übrigen Punkte aus 0011 und 0012 sind weiter „Vorgeschlagen“. Die Liste steht in `docs/offene-fragen.md`.
+Alle ADRs sind entschieden. ADR 0013 und 0014 halten fest, was Basti am 10.12.2026 geantwortet hat. Offen sind nur noch Zugänge und Fakten in `docs/offene-fragen.md`.
 
 ## Was in dieser Sitzung auffiel
 
 - Der Rechner stand unter Fremdlast (Load 16 durch eine RDP Sitzung). Dann laufen einzelne Firefox Tests beim Start in die Wartezeit, an wechselnden Stellen. Mit `--workers=3` lief der Gesamtlauf sauber durch. Kein Test wurde dafür abgeschwächt.
 - axe prüft den Kontrast auch während des Einblendens einer Meldung. Tests, die direkt nach dem Speichern prüfen, stellen deshalb „weniger Bewegung“ ein.
 - In `konto.spec.ts` gibt es eine Toleranz von 0,01 px für die Höhe der Trefffläche, weil Firefox 43,99997 px meldet.
-- Der Lauf gegen das echte Backend fand zwei Wettläufe auf der Seite Gesundheit: Der Schalter für den Abgleich war kurz sichtbar, bevor die Einwilligung geladen war. Er erscheint jetzt erst danach.
+- Der Schalter für Gesundheit und das Löschen einer Tabelle im Konto wurden gebaut und nach der zweiten Antwortrunde wieder entfernt.
 - Die Begrenzung der Anfragen liegt in `var/share` und überlebt einen Neustart des Backends. Der Lauf gegen das Backend nutzt deshalb einen eigenen Ordner.
 - Beim Erzeugen einer Migration wurde die lokale Entwicklungsdatenbank `sfxdogs` einmal neu angelegt. Lokale Testkonten darin sind weg.
 - Ein geteilter Link geht verloren, wenn noch kein Hund angelegt ist.
@@ -72,7 +72,7 @@ ADR 0013 hält fest, was Basti am 10.12.2026 entschieden hat. ADR 0009 und 0010 
 - Passkeys, nach dem Start.
 - Affirmationen selbst verwalten, Erinnerung nach dem Gassi.
 - Fotos über 200 kB nimmt die App nicht an. Verkleinerte Fotos liegen weit darunter.
-- Die Pflege kann die Schreibweise eines Begriffs nicht ändern, nur freigeben oder nicht.
+- Dunkles Theme, nach Phase 3.
 - Phase 3 (Trainer) ist geplant, nicht begonnen.
 
 ## Auf GitHub
@@ -81,10 +81,10 @@ ADR 0013 hält fest, was Basti am 10.12.2026 entschieden hat. ADR 0009 und 0010 
 
 ## Nächste Schritte
 
-1. Basti sieht sich die App an und bestätigt oder ändert die restlichen Vorschläge.
+1. Basti sieht sich die App an.
 2. Basti liefert die Zugänge und Fakten aus `docs/offene-fragen.md`. Dann folgt der erste Deploy nach `docs/betrieb.md`.
 3. Datenschutztext prüfen lassen.
-4. Danach E17 aus `docs/phase-3-trainer.md`, beginnend mit den drei Punkten unter „Noch offen“.
+4. Danach E17 aus `docs/phase-3-trainer.md`, beginnend mit einer Runde zu Texten und Vorschau.
 
 Die Entwürfe aller Screens liegen im Canvas: https://claude.ai/artifact/1uDPSCY2VtQWWRmPQXYHKJ.
 

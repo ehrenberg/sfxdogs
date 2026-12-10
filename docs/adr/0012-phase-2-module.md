@@ -1,6 +1,6 @@
 # 0012 Module der Phase 2
 
-Status: Vorgeschlagen
+Status: Entschieden
 Datum: 2026-12-10
 
 ## Kontext
@@ -36,7 +36,7 @@ Lernen aus Eingaben:
 - Ein neues Paket ersetzt das alte desselben Geräts. Ein Begriff wird in der Pflege erst ab zehn Geräten sichtbar und dort freigegeben.
 - Ausschalten löscht alles zu dieser Kennung auf dem Server. Ohne Netz holt die App das nach. Danach gibt es eine neue Kennung.
 
-ADR 0013 ändert drei Punkte: Widerruf bei Gesundheit mit Nachfrage, abwählbare Begriffe und Vorschläge in der App.
+ADR 0013 bringt abwählbare Begriffe und Vorschläge in der App. ADR 0014 ersetzt die Einwilligung bei Gesundheit: Sie geht mit dem Konto mit wie alle Einträge.
 
 ## Folgen
 

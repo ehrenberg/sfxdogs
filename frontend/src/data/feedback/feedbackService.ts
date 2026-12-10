@@ -154,4 +154,8 @@ export class AdminService {
   async setTermApproved(id: string, approved: boolean): Promise<void> {
     await this.api.send('PUT', `/admin/learning/${encodeURIComponent(id)}/approved`, { approved })
   }
+
+  async setTermLabel(id: string, label: string): Promise<void> {
+    await this.api.send('PUT', `/admin/learning/${encodeURIComponent(id)}/label`, { label })
+  }
 }

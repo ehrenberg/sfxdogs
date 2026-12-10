@@ -46,6 +46,7 @@ export interface FakeLearningTerm {
   id: string
   kind: string
   text: string
+  label?: string
   devices: number
   approved: boolean
 }
@@ -213,7 +214,7 @@ export function createFakeServer(): FakeServer {
           return json(200, {
             terms: server.learningTerms
               .filter((term) => term.approved && term.devices >= 10)
-              .map((term) => ({ kind: term.kind, text: term.text })),
+              .map((term) => ({ kind: term.kind, text: term.label ?? term.text })),
           })
         }
         if (method === 'DELETE' && path.startsWith('/api/learning/packages/')) {
@@ -285,6 +286,13 @@ export function createFakeServer(): FakeServer {
             term.approved = body.approved === true
             return json(204)
           }
+          if (area === 'learning' && method === 'PUT' && action === 'label') {
+            if (!term) {
+              return problem(404, 'Diesen Begriff gibt es nicht.')
+            }
+            term.label = String(body.label)
+            return json(204)
+          }
           if (area === 'questions' && method === 'GET') {
             return json(200, { questions: server.questions })
           }
@@ -321,16 +329,6 @@ export function createFakeServer(): FakeServer {
             ;(store(account, record) ? accepted : rejected).push(record.id)
           }
           return json(200, { rev: account.rev, accepted, rejected })
-        }
-        if (method === 'DELETE' && path.startsWith('/api/sync/tables/')) {
-          const table = path.slice('/api/sync/tables/'.length)
-          const keys = [...account.records.entries()]
-            .filter(([, record]) => record.table === table)
-            .map(([key]) => key)
-          for (const key of keys) {
-            account.records.delete(key)
-          }
-          return json(200, { deleted: keys.length })
         }
         if (method === 'GET' && path.startsWith('/api/sync/pull')) {
           const since = Number(new URL(path, 'http://localhost').searchParams.get('since') ?? '0')

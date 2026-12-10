@@ -72,8 +72,12 @@ Was das für den Plan heißt:
 - Der Raum ist nicht fest an einen Hund gebunden. Er hat eine Art: `dog` für eine Freigabe, später `course` für einen Kurs. Mitglieder haben eine Rolle: `owner`, `trainer`, später `participant`. So braucht ein Kurs kein zweites Modul und keine zweite Verschlüsselung.
 - Vorlagen eines Kurses sind dieselben Datensätze wie Vorschläge einer Trainerin: Thema, Methode, Aufgabe als Vorschlag, den jemand in das eigene Tagebuch übernimmt.
 
+## Entschieden in der zweiten Runde
+
+- Gesundheit ist ein Bereich wie jeder andere, ohne eigenen Dialog. Sie ist zu Beginn aus, wie Notizen.
+- Endet die Freigabe, bleiben Kommentare und Vorschläge bei der Halterin. Ihr Gerät übernimmt sie vorher in das eigene Tagebuch. Die Trainerin sieht den Hund und ihre Kommentare nicht mehr.
+- Höchstens 3 Freigaben je Hund. Ein Konto öffnet höchstens 50 fremde Hunde. Der Server prüft beides.
+
 ## Noch offen
 
-- Gesundheit in einer Freigabe braucht eine eigene Einwilligung, getrennt von der für den Abgleich. Der Text dafür fehlt.
-- Was passiert mit Kommentaren, wenn die Freigabe endet: Bleiben sie bei der Halterin?
-- Wie viele Freigaben je Hund und wie viele Hunde je Trainerin der Server erlaubt.
+- Texte und Vorschau der Freigabe. Das wird eine eigene Runde vor E17.

@@ -9,7 +9,7 @@ import {
 import type { DataLayer } from '@/data'
 import { ApiClient, UnexpectedResponseError } from '@/data/sync/api'
 import { createKeyBundle, encryptPayload } from '@/data/sync/crypto'
-import { compareVersions, healthSyncKey } from '@/data/sync/engine'
+import { compareVersions } from '@/data/sync/engine'
 import { createTestClock, nextValue, openTestLayer } from '../helpers'
 import type { TestClock } from '../helpers'
 import { createFakeServer } from './fakeServer'
@@ -377,7 +377,7 @@ describe('Abgleich', () => {
 })
 
 describe('Gesundheit im Abgleich', () => {
-  it('bleibt auf dem Gerät, bis die Einwilligung gesetzt ist, und geht dann verschlüsselt', async () => {
+  it('geht mit dem Konto verschlüsselt mit, wie jeder andere Eintrag', async () => {
     const server = createFakeServer()
     const first = await firstDevice(server)
     const dog = await first.layer.dogs.create({ name: 'Lotte' })
@@ -388,14 +388,8 @@ describe('Gesundheit im Abgleich', () => {
       happenedOn: '2026-12-01',
     })
 
-    expect(await nextValue(first.layer.account.watchPending())).toBe(1)
-    expect(await first.layer.account.sync()).toMatchObject({ pushed: 1 })
-    expect(server.recordsOf(email).map((record) => record.table)).toEqual(['dogs'])
-    expect((await first.layer.healthEntries.byId(entry.id))?.dirty).toBe(true)
-
-    await first.layer.settings.set(healthSyncKey, true)
-    expect(await nextValue(first.layer.account.watchPending())).toBe(1)
-    expect(await first.layer.account.sync()).toMatchObject({ pushed: 1 })
+    expect(await nextValue(first.layer.account.watchPending())).toBe(2)
+    expect(await first.layer.account.sync()).toMatchObject({ pushed: 2 })
     expect(
       server
         .recordsOf(email)
@@ -406,6 +400,7 @@ describe('Gesundheit im Abgleich', () => {
     expect(sent).not.toContain('Schmerzmittel')
     expect(sent).not.toContain('medication')
     expect(sent).not.toContain('2026-12-01')
+    expect(await first.layer.healthEntries.byId(entry.id)).toMatchObject({ dirty: false, rev: 2 })
 
     const second = await secondDevice(server, first.recoveryCode)
     await second.layer.account.sync()
@@ -413,76 +408,6 @@ describe('Gesundheit im Abgleich', () => {
       title: 'Schmerzmittel',
       kind: 'medication',
     })
-
-    await second.layer.healthEntries.update(entry.id, { title: 'Schmerzmittel abends' })
-    expect(await second.layer.account.sync()).toMatchObject({ pushed: 0 })
-    await first.layer.settings.set(healthSyncKey, false)
-    await first.layer.healthEntries.update(entry.id, { note: 'Nur noch morgens' })
-    expect(await first.layer.account.sync()).toMatchObject({ pushed: 0 })
-  })
-})
-
-describe('Gesundheit im Konto löschen', () => {
-  it('löscht nur die Gesundheit auf dem Server und schickt sie nach neuer Einwilligung wieder', async () => {
-    const server = createFakeServer()
-    const first = await firstDevice(server)
-    const dog = await first.layer.dogs.create({ name: 'Lotte' })
-    const entry = await first.layer.healthEntries.create({
-      dogId: dog.id,
-      kind: 'pain',
-      title: 'Leicht gehumpelt',
-      happenedOn: '2026-12-02',
-    })
-    const gone = await first.layer.healthEntries.create({
-      dogId: dog.id,
-      kind: 'weight',
-      weightGrams: 21400,
-      happenedOn: '2026-12-03',
-    })
-    await first.layer.healthEntries.softDelete(gone.id)
-    expect(await nextValue(first.layer.account.watchHealthOnServer())).toBe(0)
-
-    await first.layer.settings.set(healthSyncKey, true)
-    await first.layer.account.sync()
-    expect(await nextValue(first.layer.account.watchHealthOnServer())).toBe(2)
-    const before = await first.layer.healthEntries.byId(entry.id)
-
-    await first.layer.settings.set(healthSyncKey, false)
-    expect(await first.layer.account.forgetHealth()).toBe(2)
-    expect(server.recordsOf(email).map((record) => record.table)).toEqual(['dogs'])
-    expect(await nextValue(first.layer.account.watchHealthOnServer())).toBe(0)
-    expect(await first.layer.healthEntries.byId(entry.id)).toMatchObject({
-      title: 'Leicht gehumpelt',
-      updatedAt: before?.updatedAt,
-      rev: null,
-      dirty: true,
-    })
-    expect(await first.layer.account.sync()).toMatchObject({ pushed: 0 })
-    expect(server.recordsOf(email).map((record) => record.table)).toEqual(['dogs'])
-
-    await first.layer.settings.set(healthSyncKey, true)
-    expect(await first.layer.account.sync()).toMatchObject({ pushed: 2 })
-    expect(await nextValue(first.layer.account.watchHealthOnServer())).toBe(2)
-  })
-
-  it('lässt alles, wie es ist, wenn der Server nicht erreichbar ist', async () => {
-    const server = createFakeServer()
-    const first = await firstDevice(server)
-    const dog = await first.layer.dogs.create({ name: 'Lotte' })
-    await first.layer.healthEntries.create({
-      dogId: dog.id,
-      kind: 'pain',
-      happenedOn: '2026-12-02',
-    })
-    await first.layer.settings.set(healthSyncKey, true)
-    await first.layer.account.sync()
-
-    server.offline = true
-    await expect(first.layer.account.forgetHealth()).rejects.toBeInstanceOf(OfflineError)
-    expect(await nextValue(first.layer.account.watchHealthOnServer())).toBe(1)
-    server.offline = false
-    server.failWith = 200
-    await expect(first.layer.account.forgetHealth()).rejects.toBeInstanceOf(UnexpectedResponseError)
   })
 })
 

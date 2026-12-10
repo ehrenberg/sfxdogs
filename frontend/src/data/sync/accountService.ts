@@ -5,7 +5,7 @@ import type { LiveQuery } from '../repositories/liveQuery'
 import { ApiError } from './api'
 import type { ApiClient, VerifyInput } from './api'
 import { createKeyBundle, openKeyBundle, WrongRecoveryCodeError } from './crypto'
-import { countHealthOnServer, countPending, forgetHealthOnServer, synchronize } from './engine'
+import { countPending, synchronize } from './engine'
 import type { SyncSummary } from './engine'
 import { generateRecoveryCode } from './recoveryCode'
 import type { AccountState, SyncStateStore } from './syncState'
@@ -50,18 +50,6 @@ export class AccountService {
 
   watchPending(): LiveQuery<number> {
     return observe(() => countPending(this.dependencies.database))
-  }
-
-  healthOnServer(): Promise<number> {
-    return countHealthOnServer(this.dependencies.database)
-  }
-
-  watchHealthOnServer(): LiveQuery<number> {
-    return observe(() => this.healthOnServer())
-  }
-
-  forgetHealth(): Promise<number> {
-    return forgetHealthOnServer(this.dependencies.database, this.dependencies.api)
   }
 
   newRecoveryCode(): string {

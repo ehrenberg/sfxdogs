@@ -187,12 +187,4 @@ export class ApiClient {
   async pull(since: number): Promise<PullResult> {
     return readPullResult(await this.send('GET', `/sync/pull?since=${String(since)}`))
   }
-
-  async forgetTable(table: string): Promise<number> {
-    const result = await this.send('DELETE', `/sync/tables/${table}`)
-    if (isObject(result) && typeof result.deleted === 'number') {
-      return result.deleted
-    }
-    throw new UnexpectedResponseError()
-  }
 }

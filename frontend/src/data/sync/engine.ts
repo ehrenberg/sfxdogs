@@ -13,7 +13,6 @@ import { decryptPayload, encryptPayload } from './crypto'
 import type { SyncStateStore } from './syncState'
 
 export const pushBatchSize = 100
-export const healthSyncKey = 'device.healthSync'
 
 export interface SyncContext {
   database: Dexie
@@ -186,22 +185,9 @@ interface Outgoing {
   record: AnyStored
 }
 
-async function healthMayLeave(database: Dexie): Promise<boolean> {
-  const consent = await database
-    .table<StoredRecord<'settings'>, string>('settings')
-    .where('key')
-    .equals(healthSyncKey)
-    .first()
-  return consent?.deletedAt === null && consent.value === true
-}
-
 async function dirtyRecords(database: Dexie): Promise<Outgoing[]> {
   const outgoing: Outgoing[] = []
-  const withHealth = await healthMayLeave(database)
   for (const table of tableNames) {
-    if (table === 'healthEntries' && !withHealth) {
-      continue
-    }
     const dirty = await storeOf(database, table).where('dirty').equals(1).toArray()
     for (const record of dirty) {
       if (!staysOnDevice(table, record)) {
@@ -261,20 +247,4 @@ export async function synchronize(context: SyncContext): Promise<SyncSummary> {
 
 export async function countPending(database: Dexie): Promise<number> {
   return (await dirtyRecords(database)).length
-}
-
-export async function countHealthOnServer(database: Dexie): Promise<number> {
-  const entries = await storeOf(database, 'healthEntries').toArray()
-  return entries.filter((entry) => entry.rev !== null).length
-}
-
-export async function forgetHealthOnServer(database: Dexie, api: ApiClient): Promise<number> {
-  const deleted = await api.forgetTable('healthEntries')
-  await storeOf(database, 'healthEntries')
-    .toCollection()
-    .modify((record) => {
-      record.dirty = 1
-      record.rev = null
-    })
-  return deleted
 }

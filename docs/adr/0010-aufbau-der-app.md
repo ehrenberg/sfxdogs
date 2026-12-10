@@ -1,6 +1,6 @@
 # 0010 Aufbau der App im Frontend
 
-Status: Vorgeschlagen
+Status: Entschieden
 Datum: 2026-12-10
 
 ## Kontext

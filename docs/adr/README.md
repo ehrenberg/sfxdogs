@@ -33,8 +33,9 @@ Was wird leichter, was schwerer?
 | 0006 | Keine KI, keine Fremdquellen zur Laufzeit | Entschieden |
 | 0007 | Öffentliches Repo unter MIT Lizenz | Entschieden |
 | 0008 | Lokale Entwicklung mit Docker | Entschieden |
-| 0009 | Datenschicht: Schemas im Code, Verträge erzeugt | Vorgeschlagen |
-| 0010 | Aufbau der App im Frontend | Vorgeschlagen |
-| 0011 | Antworten auf die offenen Fragen | Vorgeschlagen |
-| 0012 | Module der Phase 2 | Vorgeschlagen |
+| 0009 | Datenschicht: Schemas im Code, Verträge erzeugt | Entschieden |
+| 0010 | Aufbau der App im Frontend | Entschieden |
+| 0011 | Antworten auf die offenen Fragen | Entschieden |
+| 0012 | Module der Phase 2 | Entschieden |
 | 0013 | Antworten von Basti vom 10.12.2026 | Entschieden |
+| 0014 | Zweite Antwortrunde vom 10.12.2026 | Entschieden |

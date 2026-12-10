@@ -47,6 +47,11 @@ class LearningTerm
         return ['kind' => $this->kind, 'text' => $this->label];
     }
 
+    public function setLabel(string $label): void
+    {
+        $this->label = $label;
+    }
+
     public function setApproved(bool $approved): void
     {
         $this->approved = $approved;

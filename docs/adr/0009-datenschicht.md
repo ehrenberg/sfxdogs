@@ -1,6 +1,6 @@
 # 0009 Datenschicht: Schemas im Code, Verträge erzeugt
 
-Status: Vorgeschlagen
+Status: Entschieden
 Datum: 2026-12-10
 
 ## Kontext

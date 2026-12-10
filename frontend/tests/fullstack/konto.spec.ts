@@ -83,11 +83,6 @@ test('Konto, Abgleich über zwei Geräte, Gesundheit, Lernen und Feedback gegen 
   await sheet.getByLabel('Gewicht').fill('21,4')
   await sheet.getByRole('button', { name: 'Eintrag speichern' }).click()
   await expect(page.getByRole('button', { name: /21,4 kg/ })).toBeVisible()
-  await page.getByRole('switch', { name: 'Mit dem Konto abgleichen' }).click()
-  await page.getByRole('button', { name: 'Einwilligen' }).click()
-  await expect(
-    page.getByText('Gesundheit wird verschlüsselt mit deinem Konto abgeglichen.'),
-  ).toBeVisible()
   await syncNow(page)
 
   const second = await browser.newContext({ locale: 'de-DE', serviceWorkers: 'block' })
@@ -111,15 +106,6 @@ test('Konto, Abgleich über zwei Geräte, Gesundheit, Lernen und Feedback gegen 
   await syncNow(page)
   await page.goto('/mehr/hunde')
   await expect(page.getByText('Lotte').first()).toBeVisible()
-
-  await page.goto('/mehr/gesundheit')
-  await page.getByRole('switch', { name: 'Mit dem Konto abgleichen' }).click()
-  await page
-    .getByRole('alertdialog', { name: 'Abgleich ausschalten?' })
-    .getByRole('button', { name: 'Im Konto löschen' })
-    .click()
-  await expect(page.getByText('Im Konto gelöscht')).toBeVisible()
-  await expect(page.getByText('noch verschlüsselt in deinem Konto')).toBeHidden()
 
   await page.goto('/mehr/lernen')
   await page.getByRole('switch', { name: 'Beim Lernen helfen' }).click()

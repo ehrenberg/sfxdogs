@@ -29,6 +29,7 @@ final readonly class AdminController
     private const int MIN_OPTIONS = 2;
     private const int MAX_OPTIONS = 5;
     private const int MAX_OPTION_LENGTH = 60;
+    private const int MAX_LABEL_LENGTH = 120;
 
     public function __construct(
         private SessionManager $sessions,
@@ -153,6 +154,19 @@ final readonly class AdminController
         $this->sessions->requireAdmin($request);
 
         if (!$this->learning->setApproved($id, JsonBody::of($request)->boolean('approved'))) {
+            throw new ProblemException(Response::HTTP_NOT_FOUND, 'Diesen Begriff gibt es nicht.');
+        }
+
+        return new Response(status: Response::HTTP_NO_CONTENT);
+    }
+
+    #[Route('/learning/{id}/label', name: 'learning_label', methods: ['PUT'])]
+    public function labelTerm(Request $request, string $id): Response
+    {
+        $this->sessions->requireAdmin($request);
+        $label = (string) preg_replace('/\s+/u', ' ', JsonBody::of($request)->string('label', self::MAX_LABEL_LENGTH));
+
+        if (!$this->learning->setLabel($id, $label)) {
             throw new ProblemException(Response::HTTP_NOT_FOUND, 'Diesen Begriff gibt es nicht.');
         }
 

@@ -263,20 +263,3 @@ export function healthSections(entries: readonly HealthEntry[]): HealthSection[]
     .map((kind) => ({ kind, label: kindLabels[kind], entries: ofKind(entries, kind) }))
     .filter((section) => section.entries.length > 0)
 }
-
-export function consentText(count: number): string {
-  const amount = count === 1 ? '1 Eintrag' : `${String(count)} Einträge`
-  return `Gesendet werden alle Einträge zur Gesundheit, gerade ${amount}: Art, Titel, Notiz, Datum, Uhrzeit und Gewicht. Sie werden vorher auf deinem Gerät verschlüsselt. Der Server kann sie nicht lesen. Du kannst das jederzeit wieder ausschalten.`
-}
-
-function entryAmount(count: number): string {
-  return count === 1 ? '1 Eintrag liegt' : `${String(count)} Einträge liegen`
-}
-
-export function revokeText(count: number): string {
-  return `Neue Einträge bleiben dann auf diesem Gerät. ${entryAmount(count)} schon verschlüsselt in deinem Konto. Du kannst sie dort löschen oder behalten. Auf diesem Gerät bleibt alles erhalten. Andere Geräte, die schon abgeglichen haben, behalten ihre Kopie.`
-}
-
-export function onServerText(count: number): string {
-  return `${entryAmount(count)} noch verschlüsselt in deinem Konto.`
-}

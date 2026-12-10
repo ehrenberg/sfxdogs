@@ -124,6 +124,18 @@ final readonly class LearningStore
         return true;
     }
 
+    public function setLabel(string $termId, string $label): bool
+    {
+        $term = $this->entityManager->find(LearningTerm::class, $termId);
+        if (!$term instanceof LearningTerm) {
+            return false;
+        }
+        $term->setLabel($label);
+        $this->entityManager->flush();
+
+        return true;
+    }
+
     private function removeSightings(string $contributor): void
     {
         $this->entityManager->createQuery('DELETE FROM ' . LearningSighting::class . ' sighting WHERE sighting.contributor = :contributor')

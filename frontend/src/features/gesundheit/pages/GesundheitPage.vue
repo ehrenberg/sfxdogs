@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, useId } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useToastStore } from '@/app/toastStore'
 import { toLocalDate } from '@/data'
 import type { HealthEntry } from '@/data'
 import { useDogsStore } from '@/features/hunde/store'
 import BackBar from '@/ui/BackBar.vue'
 import ChipGroup from '@/ui/ChipGroup.vue'
-import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import DateField from '@/ui/DateField.vue'
 import EmptyState from '@/ui/EmptyState.vue'
 import HighlightCard from '@/ui/HighlightCard.vue'
@@ -17,11 +16,9 @@ import PageTitle from '@/ui/PageTitle.vue'
 import SectionHeading from '@/ui/SectionHeading.vue'
 import SfxButton from '@/ui/SfxButton.vue'
 import SfxSheet from '@/ui/SfxSheet.vue'
-import SfxToggle from '@/ui/SfxToggle.vue'
 import TextArea from '@/ui/TextArea.vue'
 import TextField from '@/ui/TextField.vue'
 import {
-  consentText,
   dateLabel,
   draftOf,
   emptyDraft,
@@ -34,9 +31,7 @@ import {
   kindOptions,
   nextHeatText,
   nextVetVisit,
-  onServerText,
   readDraft,
-  revokeText,
   titleLabel,
   vetVisitText,
   weightComparison,
@@ -49,10 +44,6 @@ const dogs = useDogsStore()
 const toast = useToastStore()
 
 const sheetOpen = ref(false)
-const consentOpen = ref(false)
-const revokeOpen = ref(false)
-const forgetFailed = ref(false)
-const revokeTextId = useId()
 const editingId = ref('')
 const kind = ref<string[]>(['vet'])
 const title = ref('')
@@ -147,36 +138,6 @@ async function remove(): Promise<void> {
     failed.value = true
   }
 }
-
-async function onToggle(wanted: boolean): Promise<void> {
-  if (wanted) {
-    consentOpen.value = true
-    return
-  }
-  if (await store.isOnServer()) {
-    revokeOpen.value = true
-    return
-  }
-  await store.allowSync(false)
-}
-
-async function forget(): Promise<void> {
-  forgetFailed.value = false
-  try {
-    await store.forgetOnServer()
-    toast.show({ message: 'Im Konto gelöscht' })
-  } catch {
-    forgetFailed.value = true
-  }
-}
-
-async function revoke(withForget: boolean): Promise<void> {
-  revokeOpen.value = false
-  await store.allowSync(false)
-  if (withForget) {
-    await forget()
-  }
-}
 </script>
 
 <template>
@@ -221,35 +182,12 @@ async function revoke(withForget: boolean): Promise<void> {
 
     <section class="gesundheit__section">
       <SectionHeading title="Wo die Daten bleiben" />
-      <template v-if="store.hasAccount && store.syncLoaded">
-        <SfxToggle
-          label="Mit dem Konto abgleichen"
-          icon="sync"
-          :model-value="store.syncAllowed"
-          @update:model-value="onToggle"
-        />
-        <p class="gesundheit__note">
-          <template v-if="store.syncAllowed">
-            Gesundheit wird verschlüsselt mit deinem Konto abgeglichen. Der Server kann sie nicht
-            lesen.
-          </template>
-          <template v-else-if="store.syncRevoked">
-            Aus. Neue Einträge bleiben ab jetzt auf diesem Gerät.
-          </template>
-          <template v-else>
-            Aus. Gesundheitsdaten bleiben auf diesem Gerät, bis du hier einwilligst.
-          </template>
-        </p>
-        <template v-if="!store.syncAllowed && store.onServerCount > 0">
-          <p class="gesundheit__note">{{ onServerText(store.onServerCount) }}</p>
-          <SfxButton variant="soft" block @click="forget">Im Konto löschen</SfxButton>
-        </template>
-        <p v-if="forgetFailed" role="alert">
-          Das Löschen im Konto hat nicht geklappt. Auf deinem Gerät ist alles noch da. Versuch es
-          gleich nochmal.
-        </p>
-      </template>
-      <InfoBanner v-else-if="!store.hasAccount" icon="schloss">
+      <InfoBanner v-if="store.hasAccount" icon="schloss">
+        Mit deinem Konto geht Gesundheit verschlüsselt mit, wie alle Einträge. Der Server kann sie
+        nicht lesen. Sie wird nie geteilt, auch nicht anonym. In einer Sicherung als Datei ist sie
+        enthalten.
+      </InfoBanner>
+      <InfoBanner v-else icon="schloss">
         Gesundheitsdaten bleiben auf diesem Gerät. Sie werden nie geteilt, auch nicht anonym. In
         einer Sicherung als Datei sind sie enthalten.
       </InfoBanner>
@@ -307,31 +245,6 @@ async function revoke(withForget: boolean): Promise<void> {
         </SfxButton>
       </template>
     </SfxSheet>
-
-    <ConfirmDialog
-      v-model:open="consentOpen"
-      title="Gesundheit abgleichen?"
-      :text="consentText(store.totalCount)"
-      confirm-label="Einwilligen"
-      @confirm="store.allowSync(true)"
-    />
-
-    <SfxSheet
-      v-model:open="revokeOpen"
-      title="Abgleich ausschalten?"
-      close-label="Abbrechen"
-      role="alertdialog"
-      :described-by="revokeTextId"
-    >
-      <p :id="revokeTextId" class="gesundheit__dialog">{{ revokeText(store.onServerCount) }}</p>
-      <template #footer>
-        <SfxButton main block @click="revoke(true)">Im Konto löschen</SfxButton>
-        <SfxButton variant="soft" block @click="revoke(false)">Im Konto behalten</SfxButton>
-        <SfxButton variant="text" block data-autofocus @click="revokeOpen = false">
-          Abbrechen
-        </SfxButton>
-      </template>
-    </SfxSheet>
   </article>
 </template>
 
@@ -346,10 +259,6 @@ async function revoke(withForget: boolean): Promise<void> {
 
 .gesundheit {
   gap: var(--space-4);
-}
-
-.gesundheit__dialog {
-  max-width: 40ch;
 }
 
 .gesundheit__note {

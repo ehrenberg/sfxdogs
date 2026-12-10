@@ -69,6 +69,16 @@ final class LearningTest extends ApiTestCase
         self::assertSame('Bau Stelle', $term['label'] ?? null);
         self::assertSame(['terms' => [['kind' => 'tag', 'text' => 'Bau Stelle']]], $this->api('GET', '/api/learning/terms', null, '203.0.113.77'));
 
+        $this->api('PUT', '/api/admin/learning/' . self::text($term['id'] ?? null) . '/label', ['label' => '  Baustelle   am Weg ']);
+        self::assertSame(204, $this->statusCode());
+        self::assertSame(['terms' => [['kind' => 'tag', 'text' => 'Baustelle am Weg']]], $this->api('GET', '/api/learning/terms', null, '203.0.113.77'));
+        $this->api('PUT', '/api/admin/learning/' . self::text($term['id'] ?? null) . '/label', ['label' => ' ']);
+        self::assertSame(422, $this->statusCode());
+        $this->api('PUT', '/api/admin/learning/' . self::text($term['id'] ?? null) . '/label', ['label' => str_repeat('a', 121)]);
+        self::assertSame(422, $this->statusCode());
+        $this->api('PUT', '/api/admin/learning/gibt-es-nicht/label', ['label' => 'Egal']);
+        self::assertSame(404, $this->statusCode());
+
         $this->api('PUT', '/api/admin/learning/gibt-es-nicht/approved', ['approved' => true]);
         self::assertSame(404, $this->statusCode());
     }
@@ -145,6 +155,8 @@ final class LearningTest extends ApiTestCase
         self::assertSame(401, $this->statusCode());
         $this->signIn('basti@example.org');
         $this->api('PUT', '/api/admin/learning/x/approved', ['approved' => true]);
+        self::assertSame(403, $this->statusCode());
+        $this->api('PUT', '/api/admin/learning/x/label', ['label' => 'Egal']);
         self::assertSame(403, $this->statusCode());
     }
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand 9.12.2026. Aufwand in Personentagen (PT, 8 Stunden) von Basti mit Claude Code. Zum Vergleich steht der Aufwand ohne Claude Code dabei.
+Stand 10.12.2026. Die Zeit für das Projekt ist unregelmäßig, deshalb gibt es keine Termine. Aufwand in Personentagen (PT, 8 Stunden) von Basti mit Claude Code. Zum Vergleich steht der Aufwand ohne Claude Code dabei.
 
 Phase 1 mit Claude Code: 26 bis 45 PT. Alle drei Phasen: 45 bis 80 PT.
 
@@ -41,6 +41,15 @@ Geplant in `docs/phase-3-trainer.md`, noch nicht begonnen. Kurse werden im Daten
 | E17 Freigabe pro Hund | Einladungslink, Rollen, Widerruf, Schlüsselteilung | 5 bis 8 | 10 bis 15 |
 | E18 Trainer Arbeitsbereich | Lesen, Kommentare, Pläne und Aufgaben | 4 bis 7 | 10 bis 15 |
 | E19 Kurse | Kursstruktur, Teilnehmer, Inhalte | 4 bis 8 | 10 bis 20 |
+
+## Danach
+
+| Epic | Inhalt | Mit Claude Code | Manuell |
+| --- | --- | --- | --- |
+| E20 Dunkles Theme | Zweiter Satz Tokens, Umschalter, jede Seite mit axe geprüft | 2 bis 4 | 5 bis 8 |
+| E21 Passkeys | Anmeldung mit Passkey neben dem Code per Mail | 2 bis 3 | 4 bis 6 |
+
+Version 0.1.0 testen zuerst ein paar Bekannte von Basti.
 
 Größte Unsicherheiten: E6 (Feinschliff auf echten Geräten) und E11 (Sync und Schlüssel auf iOS).
 
