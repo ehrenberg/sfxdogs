@@ -25,6 +25,10 @@ import { WalkRepository } from './repositories/walkRepository'
 import { WalkTagRepository } from './repositories/walkTagRepository'
 import type { ExportFile } from './schema/records'
 import { seedDatabase } from './seeds/seed'
+import { AccountService } from './sync/accountService'
+import { ApiClient } from './sync/api'
+import type { Fetcher } from './sync/api'
+import { SyncStateStore } from './sync/syncState'
 import { createUuidV7Generator } from './uuid'
 import type { IdGenerator } from './uuid'
 
@@ -34,6 +38,7 @@ export interface DataLayerOptions {
   readonly clock?: Clock
   readonly newId?: IdGenerator
   readonly versions?: readonly SchemaVersion[]
+  readonly fetcher?: Fetcher
 }
 
 export interface DataLayer {
@@ -55,6 +60,7 @@ export interface DataLayer {
   readonly inboxItems: InboxItemRepository
   readonly settings: SettingRepository
   readonly dogPhotos: DogPhotoStore
+  readonly account: AccountService
   exportData(): Promise<ExportFile>
   importData(candidate: unknown): Promise<ImportSummary>
   close(): void
@@ -71,6 +77,7 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
   const deviceId = await ensureDeviceId(database, clock, newId)
   await seedDatabase(database)
   const context: DataContext = { database, clock, newId, deviceId }
+  const fetcher = options.fetcher ?? ((input, init) => fetch(input, init))
 
   return {
     database,
@@ -91,6 +98,13 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
     inboxItems: new InboxItemRepository(context, 'inboxItems'),
     settings: new SettingRepository(context, 'settings'),
     dogPhotos: new DogPhotoStore(database),
+    account: new AccountService({
+      database,
+      api: new ApiClient(fetcher),
+      state: new SyncStateStore(database),
+      clock,
+      deviceId,
+    }),
     exportData: () => exportData(database, clock, options.appVersion),
     importData: (candidate) => importData(database, candidate),
     close: () => {
@@ -114,6 +128,13 @@ export type { DogPhoto } from './dogPhotos'
 export { dogPhotoMimeTypes, maxDogPhotoBytes } from './dogPhotos'
 export type { LiveQuery, LiveSubscription } from './repositories/liveQuery'
 export type { TimeRange } from './repositories/repository'
+export { KeyAlreadyExistsError, NotReadyToSyncError } from './sync/accountService'
+export { ApiError, OfflineError } from './sync/api'
+export type { Fetcher } from './sync/api'
+export { WrongRecoveryCodeError } from './sync/crypto'
+export type { SyncSummary } from './sync/engine'
+export { isRecoveryCode } from './sync/recoveryCode'
+export type { AccountState, AccountStatus } from './sync/syncState'
 export {
   dogColors,
   dogSexes,

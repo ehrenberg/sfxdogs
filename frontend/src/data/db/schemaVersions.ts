@@ -29,4 +29,13 @@ const versionOneStores: Readonly<Record<TableName | typeof dogPhotoTable, string
   dogPhotos: 'dogId',
 }
 
-export const schemaVersions: readonly SchemaVersion[] = [{ version: 1, stores: versionOneStores }]
+export const syncStateTable = 'syncState'
+
+const versionTwoStores: Readonly<Record<typeof syncStateTable, string>> = {
+  syncState: 'key',
+}
+
+export const schemaVersions: readonly SchemaVersion[] = [
+  { version: 1, stores: versionOneStores },
+  { version: 2, stores: versionTwoStores },
+]

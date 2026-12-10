@@ -92,7 +92,7 @@ describe('Upgrade des Schemas', () => {
     first.close()
 
     const nextVersion: SchemaVersion = {
-      version: 2,
+      version: schemaVersions.length + 1,
       stores: { dogs: 'id, updatedAt, dirty, name' },
       upgrade: async (transaction) => {
         await transaction
@@ -105,10 +105,30 @@ describe('Upgrade des Schemas', () => {
     }
     const second = await openTestLayer({ name, versions: [...schemaVersions, nextVersion] })
 
-    expect(second.database.verno).toBe(2)
+    expect(second.database.verno).toBe(schemaVersions.length + 1)
     expect((await second.dogs.byId(dog.id))?.name).toBe('BRUNO')
     expect(await second.database.table('dogs').where('name').equals('BRUNO').count()).toBe(1)
     expect(await second.tags.list()).toHaveLength(13)
+  })
+
+  it('bringt Daten aus Version 1 unverändert in Version 2 und legt den Zustand des Abgleichs an', async () => {
+    const name = uniqueDatabaseName()
+    const first = await openDataLayer({
+      appVersion: '0.0.0',
+      name,
+      versions: schemaVersions.slice(0, 1),
+    })
+    const dog = await first.dogs.create({ name: 'Bruno' })
+    expect(first.database.tables.map((table) => table.name)).not.toContain('syncState')
+    first.close()
+
+    const second = await openTestLayer({ name })
+
+    expect(second.database.verno).toBe(2)
+    expect(await second.dogs.byId(dog.id)).toEqual(dog)
+    expect(second.deviceId).toBe(first.deviceId)
+    expect(await second.database.table('syncState').count()).toBe(0)
+    expect((await second.account.state()).status).toBe('signedOut')
   })
 
   it('hat für jede Version eine fortlaufende Nummer', () => {
