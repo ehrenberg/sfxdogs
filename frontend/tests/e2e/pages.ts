@@ -21,6 +21,8 @@ export const innerPages: readonly PageUnderTest[] = [
   { path: '/teilen', label: 'Link merken', heading: 'Link merken' },
   { path: '/mehr/hunde', label: 'Hunde', heading: 'Eure Hunde' },
   { path: '/mehr/sichern', label: 'Sichern', heading: 'Sichern und Wiederherstellen' },
+  { path: '/mehr/konto', label: 'Konto', heading: 'Konto' },
+  { path: '/konto/bestaetigen', label: 'Anmeldung', heading: 'Anmeldung' },
   { path: '/mehr/datenschutz', label: 'Datenschutz', heading: 'Datenschutz' },
 ]
 
@@ -32,6 +34,7 @@ export const welcomePages: readonly PageUnderTest[] = [
     label: 'Sicherung einspielen',
     heading: 'Sichern und Wiederherstellen',
   },
+  { path: '/willkommen/konto', label: 'Konto beim Start', heading: 'Konto' },
 ]
 
 export const navigationName = 'Hauptnavigation'

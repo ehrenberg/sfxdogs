@@ -91,9 +91,10 @@ Seiten der App:
 | `/themen`, `/themen/:id`, `/themen/eingang`, `/teilen` | Themen, Methoden, Aufgaben, geteilte Links |
 | `/fortschritt` | Kennzahlen, Wochen, Vergleich, Muster |
 | `/mehr`, `/mehr/hunde`, `/mehr/sichern`, `/mehr/datenschutz` | Hunde, Sicherung, Rechtliches |
+| `/mehr/konto`, `/willkommen/konto`, `/konto/bestaetigen` | Konto anlegen, anmelden, abgleichen, löschen |
 | `/bausteine` | Galerie der Bausteine, nicht in der Navigation |
 
-Die Datenschicht wird beim Start einmal geöffnet (`src/app/bootstrap.ts`) und über `dataLayer()` an die Stores gegeben. `useLive` verbindet Dexie liveQuery mit Vue.
+Die Datenschicht wird beim Start einmal geöffnet (`src/app/bootstrap.ts`) und über `dataLayer()` an die Stores gegeben. `useLive` verbindet Dexie liveQuery mit Vue. Live Abfragen laufen immer über `observe` aus `src/data/repositories/liveQuery.ts`, nur so verfolgt Dexie auch Lesezugriffe nach dem ersten `await`.
 
 Barrierefreiheit: semantisches HTML, sichtbarer Fokus, Treffflächen ab 44px, Zähler mit `aria-live`, `prefers-reduced-motion` schaltet Animationen ab.
 
@@ -157,30 +158,43 @@ Aufbau unter `frontend/src/data/`:
 
 **Entschieden:** Konto freiwillig, lokale Daten werden beim Anlegen übernommen.
 
-**Vorschlag** für den Ablauf:
+**Umgesetzt, siehe ADR 0011:**
 
-- Empfehlung nach dem 5. Eintrag, höchstens einmal pro Woche. „Später“ blendet aus, ohne Druck.
-- Beim Anlegen werden alle lokalen Datensätze als dirty markiert und in Paketen zu 200 hochgeladen. Idempotent über die UUID, Abbruch wird fortgesetzt. Erst danach „Alles gesichert“.
-- Anmeldung auf einem Gerät mit Daten: „Daten zusammenführen“ (Standard) oder „Nur Kontodaten nutzen“.
-- Push: `POST /api/sync/push`. Pull: `GET /api/sync/pull?since=<rev>`. Der Server vergibt pro Konto eine fortlaufende Revision.
-- Konflikt: neueres `updatedAt` gewinnt, bei Gleichstand die höhere `deviceId`. Zeitstempel aus der Zukunft kappt der Server.
-- Der Server speichert generisch in `sync_record` mit JSON Nutzlast. Neue Entitäten brauchen keine Backend Migration.
+- Empfehlung auf Heute nach dem 5. Eintrag, höchstens einmal pro Woche. „Später“ blendet aus, ohne Druck.
+- Vor dem Anmelden zeigt die Seite Konto, was gesendet wird. Ohne Konto sendet die App nichts.
+- Beim ersten Abgleich mit einem Konto werden alle lokalen Datensätze als dirty markiert und in Paketen zu 100 hochgeladen. Idempotent über die UUID, ein Abbruch wird beim nächsten Abgleich fortgesetzt. Mitgelieferte Tags und Sätze sowie Einstellungen mit dem Präfix `device.` bleiben auf dem Gerät.
+- Anmeldung auf einem Gerät mit Daten führt immer zusammen. „Nur Kontodaten nutzen“ gibt es nicht.
+- Push: `POST /api/sync/push`. Pull: `GET /api/sync/pull?since=<rev>` in Seiten zu 200. Der Server vergibt pro Konto eine fortlaufende Revision und sperrt dafür die Zeile des Kontos.
+- Konflikt: neueres `updatedAt` gewinnt, bei Gleichstand die höhere `deviceId`. Dieselbe Regel gilt auf dem Server und auf dem Gerät. Zeitstempel aus der Zukunft kappt der Server.
+- Der Server speichert generisch in `sync_record`. Er sieht Tabelle, ID, `updatedAt`, `deviceId`, ein Löschkennzeichen und die verschlüsselte Nutzlast. Neue Entitäten brauchen keine Backend Migration.
+- Dieselbe Einstellung von zwei Geräten wird beim Abgleich zu einem Datensatz, der neuere gewinnt.
+- Der Abgleich läuft beim Start, wenn das Gerät wieder online ist, wenn die App sichtbar wird und drei Sekunden nach einer Änderung. Der Zustand liegt in der Tabelle `syncState` (Dexie Version 2), sie wird weder gesichert noch abgeglichen.
+- Was das Gerät nicht entschlüsseln oder nicht prüfen kann, überspringt es.
 - Fotos bleiben in Phase 1 lokal.
-- Konto löschen entfernt alle Serverdaten sofort. Lokale Daten bleiben auf Wunsch.
+- Konto löschen entfernt alle Serverdaten sofort. Lokale Daten bleiben.
+- Abmelden lässt den Schlüssel auf dem Gerät, damit dieselbe Person sich ohne Code wieder anmelden kann.
 
 ## Login
 
-**Vorschlag.** Kein Passwort.
+**Umgesetzt, siehe ADR 0011.** Kein Passwort.
 
-- Magic Link per Mail plus 6 stelliger Code, wichtig für installierte PWAs auf iOS. 15 Minuten gültig, einmal nutzbar, nur als Hash gespeichert. Höchstens 5 Anfragen pro Stunde und Adresse.
-- Danach optional Passkey über `web-auth/webauthn-symfony-bundle`.
-- Sitzung als Cookie HttpOnly, Secure, SameSite=Strict, 90 Tage. Kein Token im JavaScript.
+- Mail mit 6 stelligem Code und Link. 15 Minuten gültig, einmal nutzbar, nur als Hash gespeichert, höchstens 5 Fehlversuche. Höchstens 5 Anfragen pro Stunde und Adresse, 20 pro Stunde und IP.
+- Der Link trägt das Token hinter der Raute (`/konto/bestaetigen#token=`), damit es in keinem Server Log steht.
+- Sitzung als Cookie `sfx_session`: HttpOnly, SameSite=Strict, Pfad `/api`, 90 Tage, Secure sobald die Anfrage über HTTPS kommt. Der Server kennt nur den Hash. Kein Token im JavaScript.
+- Kein `symfony/security-bundle`. `SessionManager` prüft die Sitzung, Controller rufen `requireAccount` auf.
+- Passkeys folgen nach dem Start.
 
 ## Verschlüsselung
 
 **Entschieden:** Gesundheitsdaten verlassen das Gerät nur verschlüsselt.
 
-**Vorschlag:** alle Nutzlasten Ende zu Ende verschlüsseln. AES GCM 256 über Web Crypto, eigener IV pro Datensatz. Datenschlüssel umhüllt mit Wiederherstellungscode (Argon2id als selbst gehostetes WASM), optional an den Passkey gebunden (PRF). Verlorener Code ohne Gerät heißt: Daten weg. Umfang ist eine offene Frage.
+**Umgesetzt, siehe ADR 0011:** alle Nutzlasten Ende zu Ende.
+
+- AES GCM 256 über Web Crypto, eigener IV pro Datensatz. Tabelle und ID sind als zusätzliche Daten gebunden, eine Nutzlast lässt sich nicht unter einen anderen Datensatz schieben.
+- Der Datenschlüssel entsteht auf dem Gerät und liegt dort nicht auslesbar in IndexedDB.
+- Der Wiederherstellungscode hat 160 Bit, gezeigt in acht Gruppen zu vier Zeichen. Daraus entsteht mit PBKDF2 (SHA 256, 210 000 Runden) der Schlüssel, der den Datenschlüssel umhüllt. Der Server speichert nur diese Hülle.
+- Ein zweites Gerät braucht den Code einmal. Ein falscher Code scheitert an der Hülle, nicht am Server.
+- Verlorener Code ohne Gerät heißt: Daten auf dem Server sind weg. Die App sagt das beim Anlegen.
 
 ## Backend
 

@@ -4,6 +4,8 @@ import TopBar from '@/app/TopBar.vue'
 import { dataLayer } from '@/app/dataLayer'
 import { appVersion } from '@/app/version'
 import { useDogsStore } from '@/features/hunde/store'
+import { accountSubtitle } from '@/features/konto/domain/accountText'
+import { useAccountStore } from '@/features/konto/store'
 import { lastBackupText } from '@/features/sichern/domain/backup'
 import { useBackupStore } from '@/features/sichern/store'
 import { topicCountText } from '@/features/themen/domain/topicText'
@@ -16,6 +18,7 @@ import SectionHeading from '@/ui/SectionHeading.vue'
 const dogs = useDogsStore()
 const backup = useBackupStore()
 const topics = useTopicsStore()
+const account = useAccountStore()
 
 const dogNames = computed(() => dogs.dogs.map((dog) => dog.name).join(', '))
 const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer().clock()))
@@ -39,6 +42,12 @@ const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer(
     <section class="mehr__section">
       <SectionHeading title="Einstellungen" />
       <ListGroup>
+        <ListRow
+          title="Konto"
+          :subtitle="accountSubtitle(account.state)"
+          icon="wolke"
+          to="/mehr/konto"
+        />
         <ListRow
           title="Sichern und Wiederherstellen"
           :subtitle="lastBackup"

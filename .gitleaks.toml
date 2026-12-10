@@ -8,6 +8,7 @@ description = "Binärdateien, Lockfiles, fremde Pakete und erzeugte Ordner"
 paths = [
   '''(^|/)backend/vendor/''',
   '''(^|/)backend/var/''',
+  '''(^|/)backend/\.php-cs-fixer\.cache$''',
   '''(^|/)frontend/node_modules/''',
   '''(^|/)frontend/dist/''',
   '''design/fonts/.*\.woff2$''',

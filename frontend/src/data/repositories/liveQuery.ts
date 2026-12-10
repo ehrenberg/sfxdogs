@@ -14,5 +14,5 @@ export interface LiveQuery<Value> {
 }
 
 export function observe<Value>(query: () => Promise<Value>): LiveQuery<Value> {
-  return liveQuery(query)
+  return liveQuery(async () => await query())
 }

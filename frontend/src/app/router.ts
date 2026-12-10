@@ -6,6 +6,8 @@ import ErstesMalPage from '@/features/erste-male/pages/ErstesMalPage.vue'
 import FortschrittPage from '@/features/fortschritt/pages/FortschrittPage.vue'
 import EintragPage from '@/features/heute/pages/EintragPage.vue'
 import HeutePage from '@/features/heute/pages/HeutePage.vue'
+import BestaetigenPage from '@/features/konto/pages/BestaetigenPage.vue'
+import KontoPage from '@/features/konto/pages/KontoPage.vue'
 import HundePage from '@/features/hunde/pages/HundePage.vue'
 import MehrPage from '@/features/mehr/pages/MehrPage.vue'
 import ErsterHundPage from '@/features/onboarding/pages/ErsterHundPage.vue'
@@ -60,6 +62,19 @@ const flowRoutes: RouteRecordRaw[] = [
     component: SichernPage,
     meta: { title: 'Sicherung einspielen', ...welcome },
   },
+  {
+    name: 'konto-willkommen',
+    path: '/willkommen/konto',
+    component: KontoPage,
+    meta: { title: 'Konto', ...welcome },
+  },
+  {
+    name: 'konto-bestaetigen',
+    path: '/konto/bestaetigen',
+    component: BestaetigenPage,
+    meta: { title: 'Anmeldung', bare: true, public: true },
+  },
+  { name: 'konto', path: '/mehr/konto', component: KontoPage, meta: { title: 'Konto' } },
   {
     name: 'eintrag',
     path: '/eintrag/:id?',

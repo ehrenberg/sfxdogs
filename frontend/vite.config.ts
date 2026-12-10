@@ -88,6 +88,9 @@ export default defineConfig({
     fs: {
       allow: ['.', designDir],
     },
+    proxy: {
+      '/api': process.env.SFX_API_TARGET ?? 'http://php:8000',
+    },
   },
   preview: {
     host: '127.0.0.1',

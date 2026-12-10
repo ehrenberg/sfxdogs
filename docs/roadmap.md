@@ -19,8 +19,8 @@ Nach E6 ist die App lokal nutzbar und kann mit ersten Haltern getestet werden.
 | E7 Themen und Methoden | Themen, Methoden, Aufgaben (höchstens 3), Eingang, Web Share Target | 2 bis 4 | 5 bis 8 | fertig |
 | E8 Fortschritt und Muster | Kennzahlen, Wochenbalken, Weißt du noch, Vergleiche, Muster aus Tags | 2 bis 3 | 5 bis 8 | fertig |
 | E9 Feedback und Mini Fragen | API, Mail per Messenger, Honeypot, Rate Limit, Admin | 2 bis 3 | 4 bis 6 | offen |
-| E10 Konto und Login | Magic Link mit Code, Passkey, Sitzungen, Konto löschen | 2 bis 4 | 5 bis 8 | offen |
-| E11 Verschlüsselung und Sync | Schlüssel, Wiederherstellungscode, Push und Pull, Übernahme, Zusammenführen | 5 bis 8 | 10 bis 15 | offen |
+| E10 Konto und Login | Magic Link mit Code, Passkey, Sitzungen, Konto löschen | 2 bis 4 | 5 bis 8 | fertig |
+| E11 Verschlüsselung und Sync | Schlüssel, Wiederherstellungscode, Push und Pull, Übernahme, Zusammenführen | 5 bis 8 | 10 bis 15 | fertig |
 | E12 Start | Datenschutzerklärung, Sicherheits Header, Lasttest, Version 0.1.0 für Testnutzer | 2 bis 3 | 3 bis 5 | offen |
 
 ## Phase 2: weitere Module

@@ -33,6 +33,7 @@ import SfxCard from '@/ui/SfxCard.vue'
       <SfxButton variant="text" block to="/willkommen/sicherung">
         Ich habe schon eine Sicherung
       </SfxButton>
+      <SfxButton variant="text" block to="/willkommen/konto">Ich habe schon ein Konto</SfxButton>
     </div>
   </article>
 </template>

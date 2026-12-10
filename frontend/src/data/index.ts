@@ -134,6 +134,7 @@ export type { Fetcher } from './sync/api'
 export { WrongRecoveryCodeError } from './sync/crypto'
 export type { SyncSummary } from './sync/engine'
 export { isRecoveryCode } from './sync/recoveryCode'
+export { signedOutState } from './sync/syncState'
 export type { AccountState, AccountStatus } from './sync/syncState'
 export {
   dogColors,

@@ -120,6 +120,7 @@ describe('MehrPage und Datenschutz', () => {
     expect(links).toEqual([
       '/mehr/hunde',
       '/themen',
+      '/mehr/konto',
       '/mehr/sichern',
       '/mehr/datenschutz',
       'https://bastianswelt.de/impressum',

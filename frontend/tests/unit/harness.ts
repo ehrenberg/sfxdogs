@@ -9,7 +9,7 @@ import App from '@/app/App.vue'
 import { setDataLayer } from '@/app/dataLayer'
 import { installOnboardingGuard } from '@/app/guards'
 import { createAppRouter } from '@/app/router'
-import type { DataLayer, Dog } from '@/data'
+import type { DataLayer, Dog, Fetcher } from '@/data'
 import { createTestClock, openTestLayer } from './data/helpers'
 import type { TestClock } from './data/helpers'
 
@@ -52,10 +52,13 @@ export async function settle(rounds = 15): Promise<void> {
 }
 
 export async function createHarness(
-  options: { dogs?: readonly string[]; now?: string } = {},
+  options: { dogs?: readonly string[]; now?: string; fetcher?: Fetcher } = {},
 ): Promise<Harness> {
   const time = createTestClock(options.now ?? '2026-12-08T17:40:00.000Z')
-  const layer = await openTestLayer({ clock: time.clock })
+  const layer = await openTestLayer({
+    clock: time.clock,
+    ...(options.fetcher ? { fetcher: options.fetcher } : {}),
+  })
   setDataLayer(layer)
   const dogs: Dog[] = []
   for (const name of options.dogs ?? ['Bruno']) {

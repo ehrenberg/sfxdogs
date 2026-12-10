@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   ApiError,
   KeyAlreadyExistsError,
@@ -373,6 +373,35 @@ describe('Abgleich', () => {
     const [left, right] = await Promise.all([layer.account.sync(), layer.account.sync()])
     expect(left).toBe(right)
     expect(left).toMatchObject({ pushed: 1 })
+  })
+})
+
+describe('Live Abfragen', () => {
+  it('melden auch, was erst nach dem ersten Lesen gelesen wird', async () => {
+    const server = createFakeServer()
+    const { layer } = await firstDevice(server)
+    const states: (string | null)[] = []
+    const pending: number[] = []
+    const subscriptions = [
+      layer.account.watchState().subscribe({ next: (state) => states.push(state.lastSyncAt) }),
+      layer.account.watchPending().subscribe({ next: (count) => pending.push(count) }),
+    ]
+    await vi.waitFor(() => {
+      expect(pending).toEqual([0])
+    })
+
+    await layer.settings.set('weekStart', 'monday')
+    await vi.waitFor(() => {
+      expect(pending.at(-1)).toBe(1)
+    })
+    await layer.account.sync()
+    await vi.waitFor(() => {
+      expect(states.at(-1)).toBe('2026-12-10T08:00:00.000Z')
+      expect(pending.at(-1)).toBe(0)
+    })
+    for (const subscription of subscriptions) {
+      subscription.unsubscribe()
+    }
   })
 })
 

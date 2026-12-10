@@ -6,6 +6,7 @@ import { addDays, formatDayAndTime, formatLongDate } from '@/app/dates'
 import { toLocalDate } from '@/data'
 import { isRecent } from '@/features/erste-male/domain/firstTimeText'
 import { useDogsStore } from '@/features/hunde/store'
+import { useAccountStore } from '@/features/konto/store'
 import { ratioText } from '@/features/schnellcheck/domain/ratio'
 import { useWalksStore } from '@/features/schnellcheck/store'
 import { useTopicsStore } from '@/features/themen/store'
@@ -14,6 +15,7 @@ import EmptyState from '@/ui/EmptyState.vue'
 import EntryCard from '@/ui/EntryCard.vue'
 import FloatingAction from '@/ui/FloatingAction.vue'
 import HighlightCard from '@/ui/HighlightCard.vue'
+import InfoBanner from '@/ui/InfoBanner.vue'
 import ListGroup from '@/ui/ListGroup.vue'
 import ListRow from '@/ui/ListRow.vue'
 import PageTitle from '@/ui/PageTitle.vue'
@@ -29,6 +31,7 @@ const dogs = useDogsStore()
 const diary = useDiaryStore()
 const walks = useWalksStore()
 const topics = useTopicsStore()
+const account = useAccountStore()
 
 const dogName = computed(() => dogs.currentDog?.name ?? 'deinem Hund')
 const days = computed(() =>
@@ -49,6 +52,7 @@ const firstTimeMoments = computed(
 
 onMounted(() => {
   diary.refreshToday()
+  void account.refreshHint()
 })
 </script>
 
@@ -118,6 +122,18 @@ onMounted(() => {
       </ListGroup>
       <SfxButton variant="soft" block to="/schnellcheck">Schnellcheck nach dem Gassi</SfxButton>
     </section>
+
+    <InfoBanner
+      v-if="account.hintDue"
+      title="Deine Einträge liegen nur auf diesem Gerät"
+      icon="wolke"
+    >
+      Mit einem Konto sind sie zusätzlich verschlüsselt gesichert. Es geht auch ohne.
+      <template #action>
+        <SfxButton variant="text" to="/mehr/konto">Konto anlegen</SfxButton>
+        <SfxButton variant="text" @click="account.postponeHint">Später</SfxButton>
+      </template>
+    </InfoBanner>
 
     <FloatingAction to="/eintrag">Gut geklappt</FloatingAction>
   </article>
