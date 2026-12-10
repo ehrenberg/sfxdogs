@@ -5,6 +5,8 @@ import TopBar from '@/app/TopBar.vue'
 import { addDays, formatDayAndTime, formatLongDate } from '@/app/dates'
 import { toLocalDate } from '@/data'
 import { isRecent } from '@/features/erste-male/domain/firstTimeText'
+import SurveyCard from '@/features/feedback/components/SurveyCard.vue'
+import { useFeedbackStore } from '@/features/feedback/store'
 import { useDogsStore } from '@/features/hunde/store'
 import { useAccountStore } from '@/features/konto/store'
 import { ratioText } from '@/features/schnellcheck/domain/ratio'
@@ -32,6 +34,7 @@ const diary = useDiaryStore()
 const walks = useWalksStore()
 const topics = useTopicsStore()
 const account = useAccountStore()
+const feedback = useFeedbackStore()
 
 const dogName = computed(() => dogs.currentDog?.name ?? 'deinem Hund')
 const days = computed(() =>
@@ -53,6 +56,7 @@ const firstTimeMoments = computed(
 onMounted(() => {
   diary.refreshToday()
   void account.refreshHint()
+  void feedback.loadQuestion()
 })
 </script>
 
@@ -122,6 +126,8 @@ onMounted(() => {
       </ListGroup>
       <SfxButton variant="soft" block to="/schnellcheck">Schnellcheck nach dem Gassi</SfxButton>
     </section>
+
+    <SurveyCard />
 
     <InfoBanner
       v-if="account.hintDue"

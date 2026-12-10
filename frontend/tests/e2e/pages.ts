@@ -23,6 +23,8 @@ export const innerPages: readonly PageUnderTest[] = [
   { path: '/mehr/sichern', label: 'Sichern', heading: 'Sichern und Wiederherstellen' },
   { path: '/mehr/konto', label: 'Konto', heading: 'Konto' },
   { path: '/konto/bestaetigen', label: 'Anmeldung', heading: 'Anmeldung' },
+  { path: '/mehr/feedback', label: 'Feedback', heading: 'Feedback' },
+  { path: '/admin', label: 'Pflege', heading: 'Pflege' },
   { path: '/mehr/datenschutz', label: 'Datenschutz', heading: 'Datenschutz' },
 ]
 

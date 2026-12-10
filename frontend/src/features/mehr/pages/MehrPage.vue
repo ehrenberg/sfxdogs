@@ -60,6 +60,13 @@ const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer(
     <section class="mehr__section">
       <SectionHeading title="Über die App" />
       <ListGroup>
+        <ListRow
+          title="Feedback"
+          subtitle="Idee, Fehler oder Lob"
+          icon="feedback"
+          to="/mehr/feedback"
+        />
+        <ListRow v-if="account.state.admin" title="Pflege" icon="einstellungen" to="/admin" />
         <ListRow title="Datenschutz" icon="schloss" to="/mehr/datenschutz" />
         <ListRow
           title="Impressum"

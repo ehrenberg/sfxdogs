@@ -24,7 +24,27 @@ export interface RecordedRequest {
   body: string
 }
 
+export interface FakeFeedback {
+  id: string
+  kind: string
+  message: string
+  appVersion: string
+  contact: string | null
+  createdAt: string
+}
+
+export interface FakeQuestion {
+  id: string
+  text: string
+  options: string[]
+  active: boolean
+  createdAt: string
+  counts: number[]
+}
+
 export interface FakeServer {
+  readonly feedback: FakeFeedback[]
+  readonly questions: FakeQuestion[]
   readonly code: string
   readonly requests: RecordedRequest[]
   offline: boolean
@@ -76,6 +96,8 @@ export function createFakeServer(): FakeServer {
 
   const server: FakeServer = {
     code: '123456',
+    feedback: [],
+    questions: [],
     requests: [],
     offline: false,
     failWith: undefined,
@@ -158,6 +180,37 @@ export function createFakeServer(): FakeServer {
           session.email = undefined
           return json(204)
         }
+        if (method === 'POST' && path === '/api/feedback') {
+          if (body.website === '') {
+            server.feedback.unshift({
+              id: `feedback-${String(server.feedback.length + 1)}`,
+              kind: String(body.kind),
+              message: String(body.message),
+              appVersion: String(body.appVersion),
+              contact: typeof body.contact === 'string' ? body.contact : null,
+              createdAt: '2026-12-08T10:00:00+00:00',
+            })
+          }
+          return json(204)
+        }
+        if (method === 'GET' && path === '/api/survey/current') {
+          const active = server.questions.find((question) => question.active)
+          return active
+            ? json(200, { id: active.id, text: active.text, options: active.options })
+            : json(204)
+        }
+        if (method === 'POST' && path === '/api/survey/answers') {
+          const question = server.questions.find(
+            (candidate) => candidate.id === body.questionId && candidate.active,
+          )
+          const option = typeof body.option === 'number' ? body.option : -1
+          const count = question?.counts[option]
+          if (!question || count === undefined) {
+            return problem(404, 'Diese Frage ist nicht mehr offen.')
+          }
+          question.counts[option] = count + 1
+          return json(204)
+        }
         const account = session.email === undefined ? undefined : accounts.get(session.email)
         if (!account) {
           return problem(401, 'Du bist nicht angemeldet.')
@@ -176,6 +229,47 @@ export function createFakeServer(): FakeServer {
           accounts.delete(account.email)
           session.email = undefined
           return json(204)
+        }
+        if (path.startsWith('/api/admin/')) {
+          if (!server.adminEmails.includes(account.email)) {
+            return problem(403, 'Dieser Bereich ist nur für die Pflege der App.')
+          }
+          const [, , , area, id, action] = path.split('/')
+          if (area === 'feedback' && method === 'GET') {
+            return json(200, { feedback: server.feedback })
+          }
+          if (area === 'feedback' && method === 'DELETE') {
+            const index = server.feedback.findIndex((entry) => entry.id === id)
+            server.feedback.splice(index, index < 0 ? 0 : 1)
+            return json(204)
+          }
+          if (area === 'questions' && method === 'GET') {
+            return json(200, { questions: server.questions })
+          }
+          if (area === 'questions' && method === 'POST') {
+            const options = body.options as string[]
+            server.questions.unshift({
+              id: `question-${String(server.questions.length + 1)}`,
+              text: String(body.text),
+              options,
+              active: false,
+              createdAt: '2026-12-08T11:00:00+00:00',
+              counts: options.map(() => 0),
+            })
+            return json(201, server.questions[0])
+          }
+          if (area === 'questions' && method === 'PUT' && action === 'active') {
+            for (const question of server.questions) {
+              question.active =
+                question.id === id ? body.active === true : question.active && body.active !== true
+            }
+            return json(204)
+          }
+          if (area === 'questions' && method === 'DELETE') {
+            const index = server.questions.findIndex((entry) => entry.id === id)
+            server.questions.splice(index, index < 0 ? 0 : 1)
+            return json(204)
+          }
         }
         if (method === 'POST' && path === '/api/sync/push') {
           const records = body.records as Omit<StoredRecord, 'rev'>[]

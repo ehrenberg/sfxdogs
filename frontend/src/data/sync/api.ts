@@ -53,11 +53,11 @@ export class UnexpectedResponseError extends Error {
 
 type Json = Record<string, unknown>
 
-function isObject(value: unknown): value is Json {
+export function isObject(value: unknown): value is Json {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function isStringList(value: unknown): value is string[] {
+export function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === 'string')
 }
 
@@ -125,7 +125,7 @@ export class ApiClient {
     private readonly base = '/api',
   ) {}
 
-  private async send(method: string, path: string, body?: unknown): Promise<unknown> {
+  async send(method: string, path: string, body?: unknown): Promise<unknown> {
     let response: Response
     try {
       response = await this.fetcher(`${this.base}${path}`, {

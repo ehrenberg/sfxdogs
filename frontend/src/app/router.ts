@@ -1,9 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { Component } from 'vue'
 import type { Router, RouterHistory, RouteRecordRaw } from 'vue-router'
+import AdminPage from '@/features/admin/pages/AdminPage.vue'
 import ErsteMalePage from '@/features/erste-male/pages/ErsteMalePage.vue'
 import ErstesMalPage from '@/features/erste-male/pages/ErstesMalPage.vue'
 import FortschrittPage from '@/features/fortschritt/pages/FortschrittPage.vue'
+import FeedbackPage from '@/features/feedback/pages/FeedbackPage.vue'
 import EintragPage from '@/features/heute/pages/EintragPage.vue'
 import HeutePage from '@/features/heute/pages/HeutePage.vue'
 import BestaetigenPage from '@/features/konto/pages/BestaetigenPage.vue'
@@ -75,6 +77,13 @@ const flowRoutes: RouteRecordRaw[] = [
     meta: { title: 'Anmeldung', bare: true, public: true },
   },
   { name: 'konto', path: '/mehr/konto', component: KontoPage, meta: { title: 'Konto' } },
+  {
+    name: 'feedback',
+    path: '/mehr/feedback',
+    component: FeedbackPage,
+    meta: { title: 'Feedback' },
+  },
+  { name: 'pflege', path: '/admin', component: AdminPage, meta: { title: 'Pflege' } },
   {
     name: 'eintrag',
     path: '/eintrag/:id?',

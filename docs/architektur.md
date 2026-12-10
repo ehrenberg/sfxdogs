@@ -92,6 +92,8 @@ Seiten der App:
 | `/fortschritt` | Kennzahlen, Wochen, Vergleich, Muster |
 | `/mehr`, `/mehr/hunde`, `/mehr/sichern`, `/mehr/datenschutz` | Hunde, Sicherung, Rechtliches |
 | `/mehr/konto`, `/willkommen/konto`, `/konto/bestaetigen` | Konto anlegen, anmelden, abgleichen, löschen |
+| `/mehr/feedback` | Feedback mit Vorschau dessen, was gesendet wird, und der Schalter für Mini Fragen |
+| `/admin` | Pflege: Feedback und Mini Fragen, nur für Admins |
 | `/bausteine` | Galerie der Bausteine, nicht in der Navigation |
 
 Die Datenschicht wird beim Start einmal geöffnet (`src/app/bootstrap.ts`) und über `dataLayer()` an die Stores gegeben. `useLive` verbindet Dexie liveQuery mit Vue. Live Abfragen laufen immer über `observe` aus `src/data/repositories/liveQuery.ts`, nur so verfolgt Dexie auch Lesezugriffe nach dem ersten `await`.
@@ -204,20 +206,20 @@ Aufbau unter `frontend/src/data/`:
 | --- | --- |
 | Account | Konto, Magic Link, Passkeys, Sitzungen |
 | Sync | Push und Pull, Revisionen |
-| Feedback | Idee, Fehler, Lob, Mail an Basti über Messenger |
-| Survey | Mini Fragen und Antworten |
-| Admin | Feedback lesen, Fragen pflegen (Werkzeug offen) |
+| Feedback | `POST /api/feedback`: Idee, Fehler, Lob. Gespeichert werden nur Art, Text, Version und auf Wunsch eine Adresse. Mail an `FEEDBACK_TO` über Messenger |
+| Survey | `GET /api/survey/current`, `POST /api/survey/answers`. Antworten ohne jede Kennung |
+| Admin | `/api/admin/…`: Feedback lesen und löschen, Fragen anlegen, freischalten, auswerten. Nur für Adressen aus `ADMIN_EMAILS`. Oberfläche in der App unter `/admin` |
 | Health | `GET /api/health` für den Deploy |
 
 Messenger: Transport Doctrine. Cron jede Minute mit `flock -n var/consume.lock php bin/console messenger:consume async --time-limit=55 --memory-limit=128M`.
 
-Schutz: RateLimiter pro IP und Konto, Honeypot statt Captcha, CORS nur eigene Domain, Fehler im Format RFC 7807 ohne Stacktrace.
+Schutz: RateLimiter pro IP und Konto (Feedback 5, Antworten 20, Anmelden 20 pro Stunde und IP, Abgleich 600 pro Stunde und Konto), Honeypot statt Captcha, CORS nur eigene Domain, Fehler im Format RFC 7807 ohne Stacktrace.
 
 ## Datenschutz und Sicherheit
 
 **Entschieden:** DSGVO streng.
 
-- Ohne Konto verlässt nichts das Gerät außer Feedback und Mini Fragen, die die Person selbst abschickt.
+- Ohne Konto verlässt nichts das Gerät außer Feedback und Mini Fragen, die die Person selbst abschickt. Mini Fragen sind aus, bis man sie einschaltet. Erst dann fragt die App höchstens alle zwölf Stunden nach einer Frage.
 - Keine Cookies außer der Sitzung. Kein Tracking, also kein Cookie Banner.
 - Server Logs mit gekürzter IP, 7 Tage.
 - Strenge Content Security Policy, keine Inline Skripte. HSTS, `Referrer-Policy: no-referrer`, `Permissions-Policy`.

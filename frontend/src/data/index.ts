@@ -7,6 +7,7 @@ import type { SchemaVersion } from './db/schemaVersions'
 import { ensureDeviceId } from './deviceId'
 import { DogPhotoStore } from './dogPhotos'
 import { exportData, importData } from './exportImport'
+import { AdminService, FeedbackService } from './feedback/feedbackService'
 import type { ImportSummary } from './exportImport'
 import { AffirmationRepository } from './repositories/affirmationRepository'
 import { DogRepository } from './repositories/dogRepository'
@@ -61,6 +62,8 @@ export interface DataLayer {
   readonly settings: SettingRepository
   readonly dogPhotos: DogPhotoStore
   readonly account: AccountService
+  readonly feedback: FeedbackService
+  readonly admin: AdminService
   exportData(): Promise<ExportFile>
   importData(candidate: unknown): Promise<ImportSummary>
   close(): void
@@ -78,6 +81,7 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
   await seedDatabase(database)
   const context: DataContext = { database, clock, newId, deviceId }
   const fetcher = options.fetcher ?? ((input, init) => fetch(input, init))
+  const api = new ApiClient(fetcher)
 
   return {
     database,
@@ -100,11 +104,13 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
     dogPhotos: new DogPhotoStore(database),
     account: new AccountService({
       database,
-      api: new ApiClient(fetcher),
+      api,
       state: new SyncStateStore(database),
       clock,
       deviceId,
     }),
+    feedback: new FeedbackService(api, options.appVersion),
+    admin: new AdminService(api),
     exportData: () => exportData(database, clock, options.appVersion),
     importData: (candidate) => importData(database, candidate),
     close: () => {
@@ -123,6 +129,15 @@ export {
   ValidationError,
 } from './errors'
 export { ImportFormatError } from './exportImport'
+export { feedbackKinds } from './feedback/feedbackService'
+export type {
+  AdminFeedback,
+  AdminQuestion,
+  FeedbackDraft,
+  FeedbackKind,
+  FeedbackPayload,
+  SurveyQuestion,
+} from './feedback/feedbackService'
 export type { ImportSummary } from './exportImport'
 export type { DogPhoto } from './dogPhotos'
 export { dogPhotoMimeTypes, maxDogPhotoBytes } from './dogPhotos'
