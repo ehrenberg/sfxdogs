@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { readColorToken } from './build/designTokens.ts'
+import { securityHeaders } from './build/securityHeaders.ts'
 import { sfxIcons } from './build/sfxIcons.ts'
 import { themeColorMeta } from './build/themeColorMeta.ts'
 
@@ -96,6 +97,7 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 4173,
     strictPort: true,
+    headers: { ...securityHeaders },
   },
   test: {
     environment: 'jsdom',
