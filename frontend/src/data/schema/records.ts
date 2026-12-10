@@ -1,5 +1,5 @@
 import { entitySchemas, exportSchema, resolveSchema } from './entities'
-import type { TableName } from './entities'
+import type { LaterTable, TableName } from './entities'
 import type { FromSchema } from './jsonSchema'
 import { validate } from './validate'
 import type { ValidationIssue } from './validate'
@@ -28,6 +28,8 @@ export interface ContractRecords {
   affirmations: FromSchema<typeof entitySchemas.affirmations>
   inboxItems: FromSchema<typeof entitySchemas.inboxItems>
   settings: FromSchema<typeof entitySchemas.settings>
+  aids: FromSchema<typeof entitySchemas.aids>
+  healthEntries: FromSchema<typeof entitySchemas.healthEntries>
 }
 
 export type ContractRecord<Table extends TableName> = ContractRecords[Table]
@@ -57,6 +59,8 @@ interface DefaultedFields {
   affirmations: 'builtIn'
   inboxItems: 'title' | 'receivedAt'
   settings: never
+  aids: 'rating' | 'note'
+  healthEntries: 'title' | 'note' | 'time' | 'until' | 'weightGrams'
 }
 
 type DefaultedKey<Table extends TableName> = DefaultedFields[Table] & keyof FieldsOf<Table>
@@ -80,6 +84,8 @@ export type Note = LocalRecord<'notes'>
 export type Affirmation = LocalRecord<'affirmations'>
 export type InboxItem = LocalRecord<'inboxItems'>
 export type Setting = LocalRecord<'settings'>
+export type Aid = LocalRecord<'aids'>
+export type HealthEntry = LocalRecord<'healthEntries'>
 
 export type DogColor = Dog['color']
 export type DogSex = NonNullable<Dog['sex']>
@@ -90,12 +96,16 @@ export type TopicStatus = Topic['status']
 export type MethodStatus = Method['status']
 export type TagGroup = Tag['group']
 export type SettingValue = Setting['value']
+export type AidRating = NonNullable<Aid['rating']>
+export type HealthKind = HealthEntry['kind']
 
 export interface ExportFile {
   formatVersion: 1
   exportedAt: string
   appVersion: string
-  records: { [Table in TableName]: ContractRecord<Table>[] }
+  records: { [Table in Exclude<TableName, LaterTable>]: ContractRecord<Table>[] } & {
+    [Table in LaterTable]?: ContractRecord<Table>[]
+  }
 }
 
 export function recordIssues(table: TableName, value: unknown): ValidationIssue[] {

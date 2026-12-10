@@ -134,10 +134,16 @@ Entitäten Phase 1 (**Vorschlag**, ADR 0009). Die Felder stehen in `frontend/src
 | Affirmation | `affirmations` | `text`, `builtIn` | global |
 | InboxItem | `inboxItems` | `url`, `title`, `receivedAt` | global |
 | Setting | `settings` | `key`, `value` | global |
+| Aid | `aids` | `name`, `rating` (`helps`, `okay`, `doesNotFit`), `note` | Dog |
+| HealthEntry | `healthEntries` | `kind` (`vet`, `medication`, `weight`, `heat`, `pain`), `title`, `note`, `happenedOn`, `time`, `until`, `weightGrams` | Dog |
 
 Dazu kommt die lokale Tabelle `dogPhotos` mit dem Foto je Hund. Sie hat keine Sync Felder und ist nicht im Export.
 
-Phase 2 ergänzt Aid (Hilfsmittel, Snacks) und HealthEntry (verschlüsselt).
+Aid und HealthEntry kamen in Phase 2 mit Dexie Version 3 dazu. Die Version legt nur die beiden Tabellen an, bestehende Daten bleiben unverändert. Im Export sind beide Tabellen freiwillig, damit ältere Sicherungen weiter gelesen werden.
+
+Snacks sind keine eigene Entität. Die Rangliste wird aus dem Feld `snack` der guten Momente der letzten 28 Tage berechnet.
+
+Gesundheit verlässt das Gerät nur, wenn die lokale Einstellung `device.healthSync` gesetzt ist. Ohne sie überspringt der Abgleich die Tabelle `healthEntries` beim Senden und zählt sie nicht als offen. Empfangen wird immer.
 
 Aufbau unter `frontend/src/data/`:
 

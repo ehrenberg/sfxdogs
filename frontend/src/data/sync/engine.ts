@@ -13,6 +13,7 @@ import { decryptPayload, encryptPayload } from './crypto'
 import type { SyncStateStore } from './syncState'
 
 export const pushBatchSize = 100
+export const healthSyncKey = 'device.healthSync'
 
 export interface SyncContext {
   database: Dexie
@@ -185,9 +186,22 @@ interface Outgoing {
   record: AnyStored
 }
 
+async function healthMayLeave(database: Dexie): Promise<boolean> {
+  const consent = await database
+    .table<StoredRecord<'settings'>, string>('settings')
+    .where('key')
+    .equals(healthSyncKey)
+    .first()
+  return consent?.deletedAt === null && consent.value === true
+}
+
 async function dirtyRecords(database: Dexie): Promise<Outgoing[]> {
   const outgoing: Outgoing[] = []
+  const withHealth = await healthMayLeave(database)
   for (const table of tableNames) {
+    if (table === 'healthEntries' && !withHealth) {
+      continue
+    }
     const dirty = await storeOf(database, table).where('dirty').equals(1).toArray()
     for (const record of dirty) {
       if (!staysOnDevice(table, record)) {

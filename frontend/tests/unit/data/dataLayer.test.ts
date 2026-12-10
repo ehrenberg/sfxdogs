@@ -122,7 +122,7 @@ describe('Upgrade des Schemas', () => {
     expect(first.database.tables.map((table) => table.name)).not.toContain('syncState')
     first.close()
 
-    const second = await openTestLayer({ name })
+    const second = await openTestLayer({ name, versions: schemaVersions.slice(0, 2) })
 
     expect(second.database.verno).toBe(2)
     expect(await second.dogs.byId(dog.id)).toEqual(dog)
@@ -180,5 +180,26 @@ describe('DogPhotoStore', () => {
       })
     })
     expect(seen).toEqual([])
+  })
+
+  it('bringt Daten aus Version 2 unverändert in Version 3 mit Hilfsmitteln und Gesundheit', async () => {
+    const name = uniqueDatabaseName()
+    const first = await openDataLayer({
+      appVersion: '0.0.0',
+      name,
+      versions: schemaVersions.slice(0, 2),
+    })
+    const dog = await first.dogs.create({ name: 'Bruno' })
+    const moment = await first.moments.create({ dogId: dog.id, text: 'Umgedreht', snack: 'Käse' })
+    expect(first.database.tables.map((table) => table.name)).not.toContain('aids')
+    first.close()
+
+    const second = await openTestLayer({ name })
+
+    expect(second.database.verno).toBe(3)
+    expect(await second.dogs.byId(dog.id)).toEqual(dog)
+    expect(await second.moments.byId(moment.id)).toEqual(moment)
+    expect(await second.aids.list()).toEqual([])
+    expect(await second.healthEntries.list()).toEqual([])
   })
 })

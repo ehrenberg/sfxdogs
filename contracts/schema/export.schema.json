@@ -127,6 +127,18 @@
           "items": {
             "$ref": "https://sfxdogs.bastianswelt.de/schema/setting.schema.json"
           }
+        },
+        "aids": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/aid.schema.json"
+          }
+        },
+        "healthEntries": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/health-entry.schema.json"
+          }
         }
       }
     }

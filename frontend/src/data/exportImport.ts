@@ -64,6 +64,8 @@ export function exportData(database: Dexie, clock: Clock, appVersion: string): P
       affirmations: await readTable(database, 'affirmations'),
       inboxItems: await readTable(database, 'inboxItems'),
       settings: await readTable(database, 'settings'),
+      aids: await readTable(database, 'aids'),
+      healthEntries: await readTable(database, 'healthEntries'),
     },
   }))
 }
@@ -118,6 +120,8 @@ export function importData(database: Dexie, candidate: unknown): Promise<ImportS
     await importTable(database, 'affirmations', file.records.affirmations, summary)
     await importTable(database, 'inboxItems', file.records.inboxItems, summary)
     await importTable(database, 'settings', file.records.settings, summary)
+    await importTable(database, 'aids', file.records.aids ?? [], summary)
+    await importTable(database, 'healthEntries', file.records.healthEntries ?? [], summary)
     return summary
   })
 }

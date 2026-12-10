@@ -10,6 +10,7 @@ const yearOrMonthPattern = '^\\d{4}(-(0[1-9]|1[0-2]))?$'
 const uuidPattern = '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
 const uuidV7Pattern = '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
 const urlPattern = '^https?://\\S+$'
+const timeOfDayPattern = '^([01]\\d|2[0-3]):[0-5]\\d$'
 const settingKeyPattern = '^[a-z][a-zA-Z0-9]*(\\.[a-z][a-zA-Z0-9]*)*$'
 
 const recordId = { type: 'string', pattern: uuidV7Pattern } as const
@@ -44,6 +45,8 @@ export const topicPlaces = ['outdoors', 'onTheGo', 'atHome'] as const
 export const topicStatuses = ['open', 'inProgress', 'settled'] as const
 export const methodStatuses = ['wantToTry', 'running', 'helps', 'doesNotFit'] as const
 export const tagGroups = ['environment', 'self', 'dog'] as const
+export const aidRatings = ['helps', 'okay', 'doesNotFit'] as const
+export const healthKinds = ['vet', 'medication', 'weight', 'heat', 'pain'] as const
 
 const syncProperties = {
   id: recordId,
@@ -173,6 +176,27 @@ export const entitySchemas = {
     key: { type: 'string', pattern: settingKeyPattern, maxLength: 80 },
     value: { type: ['string', 'number', 'boolean', 'null'], maxLength: 2000 },
   }),
+  aids: defineEntity('aid', 'Aid', 'Ein Hilfsmittel eines Hundes mit Bewertung.', {
+    dogId: recordId,
+    name: text(80),
+    rating: optionalOneOf(aidRatings),
+    note: optionalText(500),
+  }),
+  healthEntries: defineEntity(
+    'health-entry',
+    'HealthEntry',
+    'Ein Eintrag zur Gesundheit. Verlässt das Gerät nur verschlüsselt und nur mit eigener Einwilligung.',
+    {
+      dogId: recordId,
+      kind: oneOf(healthKinds),
+      title: optionalText(200),
+      note: optionalText(2000),
+      happenedOn: calendarDate,
+      time: { type: ['string', 'null'], pattern: timeOfDayPattern },
+      until: { type: ['string', 'null'], pattern: datePattern },
+      weightGrams: { type: ['integer', 'null'], minimum: 1, maximum: 200000 },
+    },
+  ),
 } as const
 
 export type TableName = keyof typeof entitySchemas
@@ -192,7 +216,17 @@ export const tableNames = [
   'affirmations',
   'inboxItems',
   'settings',
+  'aids',
+  'healthEntries',
 ] as const satisfies readonly TableName[]
+
+export const laterTables = ['aids', 'healthEntries'] as const satisfies readonly TableName[]
+
+export type LaterTable = (typeof laterTables)[number]
+
+const tablesOfFirstExport = tableNames.filter(
+  (table) => !laterTables.some((later) => later === table),
+)
 
 export const exportFormatVersion = 1
 
@@ -212,7 +246,7 @@ export const exportSchema: JsonSchema & { readonly $id: string } = {
     records: {
       type: 'object',
       additionalProperties: false,
-      required: tableNames,
+      required: tablesOfFirstExport,
       properties: Object.fromEntries(
         tableNames.map((table) => [
           table,

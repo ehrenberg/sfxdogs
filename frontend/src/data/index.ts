@@ -10,8 +10,10 @@ import { exportData, importData } from './exportImport'
 import { AdminService, FeedbackService } from './feedback/feedbackService'
 import type { ImportSummary } from './exportImport'
 import { AffirmationRepository } from './repositories/affirmationRepository'
+import { AidRepository } from './repositories/aidRepository'
 import { DogRepository } from './repositories/dogRepository'
 import { FirstTimeRepository } from './repositories/firstTimeRepository'
+import { HealthEntryRepository } from './repositories/healthEntryRepository'
 import { InboxItemRepository } from './repositories/inboxItemRepository'
 import { MethodRepository } from './repositories/methodRepository'
 import { MomentRepository } from './repositories/momentRepository'
@@ -60,6 +62,8 @@ export interface DataLayer {
   readonly affirmations: AffirmationRepository
   readonly inboxItems: InboxItemRepository
   readonly settings: SettingRepository
+  readonly aids: AidRepository
+  readonly healthEntries: HealthEntryRepository
   readonly dogPhotos: DogPhotoStore
   readonly account: AccountService
   readonly feedback: FeedbackService
@@ -101,6 +105,8 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
     affirmations: new AffirmationRepository(context, 'affirmations'),
     inboxItems: new InboxItemRepository(context, 'inboxItems'),
     settings: new SettingRepository(context, 'settings'),
+    aids: new AidRepository(context, 'aids'),
+    healthEntries: new HealthEntryRepository(context, 'healthEntries'),
     dogPhotos: new DogPhotoStore(database),
     account: new AccountService({
       database,
@@ -152,6 +158,8 @@ export { isRecoveryCode } from './sync/recoveryCode'
 export { signedOutState } from './sync/syncState'
 export type { AccountState, AccountStatus } from './sync/syncState'
 export {
+  aidRatings,
+  healthKinds,
   dogColors,
   dogSexes,
   firstTimeCategories,

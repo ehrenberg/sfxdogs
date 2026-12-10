@@ -9,7 +9,7 @@ import {
 import type { DataLayer } from '@/data'
 import { ApiClient, UnexpectedResponseError } from '@/data/sync/api'
 import { createKeyBundle, encryptPayload } from '@/data/sync/crypto'
-import { compareVersions } from '@/data/sync/engine'
+import { compareVersions, healthSyncKey } from '@/data/sync/engine'
 import { createTestClock, nextValue, openTestLayer } from '../helpers'
 import type { TestClock } from '../helpers'
 import { createFakeServer } from './fakeServer'
@@ -373,6 +373,52 @@ describe('Abgleich', () => {
     const [left, right] = await Promise.all([layer.account.sync(), layer.account.sync()])
     expect(left).toBe(right)
     expect(left).toMatchObject({ pushed: 1 })
+  })
+})
+
+describe('Gesundheit im Abgleich', () => {
+  it('bleibt auf dem Gerät, bis die Einwilligung gesetzt ist, und geht dann verschlüsselt', async () => {
+    const server = createFakeServer()
+    const first = await firstDevice(server)
+    const dog = await first.layer.dogs.create({ name: 'Lotte' })
+    const entry = await first.layer.healthEntries.create({
+      dogId: dog.id,
+      kind: 'medication',
+      title: 'Schmerzmittel',
+      happenedOn: '2026-12-01',
+    })
+
+    expect(await nextValue(first.layer.account.watchPending())).toBe(1)
+    expect(await first.layer.account.sync()).toMatchObject({ pushed: 1 })
+    expect(server.recordsOf(email).map((record) => record.table)).toEqual(['dogs'])
+    expect((await first.layer.healthEntries.byId(entry.id))?.dirty).toBe(true)
+
+    await first.layer.settings.set(healthSyncKey, true)
+    expect(await nextValue(first.layer.account.watchPending())).toBe(1)
+    expect(await first.layer.account.sync()).toMatchObject({ pushed: 1 })
+    expect(
+      server
+        .recordsOf(email)
+        .map((record) => record.table)
+        .sort(),
+    ).toEqual(['dogs', 'healthEntries'])
+    const sent = server.requests.map((request) => request.body).join('\n')
+    expect(sent).not.toContain('Schmerzmittel')
+    expect(sent).not.toContain('medication')
+    expect(sent).not.toContain('2026-12-01')
+
+    const second = await secondDevice(server, first.recoveryCode)
+    await second.layer.account.sync()
+    expect(await second.layer.healthEntries.byId(entry.id)).toMatchObject({
+      title: 'Schmerzmittel',
+      kind: 'medication',
+    })
+
+    await second.layer.healthEntries.update(entry.id, { title: 'Schmerzmittel abends' })
+    expect(await second.layer.account.sync()).toMatchObject({ pushed: 0 })
+    await first.layer.settings.set(healthSyncKey, false)
+    await first.layer.healthEntries.update(entry.id, { note: 'Nur noch morgens' })
+    expect(await first.layer.account.sync()).toMatchObject({ pushed: 0 })
   })
 })
 

@@ -27,6 +27,13 @@ async function fillWithEverything(layer: DataLayer): Promise<void> {
     momentId: moment.id,
   })
   await layer.inboxItems.create({ url: 'https://example.org/video' })
+  await layer.aids.create({ dogId: dog.id, name: 'Futterdummy', rating: 'helps' })
+  await layer.healthEntries.create({
+    dogId: dog.id,
+    kind: 'weight',
+    happenedOn: '2026-12-01',
+    weightGrams: 21400,
+  })
   await layer.settings.set('dogs.current', dog.id)
   const gone = await layer.moments.create({ dogId: dog.id, text: 'Gelöscht' })
   await layer.moments.softDelete(gone.id)
@@ -74,8 +81,8 @@ describe('Import', () => {
     const copy = await target.exportData()
 
     expect(copy.records).toEqual(file.records)
-    expect(summary).toEqual({ added: 13, updated: 0, kept: 25 })
-    expect(await target.importData(file)).toEqual({ added: 0, updated: 0, kept: 38 })
+    expect(summary).toEqual({ added: 15, updated: 0, kept: 25 })
+    expect(await target.importData(file)).toEqual({ added: 0, updated: 0, kept: 40 })
   })
 
   it('markiert Übernommenes für den Upload und behält die fremde Gerätekennung', async () => {
@@ -190,5 +197,34 @@ describe('Import', () => {
     await expect(target.importData(withSetting)).rejects.toThrow()
     expect(await target.dogs.list()).toEqual([])
     expect(file.records.dogs).toHaveLength(1)
+  })
+})
+
+describe('Dateien aus der Zeit vor Hilfsmitteln und Gesundheit', () => {
+  it('werden weiter angenommen', async () => {
+    const source = await openTestLayer()
+    await fillWithEverything(source)
+    const file = await source.exportData()
+    const { aids, healthEntries, ...records } = file.records
+    const older = { ...file, records }
+
+    expect(aids).toHaveLength(1)
+    expect(healthEntries).toHaveLength(1)
+    expect(exportFileIssues(older)).toEqual([])
+
+    const target = await openTestLayer()
+    await target.importData(older)
+    expect(await target.dogs.list()).toHaveLength(1)
+    expect(await target.aids.list()).toEqual([])
+  })
+
+  it('bringen Hilfsmittel und Gesundheit mit, wenn sie drin sind', async () => {
+    const source = await openTestLayer()
+    await fillWithEverything(source)
+    const target = await openTestLayer()
+    await target.importData(await source.exportData())
+
+    expect((await target.aids.list()).map((aid) => aid.name)).toEqual(['Futterdummy'])
+    expect((await target.healthEntries.list()).map((entry) => entry.weightGrams)).toEqual([21400])
   })
 })

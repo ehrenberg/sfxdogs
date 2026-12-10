@@ -11,7 +11,9 @@ export const dogPhotoTable = 'dogPhotos'
 
 const syncIndexes = 'id, updatedAt, dirty'
 
-const versionOneStores: Readonly<Record<TableName | typeof dogPhotoTable, string>> = {
+const versionOneStores: Readonly<
+  Record<Exclude<TableName, 'aids' | 'healthEntries'> | typeof dogPhotoTable, string>
+> = {
   dogs: syncIndexes,
   walks: `${syncIndexes}, dogId, [dogId+walkedAt]`,
   taskChecks: `${syncIndexes}, walkId, taskId, [walkId+taskId]`,
@@ -35,7 +37,13 @@ const versionTwoStores: Readonly<Record<typeof syncStateTable, string>> = {
   syncState: 'key',
 }
 
+const versionThreeStores: Readonly<Record<'aids' | 'healthEntries', string>> = {
+  aids: `${syncIndexes}, dogId`,
+  healthEntries: `${syncIndexes}, dogId, [dogId+happenedOn]`,
+}
+
 export const schemaVersions: readonly SchemaVersion[] = [
   { version: 1, stores: versionOneStores },
   { version: 2, stores: versionTwoStores },
+  { version: 3, stores: versionThreeStores },
 ]

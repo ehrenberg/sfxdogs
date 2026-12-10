@@ -339,3 +339,79 @@ describe('SettingRepository', () => {
     })
   })
 })
+
+describe('Hilfsmittel', () => {
+  it('legt an, ändert, sortiert nach Namen und löscht weich', async () => {
+    const layer = await openTestLayer()
+    const dog = await layer.dogs.create({ name: 'Bruno' })
+    const other = await layer.dogs.create({ name: 'Lotte' })
+    const line = await layer.aids.create({ dogId: dog.id, name: 'Schleppleine 5 m' })
+    const dummy = await layer.aids.create({ dogId: dog.id, name: 'Futterdummy', rating: 'helps' })
+    await layer.aids.create({ dogId: other.id, name: 'Maulkorb' })
+
+    expect(line).toMatchObject({ rating: null, note: null, dirty: true, deletedAt: null })
+    expect((await layer.aids.listForDog(dog.id)).map((aid) => aid.name)).toEqual([
+      'Futterdummy',
+      'Schleppleine 5 m',
+    ])
+
+    await layer.aids.update(line.id, { rating: 'doesNotFit', note: 'Verheddert sich' })
+    expect(await layer.aids.byId(line.id)).toMatchObject({
+      rating: 'doesNotFit',
+      note: 'Verheddert sich',
+    })
+
+    await layer.aids.softDelete(dummy.id)
+    expect((await nextValue(layer.aids.watchForDog(dog.id))).map((aid) => aid.id)).toEqual([
+      line.id,
+    ])
+    expect((await layer.aids.byId(dummy.id))?.deletedAt).not.toBeNull()
+  })
+})
+
+describe('Gesundheit', () => {
+  it('legt Einträge an und listet sie je Hund, das Neueste zuerst', async () => {
+    const layer = await openTestLayer()
+    const dog = await layer.dogs.create({ name: 'Lotte' })
+    const other = await layer.dogs.create({ name: 'Bruno' })
+    const weight = await layer.healthEntries.create({
+      dogId: dog.id,
+      kind: 'weight',
+      happenedOn: '2026-08-03',
+      weightGrams: 21400,
+    })
+    const vet = await layer.healthEntries.create({
+      dogId: dog.id,
+      kind: 'vet',
+      happenedOn: '2026-12-17',
+      time: '10:30',
+      title: 'Impfung und Pfote ansehen',
+    })
+    await layer.healthEntries.create({ dogId: other.id, kind: 'pain', happenedOn: '2026-12-02' })
+
+    expect(weight).toMatchObject({ title: null, note: null, time: null, until: null })
+    expect((await layer.healthEntries.listForDog(dog.id)).map((entry) => entry.id)).toEqual([
+      vet.id,
+      weight.id,
+    ])
+
+    await layer.healthEntries.update(vet.id, { time: '11:00' })
+    await layer.healthEntries.softDelete(weight.id)
+    expect(await nextValue(layer.healthEntries.watchForDog(dog.id))).toMatchObject([
+      { id: vet.id, time: '11:00' },
+    ])
+  })
+
+  it('lehnt eine Uhrzeit ab, die es nicht gibt', async () => {
+    const layer = await openTestLayer()
+    const dog = await layer.dogs.create({ name: 'Lotte' })
+    await expect(
+      layer.healthEntries.create({
+        dogId: dog.id,
+        kind: 'vet',
+        happenedOn: '2026-12-17',
+        time: '25:00',
+      }),
+    ).rejects.toThrow()
+  })
+})
