@@ -59,7 +59,7 @@ compose.yaml Lokale Umgebung mit Docker
 ```
 
 - Ordner innen sind nach Fachlichkeit geschnitten, nicht nach Technik.
-- Frontend und Backend haben eigene Abhängigkeiten und eigene CI Jobs, die nur bei Änderungen im jeweiligen Ordner laufen.
+- Frontend und Backend haben eigene Abhängigkeiten und eigene CI Jobs. Sie laufen bei jedem PR und jedem Push auf `develop` und `main`, damit sie als Pflichtchecks taugen.
 - Die Schemas der Datensätze stehen im Frontend Code und werden nach `contracts/schema/` geschrieben, siehe ADR 0009. Ein Test prüft den Gleichstand. Die Typen für die API entstehen später aus `contracts/openapi.json`.
 - Kein `package.json` im Wurzelordner. Commitlint läuft über `frontend/`.
 
@@ -275,7 +275,7 @@ Dependabot hält Composer, npm und Actions aktuell, wöchentlich gruppiert.
 
 | Workflow | Auslöser | Jobs |
 | --- | --- | --- |
-| `ci.yml` | PR und Push auf `develop`, `main` | Gitleaks, Commitlint, Backend, Frontend, E2E mit axe, Audits |
+| `ci.yml` | PR und Push auf `develop`, `main` | Gitleaks, Backend mit MySQL 8.4, Frontend, E2E mit axe, Audits |
 | `codeql.yml` | PR, Push, wöchentlich | CodeQL |
 | `release.yml` | Push auf `main` | release-please: Release PR mit Changelog, danach Tag und Release. Geschrieben, noch nie gelaufen |
 | `deploy.yml` | Release veröffentlicht oder von Hand mit Tag | Build, Paket, Upload, Migrationen, Prüfung |
