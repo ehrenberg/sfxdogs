@@ -16,7 +16,7 @@ class SyncRecord
     public function __construct(
         #[ORM\Id]
         #[ORM\ManyToOne]
-        #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+        #[ORM\JoinColumn(onDelete: 'CASCADE')]
         private Account $account,
         #[ORM\Id]
         #[ORM\Column(length: 40)]

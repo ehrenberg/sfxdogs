@@ -85,7 +85,7 @@ final readonly class SessionManager
     {
         $session = $this->session($request);
 
-        if (null !== $session) {
+        if ($session instanceof AccountSession) {
             $this->entityManager->remove($session);
             $this->entityManager->flush();
         }

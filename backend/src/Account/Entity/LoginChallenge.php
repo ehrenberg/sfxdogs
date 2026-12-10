@@ -46,7 +46,7 @@ class LoginChallenge
 
     public function isOpen(\DateTimeImmutable $now): bool
     {
-        return null === $this->usedAt && $this->expiresAt > $now && $this->attempts < self::MAX_ATTEMPTS;
+        return !$this->usedAt instanceof \DateTimeImmutable && $this->expiresAt > $now && $this->attempts < self::MAX_ATTEMPTS;
     }
 
     public function matchesCode(string $codeHash): bool
