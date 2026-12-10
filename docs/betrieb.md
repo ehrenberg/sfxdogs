@@ -45,7 +45,7 @@ Beide laufen im Ordner `backend`. Ohne den ersten Befehl geht keine Mail raus, a
 1. `develop` geht per PR nach `main`.
 2. `release.yml` öffnet oder aktualisiert einen Release PR mit Changelog. Die Version entsteht aus den Commits. Aus `0.0.0` wird mit dem ersten `feat` die `0.1.0`.
 3. Wird der Release PR gemerged, entstehen Tag und Release. Das startet `deploy.yml`.
-4. `deploy.yml` baut das Frontend, packt das Backend ohne Entwicklungswerkzeuge, legt die gebaute App nach `backend/public`, lädt per rsync hoch, fährt die Migrationen und prüft `/api/health` und die Startseite.
+4. `deploy.yml` baut das Frontend, packt das Backend ohne Entwicklungswerkzeuge, legt die gebaute App nach `backend/public`, lädt das Paket als tar über SSH hoch und tauscht den Ordner `backend` aus, fährt die Migrationen und prüft `/api/health` und die Startseite.
 
 Zurück zu einem alten Stand: `deploy.yml` von Hand starten und den alten Tag angeben. Migrationen laufen dabei nicht rückwärts, sie müssen abwärtskompatibel bleiben.
 

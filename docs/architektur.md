@@ -25,7 +25,7 @@ Leitlinien:
 | Laufzeit | PHP 8.5, kein Docker | Symfony klassisch mit PHP FPM hinter Apache |
 | Datenbank | MySQL oder MariaDB | Doctrine ORM, Doctrine Migrations |
 | Hintergrundjobs | Cron, kein Supervisor | Messenger Worker startet jede Minute mit Zeitlimit |
-| Zugang | SSH, rsync | Deploy per rsync aus GitHub Actions |
+| Zugang | SSH, kein rsync auf dem Server | Deploy per tar über SSH aus GitHub Actions |
 | Mail | Postfach beim Hoster | Symfony Mailer über SMTP (offen, siehe Fragen) |
 
 Die Document Root der Subdomain zeigt auf `backend/public/` im App Ordner. Der Deploy legt die gebaute PWA dort ab. Apache liefert sie direkt aus, `.htaccess` schickt nur `/api` an Symfony. Einrichtung und Ablauf: `docs/betrieb.md`.
@@ -271,19 +271,19 @@ Dependabot hält Composer, npm und Actions aktuell, wöchentlich gruppiert.
 
 ## CI/CD und Releases
 
-**Entschieden:** `main` und `develop` nur per PR mit Pflichtchecks. Kein Staging, `develop` deployt nicht. Einfaches rsync, kein atomares Deploy. Semver mit automatischen Releases.
+**Entschieden:** `main` und `develop` nur per PR mit Pflichtchecks. Kein Staging, `develop` deployt nicht. Einfacher Upload per tar über SSH, kein atomares Deploy. Semver mit automatischen Releases.
 
 | Workflow | Auslöser | Jobs |
 | --- | --- | --- |
 | `ci.yml` | PR und Push auf `develop`, `main` | Gitleaks, Commitlint, Backend, Frontend, E2E mit axe, Audits |
 | `codeql.yml` | PR, Push, wöchentlich | CodeQL |
 | `release.yml` | Push auf `main` | release-please: Release PR mit Changelog, danach Tag und Release. Geschrieben, noch nie gelaufen |
-| `deploy.yml` | Release veröffentlicht oder von Hand mit Tag | Build, Paket, rsync, Migrationen, Prüfung. Geschrieben, noch nie gelaufen |
+| `deploy.yml` | Release veröffentlicht oder von Hand mit Tag | Build, Paket, Upload, Migrationen, Prüfung |
 
 Deploy:
 
 1. CI baut das Paket: Frontend `dist`, Backend mit `composer install --no-dev --optimize-autoloader`.
-2. rsync per SSH direkt in den App Ordner, `--delete-after`. Ausgenommen sind `.env.local` und `var/`.
+2. Das Paket geht als tar über SSH nach `backend.new`. `.env.local` wird kopiert, `var/` verschoben, dann tauscht der Server `backend.new` gegen `backend`. So bleiben keine alten Dateien liegen.
 3. Per SSH: Doctrine Migrationen und `cache:clear`. Migrationen bleiben abwärtskompatibel.
 4. Prüfung: `GET /api/health` und Startseite. Schlägt sie fehl, wird der Workflow rot.
 5. Zurück: derselbe Workflow per Hand mit Auswahl eines alten Tags.

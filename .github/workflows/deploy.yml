@@ -68,7 +68,7 @@ jobs:
           DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
-          rsync -az --delete-after --exclude '.env.local' --exclude 'var/' package/backend/ "$DEPLOY_TARGET:$DEPLOY_PATH/backend/"
+          tar -C package/backend -czf - . | ssh "$DEPLOY_TARGET" "set -e; cd '$DEPLOY_PATH'; rm -rf backend.new; mkdir backend.new; tar -xzf - -C backend.new; mkdir -p backend; if [ -f backend/.env.local ]; then cp -p backend/.env.local backend.new/.env.local; fi; if [ -d backend/var ]; then mv backend/var backend.new/var; fi; rm -rf backend.old; mv backend backend.old; mv backend.new backend; rm -rf backend.old"
       - name: Migrationen und Cache
         env:
           DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}

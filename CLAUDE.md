@@ -50,7 +50,7 @@ Basti steuert, prüft und entscheidet. Claude Code schreibt den Code. Diese Date
 | Releases | Semver aus Conventional Commits, automatische Releases |
 | Lokal | Docker Compose mit den Diensten `php`, `db`, `node`, `e2e`. Kein PHP, Composer oder Node direkt auf dem Rechner |
 | Hosting | netcup Webhosting 8000, Shared, SSH, PHP 8.5, kein Docker |
-| Deploy | Nur aus `main` per Release, einfaches rsync, kein atomares Deploy, kein Staging |
+| Deploy | Nur aus `main` per Release, Upload als tar über SSH, kein atomares Deploy, kein Staging |
 
 Domain: `sfxdogs.bastianswelt.de`. App und API liegen unter derselben Subdomain, die API unter `/api`.
 
