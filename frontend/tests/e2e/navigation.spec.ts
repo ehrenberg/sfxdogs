@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { navigationName, pages, sidebarFrom, touchMin } from './pages'
 
 test('die Navigation führt zu allen fünf Zielen', async ({ page }) => {
@@ -20,7 +20,7 @@ test('die Navigation führt zu allen fünf Zielen', async ({ page }) => {
 test('eine unbekannte Adresse führt zu Heute', async ({ page }) => {
   await page.goto('/gibt-es-nicht')
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Hallo SFX Dogs' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Heute mit Bruno' })).toBeVisible()
 })
 
 test('bei 390px ist die BottomNav sichtbar und die Sidebar nicht', async ({ page }) => {

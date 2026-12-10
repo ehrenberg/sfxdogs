@@ -1,8 +1,8 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('die App startet nach dem ersten Laden ohne Netz', async ({ page, context }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Hallo SFX Dogs' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Heute mit Bruno' })).toBeVisible()
   await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready
     const worker = registration.active
@@ -19,7 +19,7 @@ test('die App startet nach dem ersten Laden ohne Netz', async ({ page, context }
 
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1, name: 'Hallo SFX Dogs' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Heute mit Bruno' })).toBeVisible()
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready
     return document.fonts.check('800 32px "Baloo 2"') && document.fonts.check('700 16px "Nunito"')

@@ -1,10 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
-import { pages, sidebarFrom } from './pages'
+import { expect, test } from './fixtures'
+import { innerPages, pages, sidebarFrom, wcagTags } from './pages'
 
-const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
-
-for (const entry of pages) {
+for (const entry of [...pages, ...innerPages]) {
   test(`${entry.label} hat keine Verstöße gegen WCAG 2.2 AA`, async ({ page }) => {
     await page.goto(entry.path)
     await expect(page.getByRole('heading', { level: 1, name: entry.heading })).toBeVisible()

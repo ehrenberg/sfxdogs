@@ -2,13 +2,17 @@ import { createRouter, createWebHistory } from 'vue-router'
 import type { Component } from 'vue'
 import type { Router, RouterHistory, RouteRecordRaw } from 'vue-router'
 import ErsteMalePage from '@/features/erste-male/pages/ErsteMalePage.vue'
+import ErstesMalPage from '@/features/erste-male/pages/ErstesMalPage.vue'
 import FortschrittPage from '@/features/fortschritt/pages/FortschrittPage.vue'
+import EintragPage from '@/features/heute/pages/EintragPage.vue'
 import HeutePage from '@/features/heute/pages/HeutePage.vue'
 import HundePage from '@/features/hunde/pages/HundePage.vue'
 import MehrPage from '@/features/mehr/pages/MehrPage.vue'
 import ErsterHundPage from '@/features/onboarding/pages/ErsterHundPage.vue'
 import WillkommenPage from '@/features/onboarding/pages/WillkommenPage.vue'
 import DatenschutzPage from '@/features/rechtliches/pages/DatenschutzPage.vue'
+import GassiDetailsPage from '@/features/schnellcheck/pages/GassiDetailsPage.vue'
+import SchnellcheckPage from '@/features/schnellcheck/pages/SchnellcheckPage.vue'
 import SichernPage from '@/features/sichern/pages/SichernPage.vue'
 import SnacksPage from '@/features/snacks/pages/SnacksPage.vue'
 import { navigationEntries, pageTitle } from './navigation'
@@ -51,6 +55,36 @@ const flowRoutes: RouteRecordRaw[] = [
     path: '/willkommen/sicherung',
     component: SichernPage,
     meta: { title: 'Sicherung einspielen', ...welcome },
+  },
+  {
+    name: 'eintrag',
+    path: '/eintrag/:id?',
+    component: EintragPage,
+    meta: { title: 'Gut geklappt', bare: true },
+  },
+  {
+    name: 'schnellcheck',
+    path: '/schnellcheck',
+    component: SchnellcheckPage,
+    meta: { title: 'Schnellcheck', bare: true },
+  },
+  {
+    name: 'gassi-details',
+    path: '/gassi/:id',
+    component: GassiDetailsPage,
+    meta: { title: 'Details zum Gassi', bare: true },
+  },
+  {
+    name: 'erstes-mal-neu',
+    path: '/erste-male/neu',
+    component: ErstesMalPage,
+    meta: { title: 'Neues erstes Mal', bare: true },
+  },
+  {
+    name: 'erstes-mal',
+    path: '/erste-male/:id',
+    component: ErstesMalPage,
+    meta: { title: 'Erstes Mal', bare: true },
   },
   { name: 'hunde', path: '/mehr/hunde', component: HundePage, meta: { title: 'Hunde' } },
   {

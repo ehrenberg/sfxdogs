@@ -5,13 +5,33 @@ export interface PageUnderTest {
 }
 
 export const pages: readonly PageUnderTest[] = [
-  { path: '/', label: 'Heute', heading: 'Hallo SFX Dogs' },
+  { path: '/', label: 'Heute', heading: 'Heute mit Bruno' },
   { path: '/erste-male', label: 'Erste Male', heading: 'Erste Male' },
   { path: '/fortschritt', label: 'Fortschritt', heading: 'Fortschritt' },
   { path: '/snacks', label: 'Snacks', heading: 'Snacks' },
   { path: '/mehr', label: 'Mehr', heading: 'Mehr' },
 ]
 
+export const innerPages: readonly PageUnderTest[] = [
+  { path: '/eintrag', label: 'Gut geklappt', heading: 'Gut geklappt' },
+  { path: '/schnellcheck', label: 'Schnellcheck', heading: 'Wie war’s?' },
+  { path: '/erste-male/neu', label: 'Neues erstes Mal', heading: 'Neues erstes Mal' },
+  { path: '/mehr/hunde', label: 'Hunde', heading: 'Eure Hunde' },
+  { path: '/mehr/sichern', label: 'Sichern', heading: 'Sichern und Wiederherstellen' },
+  { path: '/mehr/datenschutz', label: 'Datenschutz', heading: 'Datenschutz' },
+]
+
+export const welcomePages: readonly PageUnderTest[] = [
+  { path: '/willkommen', label: 'Willkommen', heading: 'Schön, dass ihr da seid' },
+  { path: '/willkommen/hund', label: 'Erster Hund', heading: 'Wer läuft mit dir?' },
+  {
+    path: '/willkommen/sicherung',
+    label: 'Sicherung einspielen',
+    heading: 'Sichern und Wiederherstellen',
+  },
+]
+
 export const navigationName = 'Hauptnavigation'
 export const touchMin = 44
 export const sidebarFrom = 960
+export const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
