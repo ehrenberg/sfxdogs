@@ -80,6 +80,14 @@ describe('Überschriften und Marken', () => {
         .find('h3')
         .exists(),
     ).toBe(true)
+    const named = mount(SectionHeading, { props: { title: 'Gassi', id: 'heute-gassi' } })
+    expect(named.find('h2').attributes('id')).toBe('heute-gassi')
+    expect(named.attributes('id')).toBeUndefined()
+    expect(
+      mount(SectionHeading, { props: { title: 'Ohne' } })
+        .find('h2')
+        .attributes('id'),
+    ).toBe(undefined)
   })
 
   it('PageTitle zeigt Zeilen nur mit Inhalt', () => {

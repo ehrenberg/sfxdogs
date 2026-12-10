@@ -129,8 +129,8 @@ onMounted(() => {
 
     <SfxButton variant="dashed" main block @click="openNew">Hund hinzufügen</SfxButton>
 
-    <section v-if="dogs.archivedDogs.length > 0" class="hunde__archived" aria-labelledby="archiv">
-      <h2 id="archiv">Archiviert</h2>
+    <section v-if="dogs.archivedDogs.length > 0" class="hunde__archived">
+      <h2>Archiviert</h2>
       <ul class="hunde__list">
         <SfxCard v-for="dog in dogs.archivedDogs" :key="dog.id" as="li" compact class="hunde__row">
           <span class="hunde__archived-name">{{ dog.name }}</span>

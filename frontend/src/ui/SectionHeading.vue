@@ -3,14 +3,21 @@ withDefaults(
   defineProps<{
     title: string
     level?: 2 | 3
+    id?: string
   }>(),
-  { level: 2 },
+  { level: 2, id: '' },
 )
 </script>
 
 <template>
   <div class="section-heading">
-    <component :is="`h${String(level)}`" class="section-heading__title">{{ title }}</component>
+    <component
+      :is="`h${String(level)}`"
+      :id="id === '' ? undefined : id"
+      class="section-heading__title"
+    >
+      {{ title }}
+    </component>
     <slot />
   </div>
 </template>

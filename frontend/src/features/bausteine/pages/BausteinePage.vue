@@ -100,8 +100,8 @@ const toastOpen = ref(false)
     </AppHeader>
     <PageTitle title="Bausteine" eyebrow="Designsystem" sub="Alle Teile der Oberfläche." />
 
-    <section class="bausteine__section" aria-labelledby="bausteine-knoepfe">
-      <SectionHeading id="bausteine-knoepfe" title="Knöpfe"><ExampleTag /></SectionHeading>
+    <section class="bausteine__section">
+      <SectionHeading title="Knöpfe"><ExampleTag /></SectionHeading>
       <div class="bausteine__row">
         <SfxButton v-for="variant in buttonVariants" :key="variant" :variant="variant">
           {{ variant }}
@@ -114,8 +114,8 @@ const toastOpen = ref(false)
       <BackBar label="Schnellcheck" />
     </section>
 
-    <section class="bausteine__section" aria-labelledby="bausteine-karten">
-      <SectionHeading id="bausteine-karten" title="Karten" />
+    <section class="bausteine__section">
+      <SectionHeading title="Karten" />
       <SfxCard>
         <MediaRow title="Bruno" text="4 Jahre, seit 2023 bei dir" display>
           <template #media><DogAvatar name="Bruno" tone="spark" /></template>
@@ -142,8 +142,8 @@ const toastOpen = ref(false)
       </EmptyState>
     </section>
 
-    <section class="bausteine__section" aria-labelledby="bausteine-eingabe">
-      <SectionHeading id="bausteine-eingabe" title="Eingabe" />
+    <section class="bausteine__section">
+      <SectionHeading title="Eingabe" />
       <TextField v-model="name" label="Name" hint="So heißt dein Hund." />
       <TextField v-model="emptyName" label="Thema" error="Gib dem Thema einen Namen." />
       <TextArea v-model="note" label="Was hat gut geklappt?" />
@@ -190,8 +190,8 @@ const toastOpen = ref(false)
       <NoteColorPicker v-model="noteColor" label="Zettelfarbe" />
     </section>
 
-    <section class="bausteine__section" aria-labelledby="bausteine-schnellcheck">
-      <SectionHeading id="bausteine-schnellcheck" title="Schnellcheck" />
+    <section class="bausteine__section">
+      <SectionHeading title="Schnellcheck" />
       <div class="bausteine__counters">
         <CounterButton v-model="managed" label="Geschafft" variant="done" />
         <CounterButton v-model="avoided" label="Ausgewichen" variant="avoided" />
@@ -201,8 +201,8 @@ const toastOpen = ref(false)
       <TaskCheckRow v-model="taskState" title="Blickkontakt belohnen" source="Hundebegegnungen" />
     </section>
 
-    <section class="bausteine__section" aria-labelledby="bausteine-fortschritt">
-      <SectionHeading id="bausteine-fortschritt" title="Fortschritt" />
+    <section class="bausteine__section">
+      <SectionHeading title="Fortschritt" />
       <SfxCard>
         <WalkPath
           :days="days"
@@ -217,16 +217,16 @@ const toastOpen = ref(false)
       <ProgressBar :value="0.6" label="Übernahme der Daten" />
     </section>
 
-    <section class="bausteine__section" aria-labelledby="bausteine-listen">
-      <SectionHeading id="bausteine-listen" title="Listen" />
+    <section class="bausteine__section">
+      <SectionHeading title="Listen" />
       <ListGroup>
         <ListRow title="Themen" subtitle="3 in Arbeit" icon="thema" />
         <ListRow title="Daten sichern" icon="export" badge="Neu" />
       </ListGroup>
     </section>
 
-    <section class="bausteine__section" aria-labelledby="bausteine-blaetter">
-      <SectionHeading id="bausteine-blaetter" title="Blätter und Hinweise" />
+    <section class="bausteine__section">
+      <SectionHeading title="Blätter und Hinweise" />
       <div class="bausteine__row">
         <SfxButton variant="soft" @click="sheetOpen = true">Blatt öffnen</SfxButton>
         <SfxButton variant="soft" @click="confirmOpen = true">Nachfrage öffnen</SfxButton>

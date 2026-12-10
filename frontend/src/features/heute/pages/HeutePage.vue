@@ -83,8 +83,8 @@ onMounted(() => {
 
     <HighlightCard v-if="newFirstTime" eyebrow="Neues erstes Mal" :text="newFirstTime.title" />
 
-    <section class="heute__section" aria-labelledby="heute-eintraege">
-      <SectionHeading id="heute-eintraege" title="Heute" />
+    <section class="heute__section">
+      <SectionHeading title="Heute" />
       <ul v-if="diary.todaysMoments.length > 0" class="heute__entries">
         <li v-for="moment in diary.todaysMoments" :key="moment.id">
           <RouterLink class="heute__entry" :to="`/eintrag/${moment.id}`">
@@ -104,8 +104,8 @@ onMounted(() => {
       />
     </section>
 
-    <section class="heute__section" aria-labelledby="heute-gassi">
-      <SectionHeading id="heute-gassi" title="Gassi" />
+    <section class="heute__section">
+      <SectionHeading title="Gassi" />
       <ListGroup v-if="walks.todaysWalks.length > 0">
         <ListRow
           v-for="walk in walks.todaysWalks"
