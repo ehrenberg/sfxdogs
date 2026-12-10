@@ -34,3 +34,4 @@ Was wird leichter, was schwerer?
 | 0007 | Öffentliches Repo unter MIT Lizenz | Entschieden |
 | 0008 | Lokale Entwicklung mit Docker | Entschieden |
 | 0009 | Datenschicht: Schemas im Code, Verträge erzeugt | Vorgeschlagen |
+| 0010 | Aufbau der App im Frontend | Vorgeschlagen |

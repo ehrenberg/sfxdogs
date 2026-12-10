@@ -77,7 +77,23 @@ compose.yaml Lokale Umgebung mit Docker
 
 **Vorschlag:** PWA mit `vite-plugin-pwa` im Modus injectManifest. App Shell vorab gecacht. Neue Version zeigt „Neue Version bereit“, Neuladen erst auf Klick. `navigator.storage.persist()` beim ersten echten Eintrag.
 
-**Vorschlag:** Web Share Target im Manifest, der Service Worker legt geteilte Links im Eingang ab. iOS kann das nicht, dort gibt es „Link einfügen“.
+**Umgesetzt, siehe ADR 0010:** Web Share Target im Manifest mit `GET` auf `/teilen`. Die Seite legt den Link als Methode an oder in den Eingang. iOS kann das nicht, dort gibt es „Link einfügen“.
+
+Seiten der App:
+
+| Adresse | Inhalt |
+| --- | --- |
+| `/willkommen`, `/willkommen/hund`, `/willkommen/sicherung` | Onboarding, ohne Hund führt jede Adresse hierher |
+| `/` | Heute mit Spazierweg, Affirmation, Einträgen und Gassi |
+| `/eintrag`, `/eintrag/:id` | „Gut geklappt“ anlegen und ändern |
+| `/schnellcheck`, `/gassi/:id` | Schnellcheck und Details mit Tags und Notiz |
+| `/erste-male`, `/erste-male/neu`, `/erste-male/:id` | Zettelwand |
+| `/themen`, `/themen/:id`, `/themen/eingang`, `/teilen` | Themen, Methoden, Aufgaben, geteilte Links |
+| `/fortschritt` | Kennzahlen, Wochen, Vergleich, Muster |
+| `/mehr`, `/mehr/hunde`, `/mehr/sichern`, `/mehr/datenschutz` | Hunde, Sicherung, Rechtliches |
+| `/bausteine` | Galerie der Bausteine, nicht in der Navigation |
+
+Die Datenschicht wird beim Start einmal geöffnet (`src/app/bootstrap.ts`) und über `dataLayer()` an die Stores gegeben. `useLive` verbindet Dexie liveQuery mit Vue.
 
 Barrierefreiheit: semantisches HTML, sichtbarer Fokus, Treffflächen ab 44px, Zähler mit `aria-live`, `prefers-reduced-motion` schaltet Animationen ab.
 
