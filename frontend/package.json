@@ -19,6 +19,7 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "icons": "node scripts/generate-pwa-icons.mjs",
+    "contracts": "node scripts/generate-contracts.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {

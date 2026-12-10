@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sfxdogs.bastianswelt.de/schema/export.schema.json",
+  "title": "Export",
+  "description": "Umschlag für Export, Import und Sync. Enthält alle Datensätze je Entität, auch weich gelöschte.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formatVersion",
+    "exportedAt",
+    "appVersion",
+    "records"
+  ],
+  "properties": {
+    "formatVersion": {
+      "const": 1
+    },
+    "exportedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}Z$"
+    },
+    "appVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "records": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dogs",
+        "walks",
+        "taskChecks",
+        "moments",
+        "firstTimes",
+        "topics",
+        "methods",
+        "tasks",
+        "tags",
+        "walkTags",
+        "notes",
+        "affirmations",
+        "inboxItems",
+        "settings"
+      ],
+      "properties": {
+        "dogs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/dog.schema.json"
+          }
+        },
+        "walks": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/walk.schema.json"
+          }
+        },
+        "taskChecks": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/task-check.schema.json"
+          }
+        },
+        "moments": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/moment.schema.json"
+          }
+        },
+        "firstTimes": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/first-time.schema.json"
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/topic.schema.json"
+          }
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/method.schema.json"
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/task.schema.json"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/tag.schema.json"
+          }
+        },
+        "walkTags": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/walk-tag.schema.json"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/note.schema.json"
+          }
+        },
+        "affirmations": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/affirmation.schema.json"
+          }
+        },
+        "inboxItems": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/inbox-item.schema.json"
+          }
+        },
+        "settings": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/setting.schema.json"
+          }
+        }
+      }
+    }
+  }
+}

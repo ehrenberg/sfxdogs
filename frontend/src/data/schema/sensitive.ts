@@ -26,7 +26,7 @@ export const sensitiveFields = {
   settings: {},
 } as const satisfies SensitiveFieldMap
 
-export const sensitiveTagGroups = ['ich', 'hund'] as const satisfies readonly TagGroup[]
+export const sensitiveTagGroups = ['self', 'dog'] as const satisfies readonly TagGroup[]
 
 export type SensitiveTagGroup = (typeof sensitiveTagGroups)[number]
 

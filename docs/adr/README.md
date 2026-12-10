@@ -33,3 +33,4 @@ Was wird leichter, was schwerer?
 | 0006 | Keine KI, keine Fremdquellen zur Laufzeit | Entschieden |
 | 0007 | Öffentliches Repo unter MIT Lizenz | Entschieden |
 | 0008 | Lokale Entwicklung mit Docker | Entschieden |
+| 0009 | Datenschicht: Schemas im Code, Verträge erzeugt | Vorgeschlagen |

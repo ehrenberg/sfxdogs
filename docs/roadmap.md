@@ -14,7 +14,7 @@ Nach E6 ist die App lokal nutzbar und kann mit ersten Haltern getestet werden.
 | E2 Backend Gerüst | Symfony 7.4, API Platform, Doctrine, MariaDB lokal, PHPStan max, Rector, PHPUnit mit Test DB, Health Endpunkt | 1 bis 2 | 2 bis 3 | fertig |
 | E3 Frontend Gerüst | Vite, Vue, TS strikt, Pinia, Router, Vitest, Playwright mit axe, PWA Grundlage, Schriften und Tokens | 2 bis 4 | 5 bis 8 | fertig |
 | E4 Deploy Kette | Subdomain, SSH Key, release-please, Deploy per rsync, „Hallo SFX Dogs“ live | 1 bis 2 | 2 bis 3 | offen |
-| E5 Datenschicht | Dexie Schema, Sync Felder, Repositories, Export und Import JSON | 2 bis 3 | 4 bis 6 | begonnen, siehe `docs/stand.md` |
+| E5 Datenschicht | Dexie Schema, Sync Felder, Repositories, Export und Import JSON | 2 bis 3 | 4 bis 6 | fertig |
 | E6 Kernfunktionen | Hunde und Umschalter, Heute mit Spazierweg und Affirmation, „Gut geklappt“, Schnellcheck, Details später, Erste Male | 4 bis 7 | 10 bis 15 | UI Bausteine begonnen, siehe `docs/stand.md` |
 | E7 Themen und Methoden | Themen, Methoden, Aufgaben (höchstens 3), Eingang, Web Share Target | 2 bis 4 | 5 bis 8 | offen |
 | E8 Fortschritt und Muster | Kennzahlen, Wochenbalken, Weißt du noch, Vergleiche, Muster aus Tags | 2 bis 3 | 5 bis 8 | offen |

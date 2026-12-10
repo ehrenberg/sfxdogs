@@ -43,7 +43,7 @@ export const noteColors = ['yellow', 'rose', 'blue', 'green'] as const
 export const topicPlaces = ['outdoors', 'onTheGo', 'atHome'] as const
 export const topicStatuses = ['open', 'inProgress', 'settled'] as const
 export const methodStatuses = ['wantToTry', 'running', 'helps', 'doesNotFit'] as const
-export const tagGroups = ['umgebung', 'ich', 'hund'] as const
+export const tagGroups = ['environment', 'self', 'dog'] as const
 
 const syncProperties = {
   id: recordId,

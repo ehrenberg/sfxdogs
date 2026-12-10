@@ -57,8 +57,11 @@ Alles läuft in Docker, gestartet im Wurzelordner des Repos. Nie das Node des Re
 | E2E mit axe in allen Browsern | `docker compose run --rm e2e npm run e2e`                   |
 | Abhängigkeiten prüfen         | `docker compose run --rm node npm audit --audit-level=high` |
 | App Icons neu erzeugen        | `docker compose run --rm node npm run icons`                |
+| Verträge neu erzeugen         | `docker compose run --rm node npm run contracts`            |
 
 - `check` fährt `format:check`, `lint`, `typecheck`, `test` und `build` in Folge.
 - Die Version von `@playwright/test` und das Image des Dienstes `e2e` in `compose.yaml` müssen gleich sein.
 - Ein neues Icon aus `design/icons/` bekommt einen Eintrag in `src/ui/icons.ts`.
+- Nach jeder Änderung an `src/data/schema/entities.ts` die Verträge neu erzeugen.
+- Stores öffnen die Daten nur über `openDataLayer` aus `src/data`.
 - Eine neue Seite bekommt einen Eintrag in `tests/e2e/pages.ts`, damit axe sie prüft.

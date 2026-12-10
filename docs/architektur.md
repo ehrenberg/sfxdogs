@@ -60,7 +60,7 @@ compose.yaml Lokale Umgebung mit Docker
 
 - Ordner innen sind nach Fachlichkeit geschnitten, nicht nach Technik.
 - Frontend und Backend haben eigene Abhängigkeiten und eigene CI Jobs, die nur bei Änderungen im jeweiligen Ordner laufen.
-- Aus `contracts/` entstehen die TypeScript Typen für den Client. CI prüft, dass beide Seiten zusammenpassen.
+- Die Schemas der Datensätze stehen im Frontend Code und werden nach `contracts/schema/` geschrieben, siehe ADR 0009. Ein Test prüft den Gleichstand. Die Typen für die API entstehen später aus `contracts/openapi.json`.
 - Kein `package.json` im Wurzelordner. Commitlint läuft über `frontend/`.
 
 ## Frontend
@@ -97,29 +97,45 @@ Gemeinsame Felder jedes Datensatzes:
 | `rev` | Zahl | Serverversion, lokal leer bis zum ersten Sync |
 | `dirty` | Boolean, nur lokal | Wartet auf Upload |
 
-Entitäten Phase 1 (**Vorschlag**, Felder werden beim Bau verfeinert):
+Entitäten Phase 1 (**Vorschlag**, ADR 0009). Die Felder stehen in `frontend/src/data/schema/entities.ts` und als JSON Schema in `contracts/schema/`:
 
-| Entität | Kerninhalt | Bezug |
-| --- | --- | --- |
-| Dog | Name, Farbe, Foto lokal | Wurzel |
-| Walk | Datum, Zähler geschafft, ausgewichen, eskaliert | Dog |
-| TaskCheck | Aufgabe, Haken oder Kreuz | Walk, Task |
-| Moment | Was gut klappte, Thema, Abstand in m, Snack | Dog, Topic |
-| FirstTime | Titel, Datum, Kategorie, Notiz | Dog |
-| Topic | Titel, Ort, Status | Dog |
-| Method | Titel, Quelle, URL, Status | Topic |
-| Task | Titel, aktiv, Reihenfolge, höchstens 3 aktiv | Dog, Topic |
-| Tag | Name, Gruppe Umgebung, Ich oder Hund, eigen | global |
-| WalkTag | Zuordnung Tag zu Walk | Walk, Tag |
-| Note | Notiz zum Ausraster | Walk |
-| Affirmation | Text, eigen oder mitgeliefert | global |
-| InboxItem | Geteilter Link ohne Thema | global |
-| Setting | Schlüssel und Wert | global |
+| Entität | Tabelle | Felder neben den Sync Feldern | Bezug |
+| --- | --- | --- | --- |
+| Dog | `dogs` | `name`, `color`, `sex`, `born`, `archivedAt` | Wurzel |
+| Walk | `walks` | `walkedAt`, `managed`, `avoided`, `escalated` | Dog |
+| TaskCheck | `taskChecks` | `done` | Walk, Task |
+| Moment | `moments` | `text`, `distanceMeters`, `snack`, `happenedAt` | Dog, Topic |
+| FirstTime | `firstTimes` | `title`, `happenedOn`, `category`, `note`, `noteColor` | Dog, Moment |
+| Topic | `topics` | `title`, `place`, `status`, `statusChangedAt` | Dog |
+| Method | `methods` | `title`, `source`, `url`, `status` | Topic |
+| Task | `tasks` | `title`, `active`, `position`, höchstens 3 aktiv je Hund | Dog, Topic, Method |
+| Tag | `tags` | `name`, `group` (`environment`, `self`, `dog`), `builtIn` | global |
+| WalkTag | `walkTags` | nur die Zuordnung | Walk, Tag |
+| Note | `notes` | `text`, eine Notiz je Gassi | Walk |
+| Affirmation | `affirmations` | `text`, `builtIn` | global |
+| InboxItem | `inboxItems` | `url`, `title`, `receivedAt` | global |
+| Setting | `settings` | `key`, `value` | global |
+
+Dazu kommt die lokale Tabelle `dogPhotos` mit dem Foto je Hund. Sie hat keine Sync Felder und ist nicht im Export.
 
 Phase 2 ergänzt Aid (Hilfsmittel, Snacks) und HealthEntry (verschlüsselt).
 
+Aufbau unter `frontend/src/data/`:
+
+| Teil | Aufgabe |
+| --- | --- |
+| `schema/` | Schemas, abgeleitete Typen, Prüfung ohne `eval`, Markierung sensibler Felder |
+| `db/` | Dexie Datenbank und die Liste der Schema Versionen |
+| `repositories/` | Ein Repository je Entität. Die Basis setzt `updatedAt`, `deviceId` und `dirty`, prüft gegen das Schema und löscht nur weich |
+| `seeds/` | 13 Tags und 12 Affirmationen mit festen IDs |
+| `exportImport.ts` | Export aller Tabellen und Import in einer Transaktion |
+| `index.ts` | `openDataLayer` als einziger Einstieg für Stores |
+
 - Dexie Schema hat eine Versionsnummer. Jede Änderung bekommt eine Upgrade Funktion und einen Test.
 - Export und Import als JSON nutzen dasselbe Schema wie der Sync. Es liegt in `contracts/`.
+- Der Export enthält auch weich Gelöschtes, aber weder `dirty` noch Einstellungen mit dem Präfix `device.`.
+- Import: bei gleicher ID gewinnt das neuere `updatedAt`, bei Gleichstand der lokale Stand. Eine Datei, die nicht zum Schema passt, ändert nichts.
+- Gelöscht wird ohne Kaskade. Abfragen gehen immer vom Elternteil aus.
 
 ## Konto und Sync
 
