@@ -8,6 +8,7 @@ import { ensureDeviceId } from './deviceId'
 import { DogPhotoStore } from './dogPhotos'
 import { exportData, importData } from './exportImport'
 import { AdminService, FeedbackService } from './feedback/feedbackService'
+import { LearningService } from './learning/learningService'
 import type { ImportSummary } from './exportImport'
 import { AffirmationRepository } from './repositories/affirmationRepository'
 import { AidRepository } from './repositories/aidRepository'
@@ -68,6 +69,7 @@ export interface DataLayer {
   readonly account: AccountService
   readonly feedback: FeedbackService
   readonly admin: AdminService
+  readonly learning: LearningService
   exportData(): Promise<ExportFile>
   importData(candidate: unknown): Promise<ImportSummary>
   close(): void
@@ -87,25 +89,29 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
   const fetcher = options.fetcher ?? ((input, init) => fetch(input, init))
   const api = new ApiClient(fetcher)
 
-  return {
-    database,
-    deviceId,
-    clock,
+  const sources = {
     dogs: new DogRepository(context, 'dogs'),
     walks: new WalkRepository(context, 'walks'),
-    taskChecks: new TaskCheckRepository(context, 'taskChecks'),
     moments: new MomentRepository(context, 'moments'),
     firstTimes: new FirstTimeRepository(context, 'firstTimes'),
     topics: new TopicRepository(context, 'topics'),
     methods: new MethodRepository(context, 'methods'),
-    tasks: new TaskRepository(context, 'tasks'),
     tags: new TagRepository(context, 'tags'),
+    settings: new SettingRepository(context, 'settings'),
+    aids: new AidRepository(context, 'aids'),
+  }
+
+  return {
+    database,
+    deviceId,
+    clock,
+    ...sources,
+    taskChecks: new TaskCheckRepository(context, 'taskChecks'),
+    tasks: new TaskRepository(context, 'tasks'),
     walkTags: new WalkTagRepository(context, 'walkTags'),
     notes: new NoteRepository(context, 'notes'),
     affirmations: new AffirmationRepository(context, 'affirmations'),
     inboxItems: new InboxItemRepository(context, 'inboxItems'),
-    settings: new SettingRepository(context, 'settings'),
-    aids: new AidRepository(context, 'aids'),
     healthEntries: new HealthEntryRepository(context, 'healthEntries'),
     dogPhotos: new DogPhotoStore(database),
     account: new AccountService({
@@ -117,6 +123,9 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
     }),
     feedback: new FeedbackService(api, options.appVersion),
     admin: new AdminService(api),
+    learning: new LearningService(api, sources, clock, options.appVersion, () =>
+      crypto.randomUUID(),
+    ),
     exportData: () => exportData(database, clock, options.appVersion),
     importData: (candidate) => importData(database, candidate),
     close: () => {
@@ -136,6 +145,20 @@ export {
 } from './errors'
 export { ImportFormatError } from './exportImport'
 export { feedbackKinds } from './feedback/feedbackService'
+export {
+  learningEnabledKey,
+  learningForgetKey,
+  learningIdKey,
+  learningSentKey,
+} from './learning/learningService'
+export type {
+  AdminLearning,
+  AdminTerm,
+  LearningKind,
+  LearningOutcome,
+  LearningPackage,
+  LearningTerm,
+} from './learning/learningService'
 export type {
   AdminFeedback,
   AdminQuestion,

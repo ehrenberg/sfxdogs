@@ -1,4 +1,6 @@
 import { isObject, isStringList, UnexpectedResponseError } from '../sync/api'
+import { readAdminLearning } from '../learning/learningService'
+import type { AdminLearning } from '../learning/learningService'
 import type { ApiClient } from '../sync/api'
 
 export const feedbackKinds = ['idea', 'bug', 'praise'] as const
@@ -143,5 +145,13 @@ export class AdminService {
 
   async deleteQuestion(id: string): Promise<void> {
     await this.api.send('DELETE', `/admin/questions/${encodeURIComponent(id)}`)
+  }
+
+  async learning(): Promise<AdminLearning> {
+    return readAdminLearning(await this.api.send('GET', '/admin/learning'))
+  }
+
+  async setTermApproved(id: string, approved: boolean): Promise<void> {
+    await this.api.send('PUT', `/admin/learning/${encodeURIComponent(id)}/approved`, { approved })
   }
 }

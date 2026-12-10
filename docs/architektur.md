@@ -216,6 +216,7 @@ Aufbau unter `frontend/src/data/`:
 | Sync | Push und Pull, Revisionen |
 | Feedback | `POST /api/feedback`: Idee, Fehler, Lob. Gespeichert werden nur Art, Text, Version und auf Wunsch eine Adresse. Mail an `FEEDBACK_TO` über Messenger |
 | Survey | `GET /api/survey/current`, `POST /api/survey/answers`. Antworten ohne jede Kennung |
+| Learning | `POST /api/learning/packages`, `DELETE /api/learning/packages/{Kennung}`. Tabellen `learning_term`, `learning_sighting`, `learning_contributor`. Die Kennung liegt nur als HMAC vor. Pflege: `GET /api/admin/learning` zeigt Begriffe ab zehn Geräten, `PUT /api/admin/learning/{id}/approved` gibt frei |
 | Admin | `/api/admin/…`: Feedback lesen und löschen, Fragen anlegen, freischalten, auswerten. Nur für Adressen aus `ADMIN_EMAILS`. Oberfläche in der App unter `/admin` |
 | Health | `GET /api/health` für den Deploy |
 

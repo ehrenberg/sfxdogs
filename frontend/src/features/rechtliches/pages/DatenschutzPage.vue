@@ -72,6 +72,21 @@ import SfxCard from '@/ui/SfxCard.vue'
       </p>
     </SfxCard>
     <SfxCard class="datenschutz__card">
+      <h2>Beim Lernen helfen</h2>
+      <p>
+        Das ist aus, bis du es unter Mehr einschaltest (Art. 6 Abs. 1 lit. a DSGVO). Dann sendet die
+        App einmal pro Woche deine eigenen Tags zur Umgebung, die Namen deiner Themen, Methoden und
+        Hilfsmittel, drei Zähler, die App Version und eine zufällige Kennung. Die Seite zeigt dir
+        vorher genau diese Zeilen.
+      </p>
+      <p>
+        Nie dabei sind Notizen, Freitexte, Gesundheit, Namen deiner Hunde, Orte, Fotos und deine
+        Mailadresse. Die Kennung speichern wir nur als Prüfsumme. Ein Begriff wird für uns erst
+        sichtbar, wenn ihn zehn Geräte gesendet haben. Schaltest du es aus, löschen wir, was von dir
+        da war.
+      </p>
+    </SfxCard>
+    <SfxCard class="datenschutz__card">
       <h2>Schutz vor Missbrauch</h2>
       <p>
         Damit niemand die Anmeldung oder das Feedback überflutet, zählt der Server Anfragen je IP

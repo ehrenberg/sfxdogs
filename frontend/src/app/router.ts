@@ -22,6 +22,7 @@ import ThemenPage from '@/features/themen/pages/ThemenPage.vue'
 import GassiDetailsPage from '@/features/schnellcheck/pages/GassiDetailsPage.vue'
 import SchnellcheckPage from '@/features/schnellcheck/pages/SchnellcheckPage.vue'
 import SichernPage from '@/features/sichern/pages/SichernPage.vue'
+import LernenPage from '@/features/lernen/pages/LernenPage.vue'
 import WochePage from '@/features/woche/pages/WochePage.vue'
 import GesundheitPage from '@/features/gesundheit/pages/GesundheitPage.vue'
 import SnacksPage from '@/features/snacks/pages/SnacksPage.vue'
@@ -142,6 +143,12 @@ const flowRoutes: RouteRecordRaw[] = [
     meta: { title: 'Unsere Woche', bare: true },
   },
   { name: 'hunde', path: '/mehr/hunde', component: HundePage, meta: { title: 'Hunde' } },
+  {
+    name: 'lernen',
+    path: '/mehr/lernen',
+    component: LernenPage,
+    meta: { title: 'Beim Lernen helfen' },
+  },
   {
     name: 'gesundheit',
     path: '/mehr/gesundheit',

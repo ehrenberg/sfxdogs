@@ -30,7 +30,7 @@ Nach E6 ist die App lokal nutzbar und kann mit ersten Haltern getestet werden.
 | E13 Gesundheit | Tierarzt, Medikamente, Gewicht, Läufigkeit, Schmerzen, verschlüsselt. Fertig | 2 bis 4 | 5 bis 8 |
 | E14 Hilfsmittel und Snacks | Zähler, Bewertung, Top Snacks. Fertig | 1 bis 2 | 3 bis 5 |
 | E15 Unsere Woche | Karte als Bild für den Gruppenchat, Web Share. Fertig | 1 bis 2 | 3 bis 5 |
-| E16 Lernen aus Eingaben | Opt in, wöchentlicher Upload, Zählung, Freigabe im Admin | 2 bis 4 | 5 bis 8 |
+| E16 Lernen aus Eingaben | Opt in, wöchentlicher Upload, Zählung, Freigabe im Admin. Fertig, Vorschläge in der App folgen | 2 bis 4 | 5 bis 8 |
 
 ## Phase 3: Trainer
 

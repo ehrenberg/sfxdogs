@@ -1,16 +1,18 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { dataLayer } from '@/app/dataLayer'
-import type { AdminFeedback, AdminQuestion } from '@/data'
+import type { AdminFeedback, AdminLearning, AdminQuestion } from '@/data'
 
 export const useAdminStore = defineStore('admin', () => {
   const data = dataLayer()
   const feedback = ref<AdminFeedback[]>([])
   const questions = ref<AdminQuestion[]>([])
+  const learning = ref<AdminLearning>({ visibleFrom: 0, contributors: 0, terms: [] })
 
   async function load(): Promise<void> {
     feedback.value = await data.admin.feedback()
     questions.value = await data.admin.questions()
+    learning.value = await data.admin.learning()
   }
 
   async function deleteFeedback(id: string): Promise<void> {
@@ -33,5 +35,20 @@ export const useAdminStore = defineStore('admin', () => {
     await load()
   }
 
-  return { feedback, questions, load, deleteFeedback, createQuestion, setActive, deleteQuestion }
+  async function setTermApproved(id: string, approved: boolean): Promise<void> {
+    await data.admin.setTermApproved(id, approved)
+    await load()
+  }
+
+  return {
+    feedback,
+    questions,
+    learning,
+    load,
+    deleteFeedback,
+    createQuestion,
+    setActive,
+    deleteQuestion,
+    setTermApproved,
+  }
 })

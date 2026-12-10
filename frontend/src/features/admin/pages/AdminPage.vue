@@ -14,6 +14,7 @@ import SfxButton from '@/ui/SfxButton.vue'
 import SfxCard from '@/ui/SfxCard.vue'
 import TextArea from '@/ui/TextArea.vue'
 import TextField from '@/ui/TextField.vue'
+import { adminKindLabel, devicesText } from '@/features/lernen/domain/learningText'
 import { useAdminStore } from '../store'
 
 const account = useAccountStore()
@@ -114,6 +115,31 @@ function when(timestamp: string): string {
           <TextArea v-model="optionsText" label="Antworten, eine pro Zeile" :rows="4" />
           <SfxButton type="submit" block>Frage anlegen</SfxButton>
         </form>
+      </section>
+
+      <section class="pflege__section">
+        <SectionHeading title="Lernen aus Eingaben" />
+        <p class="pflege__meta">
+          {{ devicesText(admin.learning.contributors) }} helfen mit. Begriffe erscheinen ab
+          {{ admin.learning.visibleFrom }} Geräten.
+        </p>
+        <ul v-if="admin.learning.terms.length > 0" class="pflege__list">
+          <SfxCard v-for="term in admin.learning.terms" :key="term.id" as="li" class="pflege__card">
+            <p class="pflege__meta">
+              <SfxBadge tone="dusk">{{ adminKindLabel(term.kind) }}</SfxBadge>
+              <SfxBadge v-if="term.approved" tone="calm">Freigegeben</SfxBadge>
+              {{ devicesText(term.devices) }}
+            </p>
+            <p class="pflege__text">{{ term.text }}</p>
+            <SfxButton
+              variant="soft"
+              @click="attempt(() => admin.setTermApproved(term.id, !term.approved))"
+            >
+              {{ term.approved ? 'Freigabe zurückziehen' : 'Begriff freigeben' }}
+            </SfxButton>
+          </SfxCard>
+        </ul>
+        <EmptyState v-else icon="funke" text="Noch kein Begriff über der Schwelle." plain />
       </section>
     </template>
     <template v-else>

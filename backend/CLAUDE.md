@@ -8,7 +8,7 @@ PHP 8.5, Symfony 7.4 LTS, API Platform, Doctrine ORM und Migrations, MariaDB ode
 
 ## Geplante Module
 
-Ordner unter `src/` nach Fachlichkeit: `Account`, `Sync`, `Feedback`, `Survey`, `Admin`, `Health`, `Shared`. Ein Modul greift nicht in die Interna eines anderen.
+Ordner unter `src/` nach Fachlichkeit: `Account`, `Sync`, `Feedback`, `Survey`, `Learning`, `Admin`, `Health`, `Shared`. Ein Modul greift nicht in die Interna eines anderen.
 
 ## Regeln
 

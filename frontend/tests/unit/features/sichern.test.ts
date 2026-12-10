@@ -123,6 +123,7 @@ describe('MehrPage und Datenschutz', () => {
       '/mehr/gesundheit',
       '/mehr/konto',
       '/mehr/sichern',
+      '/mehr/lernen',
       '/mehr/feedback',
       '/mehr/datenschutz',
       'https://bastianswelt.de/impressum',

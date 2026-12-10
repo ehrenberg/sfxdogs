@@ -6,6 +6,7 @@ Am 10.12.2026 hat Basti gesagt, dass Claude Code die Entscheidungsfragen vorerst
 
 - [ ] ADR 0009 Datenschicht
 - [ ] ADR 0010 Aufbau der App
+- [ ] ADR 0012 Module der Phase 2, vor allem die Einwilligung bei Gesundheit und der Inhalt des Pakets bei „Lernen aus Eingaben“
 - [ ] ADR 0011 Antworten auf die offenen Fragen, vor allem Verschlüsselung, Login ohne Passkey zum Start und Admin im Frontend
 
 ## Fakten und Zugänge
@@ -23,3 +24,4 @@ Am 10.12.2026 hat Basti gesagt, dass Claude Code die Entscheidungsfragen vorerst
 - [ ] Erster Deploy nach `docs/betrieb.md`. Die Workflows `release.yml` und `deploy.yml` sind noch nie gelaufen.
 - [ ] Lasttest auf dem echten Server.
 - [ ] Gesundheit: Hundedaten sind streng genommen keine Gesundheitsdaten nach Art. 9, weil es nicht um Menschen geht. Die App behandelt sie trotzdem so. Soll nach dem Widerruf der Einwilligung alles zur Gesundheit vom Server gelöscht werden? Dafür fehlt eine eigene Schnittstelle.
+- [ ] Lernen aus Eingaben: Wo sollen freigegebene Begriffe in der App als Vorschlag erscheinen? Bisher sieht sie nur die Pflege.

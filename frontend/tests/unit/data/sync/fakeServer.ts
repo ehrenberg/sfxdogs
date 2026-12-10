@@ -42,8 +42,18 @@ export interface FakeQuestion {
   counts: number[]
 }
 
+export interface FakeLearningTerm {
+  id: string
+  kind: string
+  text: string
+  devices: number
+  approved: boolean
+}
+
 export interface FakeServer {
   readonly feedback: FakeFeedback[]
+  readonly learningPackages: Map<string, Record<string, unknown>>
+  readonly learningTerms: FakeLearningTerm[]
   readonly questions: FakeQuestion[]
   readonly code: string
   readonly requests: RecordedRequest[]
@@ -97,6 +107,8 @@ export function createFakeServer(): FakeServer {
   const server: FakeServer = {
     code: '123456',
     feedback: [],
+    learningPackages: new Map(),
+    learningTerms: [],
     questions: [],
     requests: [],
     offline: false,
@@ -193,6 +205,14 @@ export function createFakeServer(): FakeServer {
           }
           return json(204)
         }
+        if (method === 'POST' && path === '/api/learning/packages') {
+          server.learningPackages.set(String(body.contributorId), body)
+          return json(204)
+        }
+        if (method === 'DELETE' && path.startsWith('/api/learning/packages/')) {
+          server.learningPackages.delete(path.slice('/api/learning/packages/'.length))
+          return json(204)
+        }
         if (method === 'GET' && path === '/api/survey/current') {
           const active = server.questions.find((question) => question.active)
           return active
@@ -241,6 +261,21 @@ export function createFakeServer(): FakeServer {
           if (area === 'feedback' && method === 'DELETE') {
             const index = server.feedback.findIndex((entry) => entry.id === id)
             server.feedback.splice(index, index < 0 ? 0 : 1)
+            return json(204)
+          }
+          if (area === 'learning' && method === 'GET') {
+            return json(200, {
+              visibleFrom: 10,
+              contributors: server.learningPackages.size,
+              terms: server.learningTerms,
+            })
+          }
+          const term = server.learningTerms.find((candidate) => candidate.id === id)
+          if (area === 'learning' && method === 'PUT' && action === 'approved') {
+            if (!term) {
+              return problem(404, 'Diesen Begriff gibt es nicht.')
+            }
+            term.approved = body.approved === true
             return json(204)
           }
           if (area === 'questions' && method === 'GET') {

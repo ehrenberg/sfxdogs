@@ -5,6 +5,8 @@ import { dataLayer } from '@/app/dataLayer'
 import { appVersion } from '@/app/version'
 import { useDogsStore } from '@/features/hunde/store'
 import { accountSubtitle } from '@/features/konto/domain/accountText'
+import { learningSubtitle } from '@/features/lernen/domain/learningText'
+import { useLearningStore } from '@/features/lernen/store'
 import { useAccountStore } from '@/features/konto/store'
 import { lastBackupText } from '@/features/sichern/domain/backup'
 import { useBackupStore } from '@/features/sichern/store'
@@ -19,6 +21,7 @@ const dogs = useDogsStore()
 const backup = useBackupStore()
 const topics = useTopicsStore()
 const account = useAccountStore()
+const learning = useLearningStore()
 
 const dogNames = computed(() => dogs.dogs.map((dog) => dog.name).join(', '))
 const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer().clock()))
@@ -59,6 +62,12 @@ const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer(
           :subtitle="lastBackup"
           icon="export"
           to="/mehr/sichern"
+        />
+        <ListRow
+          title="Beim Lernen helfen"
+          :subtitle="learningSubtitle(learning.enabled)"
+          icon="funke"
+          to="/mehr/lernen"
         />
       </ListGroup>
     </section>
