@@ -25,7 +25,7 @@ final readonly class LearningStore
     }
 
     /**
-     * @param list<array{kind: string, text: string}> $terms
+     * @param list<array{kind: string, text: string, label: string}> $terms
      */
     public function record(string $contributorId, array $terms, int $entries, int $walks, int $dogs, string $appVersion): void
     {
@@ -49,7 +49,7 @@ final readonly class LearningStore
                 $seen[$key] = true;
                 $stored = $repository->findOneBy(['kind' => $term['kind'], 'text' => $term['text']]);
                 if (!$stored instanceof LearningTerm) {
-                    $stored = new LearningTerm(Uuid::v7()->toRfc4122(), $term['kind'], $term['text'], $now);
+                    $stored = new LearningTerm(Uuid::v7()->toRfc4122(), $term['kind'], $term['text'], $term['label'], $now);
                     $this->entityManager->persist($stored);
                     $this->entityManager->flush();
                 }
@@ -70,9 +70,27 @@ final readonly class LearningStore
     }
 
     /**
-     * @return list<array{id: string, kind: string, text: string, devices: int, approved: bool, createdAt: string}>
+     * @return list<array{id: string, kind: string, text: string, label: string, devices: int, approved: bool, createdAt: string}>
      */
     public function visibleTerms(): array
+    {
+        return array_map(static fn (array $entry): array => $entry['term']->describe($entry['devices']), $this->termsOverThreshold());
+    }
+
+    /**
+     * @return list<array{kind: string, text: string}>
+     */
+    public function approvedTerms(): array
+    {
+        $approved = array_filter($this->termsOverThreshold(), static fn (array $entry): bool => $entry['term']->isApproved());
+
+        return array_values(array_map(static fn (array $entry): array => $entry['term']->suggestion(), $approved));
+    }
+
+    /**
+     * @return list<array{term: LearningTerm, devices: int}>
+     */
+    private function termsOverThreshold(): array
     {
         /** @var list<array{term: string, devices: int|numeric-string}> $rows */
         $rows = $this->entityManager->createQuery('SELECT IDENTITY(sighting.term) AS term, COUNT(sighting.id) AS devices FROM ' . LearningSighting::class . ' sighting GROUP BY sighting.term HAVING COUNT(sighting.id) >= :threshold ORDER BY devices DESC')
@@ -82,7 +100,7 @@ final readonly class LearningStore
         foreach ($rows as $row) {
             $term = $this->entityManager->find(LearningTerm::class, $row['term']);
             if ($term instanceof LearningTerm) {
-                $visible[] = $term->describe((int) $row['devices']);
+                $visible[] = ['term' => $term, 'devices' => (int) $row['devices']];
             }
         }
 

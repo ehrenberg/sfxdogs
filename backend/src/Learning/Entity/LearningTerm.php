@@ -22,6 +22,8 @@ class LearningTerm
         private string $kind,
         #[ORM\Column(length: 120)]
         private string $text,
+        #[ORM\Column(length: 120, options: ['default' => ''])]
+        private string $label,
         #[ORM\Column]
         private \DateTimeImmutable $createdAt,
     ) {
@@ -32,13 +34,26 @@ class LearningTerm
         return $this->id;
     }
 
+    public function isApproved(): bool
+    {
+        return $this->approved;
+    }
+
+    /**
+     * @return array{kind: string, text: string}
+     */
+    public function suggestion(): array
+    {
+        return ['kind' => $this->kind, 'text' => $this->label];
+    }
+
     public function setApproved(bool $approved): void
     {
         $this->approved = $approved;
     }
 
     /**
-     * @return array{id: string, kind: string, text: string, devices: int, approved: bool, createdAt: string}
+     * @return array{id: string, kind: string, text: string, label: string, devices: int, approved: bool, createdAt: string}
      */
     public function describe(int $devices): array
     {
@@ -46,6 +61,7 @@ class LearningTerm
             'id' => $this->id,
             'kind' => $this->kind,
             'text' => $this->text,
+            'label' => $this->label,
             'devices' => $devices,
             'approved' => $this->approved,
             'createdAt' => $this->createdAt->format(\DATE_ATOM),

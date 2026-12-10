@@ -48,6 +48,8 @@ final class LearningTest extends ApiTestCase
             $this->send($device, [['kind' => 'tag', 'text' => '  Bau   Stelle '], ['kind' => 'topic', 'text' => 'Nur ich ' . $device]]);
             self::assertSame(204, $this->statusCode());
         }
+        self::assertSame(['terms' => []], $this->api('GET', '/api/learning/terms', null, '203.0.113.77'));
+        self::assertSame(200, $this->statusCode());
         $this->signIn('admin@example.org');
         $before = $this->api('GET', '/api/admin/learning');
         self::assertSame(['visibleFrom' => 10, 'contributors' => 9, 'terms' => []], $before);
@@ -56,12 +58,16 @@ final class LearningTest extends ApiTestCase
         $terms = self::map($this->api('GET', '/api/admin/learning')['terms'] ?? null);
         self::assertCount(1, $terms);
         $term = self::map($terms[0] ?? null);
+        self::assertSame(['terms' => []], $this->api('GET', '/api/learning/terms', null, '203.0.113.77'));
         self::assertSame(['tag', 'bau stelle', 10, false], [$term['kind'] ?? null, $term['text'] ?? null, $term['devices'] ?? null, $term['approved'] ?? null]);
 
         $this->api('PUT', '/api/admin/learning/' . self::text($term['id'] ?? null) . '/approved', ['approved' => true]);
         self::assertSame(204, $this->statusCode());
         $approved = self::map(self::map($this->api('GET', '/api/admin/learning')['terms'] ?? null)[0] ?? null);
         self::assertTrue($approved['approved'] ?? null);
+
+        self::assertSame('Bau Stelle', $term['label'] ?? null);
+        self::assertSame(['terms' => [['kind' => 'tag', 'text' => 'Bau Stelle']]], $this->api('GET', '/api/learning/terms', null, '203.0.113.77'));
 
         $this->api('PUT', '/api/admin/learning/gibt-es-nicht/approved', ['approved' => true]);
         self::assertSame(404, $this->statusCode());

@@ -7,6 +7,7 @@ namespace App\Learning;
 use App\Shared\Http\JsonBody;
 use App\Shared\Limit\RequestLimiter;
 use App\Shared\Problem\ProblemException;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -43,8 +44,8 @@ final readonly class LearningController
             if (!\in_array($kind, self::KINDS, true)) {
                 throw new ProblemException(Response::HTTP_UNPROCESSABLE_ENTITY, 'Diese Art von Begriff gibt es nicht.');
             }
-            $text = mb_strtolower((string) preg_replace('/\s+/u', ' ', $term->string('text', self::MAX_TEXT_LENGTH)));
-            $terms[] = ['kind' => $kind, 'text' => $text];
+            $label = (string) preg_replace('/\s+/u', ' ', $term->string('text', self::MAX_TEXT_LENGTH));
+            $terms[] = ['kind' => $kind, 'text' => mb_strtolower($label), 'label' => $label];
         }
         $entries = $this->count($body, 'entries');
         $walks = $this->count($body, 'walks');
@@ -53,6 +54,14 @@ final readonly class LearningController
         $this->store->record($contributorId, $terms, $entries, $walks, $dogs, $appVersion);
 
         return new Response(status: Response::HTTP_NO_CONTENT);
+    }
+
+    #[Route('/terms', name: 'terms', methods: ['GET'])]
+    public function terms(Request $request): JsonResponse
+    {
+        $this->limiter->consume($this->learningClientLimiter, $this->limiter->clientKey($request), self::LIMIT_DETAIL);
+
+        return new JsonResponse(['terms' => $this->store->approvedTerms()]);
     }
 
     #[Route('/packages/{contributorId}', name: 'forget', methods: ['DELETE'])]
