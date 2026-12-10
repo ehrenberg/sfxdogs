@@ -12,6 +12,7 @@ import SfxButton from '@/ui/SfxButton.vue'
 import SfxCard from '@/ui/SfxCard.vue'
 import SfxSheet from '@/ui/SfxSheet.vue'
 import TextArea from '@/ui/TextArea.vue'
+import TermSuggestions from '@/features/lernen/components/TermSuggestions.vue'
 import TextField from '@/ui/TextField.vue'
 import { ratioText } from '../domain/ratio'
 import { useWalksStore } from '../store'
@@ -138,6 +139,13 @@ async function remove(): Promise<void> {
     <SfxSheet v-model:open="sheetOpen" title="Eigener Tag">
       <form id="tag-formular" novalidate @submit.prevent="addTag">
         <TextField v-model="newTagName" label="Name" hint="Zum Beispiel Baustelle." />
+        <TermSuggestions
+          v-if="newTagGroup === 'environment'"
+          kind="tag"
+          :query="newTagName"
+          :taken="walks.tags.map((tag) => tag.name)"
+          @pick="newTagName = $event"
+        />
       </form>
       <template #footer>
         <SfxButton variant="spark" main block type="submit" form="tag-formular">

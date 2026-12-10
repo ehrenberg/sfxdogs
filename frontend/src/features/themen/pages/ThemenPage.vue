@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import TopBar from '@/app/TopBar.vue'
 import { dataLayer } from '@/app/dataLayer'
+import TermSuggestions from '@/features/lernen/components/TermSuggestions.vue'
 import ChipGroup from '@/ui/ChipGroup.vue'
 import EmptyState from '@/ui/EmptyState.vue'
 import InviteCard from '@/ui/InviteCard.vue'
@@ -118,6 +119,12 @@ async function save(): Promise<void> {
           hint="Zum Beispiel Hundebegegnungen."
           :error="titleError"
           required
+        />
+        <TermSuggestions
+          kind="topic"
+          :query="title"
+          :taken="store.topics.map((topic) => topic.title)"
+          @pick="title = $event"
         />
         <ChipGroup v-model="place" :options="placeOptions" label="Wo" hint="Wenn du magst" />
         <p v-if="failed" role="alert">

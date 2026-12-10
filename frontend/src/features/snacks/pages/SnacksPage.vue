@@ -13,6 +13,7 @@ import SectionHeading from '@/ui/SectionHeading.vue'
 import SfxButton from '@/ui/SfxButton.vue'
 import SfxSheet from '@/ui/SfxSheet.vue'
 import TextArea from '@/ui/TextArea.vue'
+import TermSuggestions from '@/features/lernen/components/TermSuggestions.vue'
 import TextField from '@/ui/TextField.vue'
 import {
   aidSubtitle,
@@ -173,6 +174,12 @@ async function remove(): Promise<void> {
           hint="Zum Beispiel Schleppleine 5 m."
           :error="nameError"
           required
+        />
+        <TermSuggestions
+          kind="aid"
+          :query="name"
+          :taken="store.aids.map((aid) => aid.name)"
+          @pick="name = $event"
         />
         <ChipGroup
           v-model="rating"

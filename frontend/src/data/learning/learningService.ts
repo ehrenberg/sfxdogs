@@ -1,6 +1,8 @@
 import type { Clock } from '../clock'
+import { observe } from '../repositories/liveQuery'
+import type { LiveQuery } from '../repositories/liveQuery'
 import { toTimestamp } from '../clock'
-import { isObject, UnexpectedResponseError } from '../sync/api'
+import { isObject, isStringList, UnexpectedResponseError } from '../sync/api'
 import type { ApiClient } from '../sync/api'
 import type { SettingValue } from '../schema/records'
 
@@ -19,6 +21,18 @@ export interface LearningTerm {
   kind: LearningKind
   text: string
 }
+
+export interface LearningCandidate extends LearningTerm {
+  included: boolean
+}
+
+export interface LearningCache {
+  read: (key: string) => Promise<unknown>
+  write: (key: string, value: unknown) => Promise<void>
+}
+
+export const learningExcludedCacheKey = 'learningExcluded'
+export const learningSuggestionsCacheKey = 'learningSuggestions'
 
 export interface LearningPackage {
   contributorId: string
@@ -102,6 +116,35 @@ function termsOf(kind: LearningKind, texts: readonly string[]): LearningTerm[] {
   return terms.sort((first, second) => first.text.localeCompare(second.text, 'de'))
 }
 
+function termKey(term: LearningTerm): string {
+  return `${term.kind}:${term.text.toLocaleLowerCase('de')}`
+}
+
+function isLearningKind(value: unknown): value is LearningKind {
+  return (learningKinds as readonly unknown[]).includes(value)
+}
+
+export function readSuggestions(value: unknown): LearningTerm[] {
+  if (!isObject(value) || !Array.isArray(value.terms)) {
+    throw new UnexpectedResponseError()
+  }
+  const terms: LearningTerm[] = []
+  for (const entry of value.terms as unknown[]) {
+    if (isObject(entry) && isLearningKind(entry.kind) && typeof entry.text === 'string') {
+      terms.push({ kind: entry.kind, text: entry.text })
+    }
+  }
+  return terms
+}
+
+function storedTerms(value: unknown): LearningTerm[] {
+  try {
+    return readSuggestions({ terms: value })
+  } catch {
+    return []
+  }
+}
+
 export function isLearningDue(sentAt: SettingValue, now: Date): boolean {
   if (typeof sentAt !== 'string') {
     return true
@@ -117,9 +160,51 @@ export class LearningService {
     private readonly clock: Clock,
     private readonly appVersion: string,
     private readonly newContributorId: () => string,
+    private readonly cache: LearningCache,
   ) {}
 
+  private async excluded(): Promise<Set<string>> {
+    const stored = await this.cache.read(learningExcludedCacheKey)
+    return new Set(isStringList(stored) ? stored : [])
+  }
+
+  async candidates(): Promise<LearningCandidate[]> {
+    const [all, excluded] = await Promise.all([this.collect(), this.excluded()])
+    return all.terms.map((term) => ({ ...term, included: !excluded.has(termKey(term)) }))
+  }
+
+  async setIncluded(term: LearningTerm, included: boolean): Promise<void> {
+    const excluded = await this.excluded()
+    if (included) {
+      excluded.delete(termKey(term))
+    } else {
+      excluded.add(termKey(term))
+    }
+    await this.cache.write(learningExcludedCacheKey, [...excluded].sort())
+    if (await this.isEnabled()) {
+      await this.sources.settings.set(learningSentKey, null)
+    }
+  }
+
   async preview(): Promise<Omit<LearningPackage, 'contributorId'>> {
+    const [all, excluded] = await Promise.all([this.collect(), this.excluded()])
+    return { ...all, terms: all.terms.filter((term) => !excluded.has(termKey(term))) }
+  }
+
+  async suggestions(): Promise<LearningTerm[]> {
+    return storedTerms(await this.cache.read(learningSuggestionsCacheKey))
+  }
+
+  watchSuggestions(): LiveQuery<LearningTerm[]> {
+    return observe(() => this.suggestions())
+  }
+
+  async refreshSuggestions(): Promise<void> {
+    const terms = readSuggestions(await this.api.send('GET', '/learning/terms'))
+    await this.cache.write(learningSuggestionsCacheKey, terms)
+  }
+
+  private async collect(): Promise<Omit<LearningPackage, 'contributorId'>> {
     const [tags, topics, aids, methods, moments, firstTimes, walks, dogs] = await Promise.all([
       this.sources.tags.list(),
       this.sources.topics.list(),
@@ -170,6 +255,7 @@ export class LearningService {
     await this.sources.settings.set(learningEnabledKey, false)
     await this.sources.settings.set(learningSentKey, null)
     await this.sources.settings.set(learningForgetKey, true)
+    await this.cache.write(learningSuggestionsCacheKey, [])
     await this.forgetIfAsked()
   }
 
@@ -199,6 +285,11 @@ export class LearningService {
     const body: LearningPackage = { contributorId, ...(await this.preview()) }
     await this.api.send('POST', '/learning/packages', { ...body })
     await this.sources.settings.set(learningSentKey, toTimestamp(this.clock()))
+    try {
+      await this.refreshSuggestions()
+    } catch {
+      return 'sent'
+    }
     return 'sent'
   }
 }

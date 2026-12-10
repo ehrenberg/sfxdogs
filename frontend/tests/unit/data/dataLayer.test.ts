@@ -196,10 +196,33 @@ describe('DogPhotoStore', () => {
 
     const second = await openTestLayer({ name })
 
-    expect(second.database.verno).toBe(3)
+    expect(second.database.verno).toBe(schemaVersions.length)
     expect(await second.dogs.byId(dog.id)).toEqual(dog)
     expect(await second.moments.byId(moment.id)).toEqual(moment)
     expect(await second.aids.list()).toEqual([])
     expect(await second.healthEntries.list()).toEqual([])
+  })
+
+  it('bringt Daten aus Version 3 unverändert in Version 4 mit dem lokalen Zwischenspeicher', async () => {
+    const name = uniqueDatabaseName()
+    const first = await openDataLayer({
+      appVersion: '0.0.0',
+      name,
+      versions: schemaVersions.slice(0, 3),
+    })
+    const dog = await first.dogs.create({ name: 'Bruno' })
+    const aid = await first.aids.create({ dogId: dog.id, name: 'Schleppleine' })
+    expect(first.database.tables.map((table) => table.name)).not.toContain('deviceCache')
+    first.close()
+
+    const second = await openTestLayer({ name })
+
+    expect(second.database.verno).toBe(4)
+    expect(await second.dogs.byId(dog.id)).toEqual(dog)
+    expect(await second.aids.byId(aid.id)).toEqual(aid)
+    expect(await second.learning.candidates()).toEqual([
+      { kind: 'aid', text: 'Schleppleine', included: true },
+    ])
+    expect(Object.keys(await second.exportData())).not.toContain('deviceCache')
   })
 })

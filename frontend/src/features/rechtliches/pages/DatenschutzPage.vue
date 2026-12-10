@@ -78,7 +78,8 @@ import SfxCard from '@/ui/SfxCard.vue'
         Das ist aus, bis du es unter Mehr einschaltest (Art. 6 Abs. 1 lit. a DSGVO). Dann sendet die
         App einmal pro Woche deine eigenen Tags zur Umgebung, die Namen deiner Themen, Methoden und
         Hilfsmittel, drei Zähler, die App Version und eine zufällige Kennung. Die Seite zeigt dir
-        vorher genau diese Zeilen.
+        vorher genau diese Zeilen. Einzelne Begriffe kannst du dort abwählen. Solange es an ist,
+        holt die App dabei die Liste der freigegebenen Begriffe und zeigt sie dir als Vorschlag.
       </p>
       <p>
         Nie dabei sind Notizen, Freitexte, Gesundheit, Namen deiner Hunde, Orte, Fotos und deine

@@ -209,6 +209,13 @@ export function createFakeServer(): FakeServer {
           server.learningPackages.set(String(body.contributorId), body)
           return json(204)
         }
+        if (method === 'GET' && path === '/api/learning/terms') {
+          return json(200, {
+            terms: server.learningTerms
+              .filter((term) => term.approved && term.devices >= 10)
+              .map((term) => ({ kind: term.kind, text: term.text })),
+          })
+        }
         if (method === 'DELETE' && path.startsWith('/api/learning/packages/')) {
           server.learningPackages.delete(path.slice('/api/learning/packages/'.length))
           return json(204)

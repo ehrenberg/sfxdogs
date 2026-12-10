@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { dataLayer } from '@/app/dataLayer'
 import { useToastStore } from '@/app/toastStore'
 import type { Method, Moment } from '@/data'
+import TermSuggestions from '@/features/lernen/components/TermSuggestions.vue'
 import BackBar from '@/ui/BackBar.vue'
 import ChipGroup from '@/ui/ChipGroup.vue'
 import ConfirmDialog from '@/ui/ConfirmDialog.vue'
@@ -280,6 +281,12 @@ async function removeTopic(): Promise<void> {
     >
       <form id="methode-formular" class="thema__form" novalidate @submit.prevent="saveMethod">
         <TextField v-model="methodTitle" label="Methode" :error="methodTitleError" required />
+        <TermSuggestions
+          kind="method"
+          :query="methodTitle"
+          :taken="methods.map((method) => method.title)"
+          @pick="methodTitle = $event"
+        />
         <TextField
           v-model="methodSource"
           label="Von wem oder woher"

@@ -2,6 +2,7 @@ import type Dexie from 'dexie'
 import { systemClock } from './clock'
 import type { Clock } from './clock'
 import { createDatabase, defaultDatabaseName } from './db/database'
+import { DeviceCache } from './db/deviceCache'
 import { schemaVersions } from './db/schemaVersions'
 import type { SchemaVersion } from './db/schemaVersions'
 import { ensureDeviceId } from './deviceId'
@@ -123,8 +124,13 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
     }),
     feedback: new FeedbackService(api, options.appVersion),
     admin: new AdminService(api),
-    learning: new LearningService(api, sources, clock, options.appVersion, () =>
-      crypto.randomUUID(),
+    learning: new LearningService(
+      api,
+      sources,
+      clock,
+      options.appVersion,
+      () => crypto.randomUUID(),
+      new DeviceCache(database),
     ),
     exportData: () => exportData(database, clock, options.appVersion),
     importData: (candidate) => importData(database, candidate),
@@ -154,6 +160,7 @@ export {
 export type {
   AdminLearning,
   AdminTerm,
+  LearningCandidate,
   LearningKind,
   LearningOutcome,
   LearningPackage,

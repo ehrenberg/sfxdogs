@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import BackBar from '@/ui/BackBar.vue'
+import CheckRow from '@/ui/CheckRow.vue'
 import InfoBanner from '@/ui/InfoBanner.vue'
 import PageTitle from '@/ui/PageTitle.vue'
 import SectionHeading from '@/ui/SectionHeading.vue'
 import SfxCard from '@/ui/SfxCard.vue'
 import SfxToggle from '@/ui/SfxToggle.vue'
-import { neverSent, previewRows, toggleDescription } from '../domain/learningText'
+import { candidateGroups, neverSent, previewRows, toggleDescription } from '../domain/learningText'
 import { useLearningStore } from '../store'
 
 const store = useLearningStore()
 const message = ref('')
 
 const rows = computed(() => (store.preview === null ? [] : previewRows(store.preview)))
+
+const groups = computed(() => candidateGroups(store.candidates))
 
 onMounted(() => {
   void store.loadPreview()
@@ -39,7 +42,8 @@ async function onToggle(wanted: boolean): Promise<void> {
     <PageTitle title="Beim Lernen helfen" />
     <p>
       Wenn du magst, schickt die App einmal pro Woche ein kleines Paket. Daraus entstehen bessere
-      Vorschläge für alle. Ab zehn Geräten wird ein Begriff sichtbar, Basti gibt ihn frei.
+      Vorschläge für alle. Ab zehn Geräten wird ein Begriff sichtbar, Basti gibt ihn frei. Wer
+      mithilft, sieht freigegebene Begriffe als Vorschlag beim Anlegen.
     </p>
 
     <SfxToggle
@@ -64,6 +68,23 @@ async function onToggle(wanted: boolean): Promise<void> {
           </div>
         </dl>
       </SfxCard>
+    </section>
+
+    <section v-if="groups.length > 0" class="lernen__section">
+      <SectionHeading title="Begriffe auswählen" />
+      <p class="lernen__muted">
+        Nimm den Haken weg, wenn ein Begriff nicht mitgehen soll. Die App merkt sich das.
+      </p>
+      <fieldset v-for="group in groups" :key="group.kind" class="lernen__group">
+        <legend>{{ group.label }}</legend>
+        <CheckRow
+          v-for="candidate in group.candidates"
+          :key="candidate.text"
+          :label="candidate.text"
+          :model-value="candidate.included"
+          @update:model-value="store.setIncluded(candidate, $event)"
+        />
+      </fieldset>
     </section>
 
     <section class="lernen__section">
@@ -98,6 +119,21 @@ async function onToggle(wanted: boolean): Promise<void> {
 
 .lernen__rows {
   margin: 0;
+}
+
+.lernen__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lernen__group legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 800;
 }
 
 .lernen__row dt {

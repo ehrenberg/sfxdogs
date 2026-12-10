@@ -1,4 +1,4 @@
-import type { LearningKind, LearningPackage } from '@/data'
+import type { LearningCandidate, LearningKind, LearningPackage, LearningTerm } from '@/data'
 
 export type LearningPreview = Omit<LearningPackage, 'contributorId'>
 
@@ -71,4 +71,40 @@ export function adminKindLabel(kind: string): string {
 
 export function devicesText(devices: number): string {
   return plural(devices, 'Gerät', 'Geräte')
+}
+
+export interface CandidateGroup {
+  kind: LearningKind
+  label: string
+  candidates: LearningCandidate[]
+}
+
+export function candidateGroups(candidates: readonly LearningCandidate[]): CandidateGroup[] {
+  const kinds: readonly LearningKind[] = ['tag', 'topic', 'aid', 'method']
+  return kinds
+    .map((kind) => ({
+      kind,
+      label: kindLabels[kind],
+      candidates: candidates.filter((candidate) => candidate.kind === kind),
+    }))
+    .filter((group) => group.candidates.length > 0)
+}
+
+export const suggestionLimit = 6
+
+export function suggestionsFor(
+  terms: readonly LearningTerm[],
+  kind: LearningKind,
+  query: string,
+  taken: readonly string[],
+): string[] {
+  const lower = (text: string): string => text.trim().toLocaleLowerCase('de')
+  const known = new Set(taken.map(lower))
+  const wanted = lower(query)
+  return terms
+    .filter((term) => term.kind === kind)
+    .map((term) => term.text)
+    .filter((text) => !known.has(lower(text)) && lower(text) !== wanted)
+    .filter((text) => wanted === '' || lower(text).includes(wanted))
+    .slice(0, suggestionLimit)
 }

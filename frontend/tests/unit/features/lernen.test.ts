@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { learningEnabledKey } from '@/data'
 import {
   adminKindLabel,
+  candidateGroups,
   devicesText,
   learningSubtitle,
   previewRows,
+  suggestionsFor,
   toggleDescription,
 } from '@/features/lernen/domain/learningText'
 import { createFakeServer } from '../data/sync/fakeServer'
-import { click, createHarness, settle } from '../harness'
+import { click, createHarness, fill, settle } from '../harness'
 
 describe('learningText', () => {
   it('schreibt die Vorschau Zeile für Zeile aus', () => {
@@ -45,9 +47,158 @@ describe('learningText', () => {
     expect(devicesText(1)).toBe('1 Gerät')
     expect(devicesText(12)).toBe('12 Geräte')
   })
+
+  it('ordnet die Auswahl nach Art und filtert Vorschläge', () => {
+    expect(
+      candidateGroups([
+        { kind: 'method', text: 'Im Bogen', included: true },
+        { kind: 'tag', text: 'Baustelle', included: false },
+      ]).map((group) => [group.label, group.candidates.length]),
+    ).toEqual([
+      ['Eigene Tags', 1],
+      ['Methoden', 1],
+    ])
+
+    const terms = [
+      { kind: 'aid' as const, text: 'Schleppleine' },
+      { kind: 'aid' as const, text: 'Futterdummy' },
+      { kind: 'aid' as const, text: 'Schnüffelteppich' },
+      { kind: 'topic' as const, text: 'Bahn fahren' },
+    ]
+    expect(suggestionsFor(terms, 'aid', '', [])).toEqual([
+      'Schleppleine',
+      'Futterdummy',
+      'Schnüffelteppich',
+    ])
+    expect(suggestionsFor(terms, 'aid', ' SCH', ['schnüffelteppich '])).toEqual(['Schleppleine'])
+    expect(suggestionsFor(terms, 'aid', 'Schleppleine', [])).toEqual([])
+    expect(
+      suggestionsFor(
+        Array.from({ length: 9 }, (_, index) => ({
+          kind: 'tag' as const,
+          text: `Tag ${String(index)}`,
+        })),
+        'tag',
+        '',
+        [],
+      ),
+    ).toHaveLength(6)
+  })
+})
+
+describe('Vorschläge beim Anlegen', () => {
+  async function withSuggestions() {
+    const server = createFakeServer()
+    server.learningTerms.push(
+      { id: 't1', kind: 'topic', text: 'Bahn fahren', devices: 12, approved: true },
+      { id: 't2', kind: 'aid', text: 'Schleppleine', devices: 12, approved: true },
+      { id: 't3', kind: 'method', text: 'Im Bogen vorbeigehen', devices: 12, approved: true },
+      { id: 't4', kind: 'tag', text: 'Roller', devices: 12, approved: true },
+    )
+    const harness = await createHarness({ fetcher: server.device() })
+    return { server, ...harness }
+  }
+  const dialog = (): ParentNode => document.querySelector('[role="dialog"]') ?? document
+
+  it('zeigt ohne Opt in keine Vorschläge und lädt nichts', async () => {
+    const { mountApp, server } = await withSuggestions()
+    await mountApp('/themen')
+    await click('Thema anlegen')
+    expect(dialog().textContent).not.toContain('Das nutzen auch andere')
+    expect(server.requests).toEqual([])
+  })
+
+  it('schlägt ein Thema und eine Methode vor und übernimmt sie', async () => {
+    const { mountApp, layer, router } = await withSuggestions()
+    await layer.learning.enable()
+    await mountApp('/themen')
+    await settle()
+    await click('Thema anlegen')
+    expect(dialog().textContent).toContain('Das nutzen auch andere')
+    await click('Bahn fahren', dialog())
+    await click('Thema speichern', dialog())
+    expect((await layer.topics.list()).map((topic) => topic.title)).toEqual(['Bahn fahren'])
+    expect(router.currentRoute.value.path).toContain('/themen/')
+
+    await click('Methode hinzufügen')
+    await click('Im Bogen vorbeigehen', dialog())
+    await click('Methode speichern', dialog())
+    expect((await layer.methods.list()).map((method) => method.title)).toEqual([
+      'Im Bogen vorbeigehen',
+    ])
+
+    await router.push('/themen')
+    await settle()
+    await click('Thema anlegen')
+    expect(dialog().textContent).not.toContain('Das nutzen auch andere')
+  })
+
+  it('schlägt ein Hilfsmittel vor', async () => {
+    const { mountApp, layer } = await withSuggestions()
+    await layer.learning.enable()
+    await mountApp('/snacks')
+    await settle()
+    await click('Hilfsmittel')
+    await click('Hilfsmittel anlegen')
+    await fill('Was nutzt ihr?', 'fut', dialog())
+    expect(dialog().textContent).not.toContain('Das nutzen auch andere')
+    await fill('Was nutzt ihr?', 'schl', dialog())
+    await click('Schleppleine', dialog())
+    await click('Hilfsmittel speichern', dialog())
+    expect((await layer.aids.list()).map((aid) => aid.name)).toEqual(['Schleppleine'])
+  })
+
+  it('schlägt einen Tag nur für die Umgebung vor', async () => {
+    const { mountApp, layer, dogs } = await withSuggestions()
+    await layer.learning.enable()
+    const walk = await layer.walks.create({
+      dogId: dogs[0]?.id ?? '',
+      managed: 1,
+      avoided: 0,
+      escalated: 0,
+    })
+    const app = await mountApp(`/gassi/${walk.id}`)
+    await settle()
+    const adders = app.findAll('.tag-chip--add')
+    await adders[1]?.trigger('click')
+    await settle()
+    expect(dialog().textContent).not.toContain('Roller')
+    await click('Schließen', dialog())
+    await adders[0]?.trigger('click')
+    await settle()
+    await click('Roller', dialog())
+    await click('Tag anlegen', dialog())
+    expect((await layer.tags.list()).map((tag) => tag.name)).toContain('Roller')
+  })
 })
 
 describe('LernenPage', () => {
+  it('lässt Begriffe abwählen und ersetzt das Paket', async () => {
+    const server = createFakeServer()
+    const { mountApp, layer, dogs } = await createHarness({ fetcher: server.device() })
+    await layer.topics.create({ dogId: dogs[0]?.id ?? '', title: 'Bahn fahren' })
+    await layer.aids.create({ dogId: dogs[0]?.id ?? '', name: 'Schleppleine' })
+    const app = await mountApp('/mehr/lernen')
+    await click('Beim Lernen helfen')
+    expect([...server.learningPackages.values()][0]).toMatchObject({
+      terms: [
+        { kind: 'topic', text: 'Bahn fahren' },
+        { kind: 'aid', text: 'Schleppleine' },
+      ],
+    })
+
+    expect(app.text()).toContain('Begriffe auswählen')
+    const boxes = app.findAll('input[type="checkbox"]')
+    expect(boxes).toHaveLength(2)
+    await boxes[0]?.setValue(false)
+    await settle()
+    expect([...server.learningPackages.values()][0]).toMatchObject({
+      terms: [{ kind: 'aid', text: 'Schleppleine' }],
+    })
+    expect(app.text()).toContain('Themennichts')
+    expect(app.findAll('input[type="checkbox"]')[0]?.element).toHaveProperty('checked', false)
+  })
+
   it('ist aus, zeigt das Paket und sendet beim Start nichts', async () => {
     const server = createFakeServer()
     const { mountApp, layer, dogs } = await createHarness({ fetcher: server.device() })

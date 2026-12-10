@@ -42,8 +42,15 @@ const versionThreeStores: Readonly<Record<'aids' | 'healthEntries', string>> = {
   healthEntries: `${syncIndexes}, dogId, [dogId+happenedOn]`,
 }
 
+export const deviceCacheTable = 'deviceCache'
+
+const versionFourStores: Readonly<Record<typeof deviceCacheTable, string>> = {
+  deviceCache: 'key',
+}
+
 export const schemaVersions: readonly SchemaVersion[] = [
   { version: 1, stores: versionOneStores },
   { version: 2, stores: versionTwoStores },
   { version: 3, stores: versionThreeStores },
+  { version: 4, stores: versionFourStores },
 ]

@@ -7,8 +7,8 @@ import {
   OfflineError,
 } from '@/data'
 import { UnexpectedResponseError } from '@/data/sync/api'
-import { isLearningDue, readAdminLearning } from '@/data/learning/learningService'
-import { createTestClock, openTestLayer } from './helpers'
+import { isLearningDue, readAdminLearning, readSuggestions } from '@/data/learning/learningService'
+import { createTestClock, nextValue, openTestLayer } from './helpers'
 import { createFakeServer } from './sync/fakeServer'
 
 async function filledLayer() {
@@ -100,7 +100,7 @@ describe('Lernen aus Eingaben', () => {
     expect(await layer.learning.sendIfDue()).toBe('notDue')
     time.advance(24 * 60 * 60 * 1000)
     expect(await layer.learning.sendIfDue()).toBe('sent')
-    expect(server.requests).toHaveLength(2)
+    expect(server.requests.filter((request) => request.method === 'POST')).toHaveLength(2)
     expect(await layer.settings.get(learningIdKey)).toBe(contributorId)
   })
 
@@ -167,5 +167,74 @@ describe('Lernen aus Eingaben', () => {
       UnexpectedResponseError,
     )
     expect(() => readAdminLearning(null)).toThrow(UnexpectedResponseError)
+  })
+
+  it('lässt einzelne Begriffe dauerhaft weg und ersetzt das Paket gleich', async () => {
+    const { layer, server } = await filledLayer()
+    expect((await layer.learning.candidates()).every((candidate) => candidate.included)).toBe(true)
+
+    await layer.learning.setIncluded({ kind: 'topic', text: 'BAHN fahren' }, false)
+    expect(await layer.learning.candidates()).toContainEqual({
+      kind: 'topic',
+      text: 'Bahn fahren',
+      included: false,
+    })
+    expect((await layer.learning.preview()).terms.map((term) => term.text)).toEqual([
+      'Baustelle',
+      'Schnüffelteppich',
+      'Im Bogen vorbeigehen',
+    ])
+
+    await layer.learning.enable()
+    await layer.learning.sendIfDue()
+    await layer.learning.setIncluded({ kind: 'aid', text: 'Schnüffelteppich' }, false)
+    expect(await layer.learning.sendIfDue()).toBe('sent')
+    const sent = [...server.learningPackages.values()][0]
+    expect(sent).toMatchObject({
+      terms: [
+        { kind: 'tag', text: 'Baustelle' },
+        { kind: 'method', text: 'Im Bogen vorbeigehen' },
+      ],
+    })
+
+    await layer.learning.setIncluded({ kind: 'aid', text: 'Schnüffelteppich' }, true)
+    expect((await layer.learning.preview()).terms).toHaveLength(3)
+  })
+
+  it('holt freigegebene Begriffe nur nach dem Senden und vergisst sie beim Ausschalten', async () => {
+    const { layer, server } = await filledLayer()
+    server.learningTerms.push(
+      { id: 't1', kind: 'aid', text: 'Schleppleine', devices: 12, approved: true },
+      { id: 't2', kind: 'tag', text: 'Roller', devices: 12, approved: false },
+      { id: 't3', kind: 'note', text: 'Unbekannte Art', devices: 12, approved: true },
+    )
+    expect(await layer.learning.suggestions()).toEqual([])
+    await layer.learning.sendIfDue()
+    expect(server.requests).toEqual([])
+
+    await layer.learning.enable()
+    await layer.learning.sendIfDue()
+    expect(await nextValue(layer.learning.watchSuggestions())).toEqual([
+      { kind: 'aid', text: 'Schleppleine' },
+    ])
+
+    await layer.learning.disable()
+    expect(await layer.learning.suggestions()).toEqual([])
+  })
+
+  it('bleibt ruhig, wenn die Liste der Begriffe nicht passt', async () => {
+    const { layer } = await filledLayer()
+    expect(() => readSuggestions({ terms: 'viele' })).toThrow(UnexpectedResponseError)
+    expect(() => readSuggestions(null)).toThrow(UnexpectedResponseError)
+    const broken = await openTestLayer({
+      fetcher: () => Promise.resolve(new Response('{"terms":"viele"}', { status: 200 })),
+    })
+    await broken.learning.enable()
+    expect(await broken.learning.sendIfDue()).toBe('sent')
+    expect(await broken.learning.suggestions()).toEqual([])
+    await layer.database.table('deviceCache').put({ key: 'learningSuggestions', value: 'kaputt' })
+    await layer.database.table('deviceCache').put({ key: 'learningExcluded', value: 12 })
+    expect(await layer.learning.suggestions()).toEqual([])
+    expect((await layer.learning.preview()).terms).toHaveLength(4)
   })
 })
