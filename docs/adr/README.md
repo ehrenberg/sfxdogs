@@ -37,3 +37,4 @@ Was wird leichter, was schwerer?
 | 0010 | Aufbau der App im Frontend | Vorgeschlagen |
 | 0011 | Antworten auf die offenen Fragen | Vorgeschlagen |
 | 0012 | Module der Phase 2 | Vorgeschlagen |
+| 0013 | Antworten von Basti vom 10.12.2026 | Entschieden |

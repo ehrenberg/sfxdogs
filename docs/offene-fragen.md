@@ -1,13 +1,14 @@
 # Offene Fragen
 
-Am 10.12.2026 hat Basti gesagt, dass Claude Code die Entscheidungsfragen vorerst selbst beantwortet. Die Antworten stehen in ADR 0011 mit dem Status „Vorgeschlagen“. Hier bleibt, was nur Basti wissen oder tun kann.
+Am 10.12.2026 hat Basti gesagt, dass Claude Code die Entscheidungsfragen vorerst selbst beantwortet. Die Antworten stehen in ADR 0011 und 0012 mit dem Status „Vorgeschlagen“. Acht davon hat Basti am selben Tag entschieden, siehe ADR 0013. Hier bleibt, was nur Basti wissen oder tun kann.
 
 ## Zu bestätigen
 
 - [ ] ADR 0009 Datenschicht
 - [ ] ADR 0010 Aufbau der App
-- [ ] ADR 0012 Module der Phase 2, vor allem die Einwilligung bei Gesundheit und der Inhalt des Pakets bei „Lernen aus Eingaben“
-- [ ] ADR 0011 Antworten auf die offenen Fragen, vor allem Verschlüsselung, Login ohne Passkey zum Start und Admin im Frontend
+- [ ] ADR 0012 Module der Phase 2, soweit ADR 0013 sie nicht schon entscheidet: Snacks, Hilfsmittel, Unsere Woche
+- [ ] ADR 0011, soweit ADR 0013 es nicht schon entscheidet: Admin im Frontend, Mail über netcup, release-please, Sitzung als Cookie, Design
+- [ ] Phase 3: die Punkte unter „Noch offen“ in `docs/phase-3-trainer.md`
 
 ## Fakten und Zugänge
 
@@ -23,5 +24,4 @@ Am 10.12.2026 hat Basti gesagt, dass Claude Code die Entscheidungsfragen vorerst
 - [ ] Gibt es den Vertrag zur Auftragsverarbeitung mit netcup, und stehen die Server in Deutschland? Die Datenschutzseite sagt beides.
 - [ ] Erster Deploy nach `docs/betrieb.md`. Die Workflows `release.yml` und `deploy.yml` sind noch nie gelaufen.
 - [ ] Lasttest auf dem echten Server.
-- [ ] Gesundheit: Hundedaten sind streng genommen keine Gesundheitsdaten nach Art. 9, weil es nicht um Menschen geht. Die App behandelt sie trotzdem so. Soll nach dem Widerruf der Einwilligung alles zur Gesundheit vom Server gelöscht werden? Dafür fehlt eine eigene Schnittstelle.
-- [ ] Lernen aus Eingaben: Wo sollen freigegebene Begriffe in der App als Vorschlag erscheinen? Bisher sieht sie nur die Pflege.
+- [ ] Gesundheit: Hundedaten sind streng genommen keine Gesundheitsdaten nach Art. 9, weil es nicht um Menschen geht. Die App behandelt sie trotzdem so. Passt das?

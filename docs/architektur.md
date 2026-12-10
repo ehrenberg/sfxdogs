@@ -141,6 +141,8 @@ Das Foto je Hund ist seit Dexie Version 5 die Entität Photo in der Tabelle `pho
 
 Dexie Version 4 legt die lokale Tabelle `deviceCache` an. Sie hält, was nur dieses Gerät betrifft und nicht in eine Einstellung passt: abgewählte Begriffe und geladene Vorschläge für „Lernen aus Eingaben“. Sie ist weder im Export noch im Abgleich.
 
+„Lernen aus Eingaben“ unter `/mehr/lernen` ist aus, bis es eingeschaltet wird. Der Dienst `LearningService` baut das Wochenpaket aus eigenen Tags der Gruppe Umgebung und den Namen von Themen, Methoden und Hilfsmitteln, ohne abgewählte Begriffe. Nach dem Senden holt er die freigegebenen Begriffe. Die Komponente `TermSuggestions` zeigt sie beim Anlegen von Thema, Methode, Hilfsmittel und Tag. Ohne Opt in wird nichts geladen und nichts gezeigt.
+
 Aid und HealthEntry kamen in Phase 2 mit Dexie Version 3 dazu. Die Version legt nur die beiden Tabellen an, bestehende Daten bleiben unverändert. Im Export sind beide Tabellen freiwillig, damit ältere Sicherungen weiter gelesen werden.
 
 Die Karte „Unsere Woche“ unter `/fortschritt/woche` wird auf dem Gerät auf ein Canvas gezeichnet. `features/woche/domain/weekCard.ts` rechnet Inhalt und Zeichenschritte als reine Funktionen aus, `paintCard.ts` setzt sie um. Die Farben kommen zur Laufzeit aus den Tokens. Gespeichert wird als PNG, geteilt über Web Share, wenn das Gerät Dateien teilen kann. Die App selbst sendet dabei nichts.
@@ -219,7 +221,7 @@ Aufbau unter `frontend/src/data/`:
 | Sync | Push und Pull, Revisionen |
 | Feedback | `POST /api/feedback`: Idee, Fehler, Lob. Gespeichert werden nur Art, Text, Version und auf Wunsch eine Adresse. Mail an `FEEDBACK_TO` über Messenger |
 | Survey | `GET /api/survey/current`, `POST /api/survey/answers`. Antworten ohne jede Kennung |
-| Learning | `POST /api/learning/packages`, `DELETE /api/learning/packages/{Kennung}`. Tabellen `learning_term`, `learning_sighting`, `learning_contributor`. Die Kennung liegt nur als HMAC vor. Pflege: `GET /api/admin/learning` zeigt Begriffe ab zehn Geräten, `PUT /api/admin/learning/{id}/approved` gibt frei |
+| Learning | `POST /api/learning/packages`, `DELETE /api/learning/packages/{Kennung}`, `GET /api/learning/terms` für freigegebene Begriffe in der Schreibweise des ersten Geräts. Tabellen `learning_term`, `learning_sighting`, `learning_contributor`. Die Kennung liegt nur als HMAC vor. Pflege: `GET /api/admin/learning` zeigt Begriffe ab zehn Geräten, `PUT /api/admin/learning/{id}/approved` gibt frei |
 | Admin | `/api/admin/…`: Feedback lesen und löschen, Fragen anlegen, freischalten, auswerten. Nur für Adressen aus `ADMIN_EMAILS`. Oberfläche in der App unter `/admin` |
 | Health | `GET /api/health` für den Deploy |
 

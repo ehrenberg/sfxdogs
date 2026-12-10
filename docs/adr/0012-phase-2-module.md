@@ -36,6 +36,8 @@ Lernen aus Eingaben:
 - Ein neues Paket ersetzt das alte desselben Geräts. Ein Begriff wird in der Pflege erst ab zehn Geräten sichtbar und dort freigegeben.
 - Ausschalten löscht alles zu dieser Kennung auf dem Server. Ohne Netz holt die App das nach. Danach gibt es eine neue Kennung.
 
+ADR 0013 ändert drei Punkte: Widerruf bei Gesundheit mit Nachfrage, abwählbare Begriffe und Vorschläge in der App.
+
 ## Folgen
 
 Freigegebene Begriffe werden in der App noch nirgends als Vorschlag angezeigt. Dafür fehlt ein öffentlicher Endpunkt und die Stelle in der Oberfläche. Themen und Methoden sind freie Texte, sie können also etwas Persönliches enthalten. Die Schwelle von zehn Geräten und die Freigabe von Hand fangen das ab, die Vorschau zeigt es vorher. Basti sollte prüfen, ob ihm das reicht.

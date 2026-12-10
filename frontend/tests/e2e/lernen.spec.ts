@@ -46,7 +46,8 @@ test('Lernen ist aus, zeigt das Paket und sendet erst nach dem Einschalten genau
   await page.getByRole('link', { name: /Beim Lernen helfen/ }).click()
   const toggle = page.getByRole('switch', { name: 'Beim Lernen helfen' })
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
-  await expect(page.getByText('Bahn fahren')).toBeVisible()
+  await expect(page.getByRole('definition').filter({ hasText: 'Bahn fahren' })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'Bahn fahren' })).toBeChecked()
   await expectNoViolations(page)
   expect(sent.filter((request) => request.path.includes('learning'))).toEqual([])
 
@@ -71,6 +72,18 @@ test('Lernen ist aus, zeigt das Paket und sendet erst nach dem Einschalten genau
     'walks',
   ])
   expect(packages[0]?.body).not.toContain(dogName)
+
+  await page.getByText('Bahn fahren', { exact: true }).last().click()
+  await expect(page.getByRole('checkbox', { name: 'Bahn fahren' })).not.toBeChecked()
+  await expect(page.getByRole('definition').filter({ hasText: 'Bahn fahren' })).toBeHidden()
+  await expect
+    .poll(() => sent.filter((request) => request.path === '/api/learning/packages').length)
+    .toBe(2)
+  const replaced: unknown = JSON.parse(
+    sent.filter((request) => request.path === '/api/learning/packages')[1]?.body ?? '{}',
+  )
+  expect(replaced).toMatchObject({ terms: [] })
+  await expectNoViolations(page)
 
   await toggle.click()
   await expect(page.getByText('auf dem Server gelöscht')).toBeVisible()

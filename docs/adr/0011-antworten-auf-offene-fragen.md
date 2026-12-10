@@ -22,6 +22,8 @@ Basti hat am 10.12.2026 gesagt: offene Fragen vorerst selbst beantworten und wei
 - MIT bleibt die Lizenz.
 - Design: `spark` nur für große Zahlen und Flächen, Eskaliert in `calm`, nur helles Theme.
 
+Basti hat am 10.12.2026 bestätigt: Verschlüsselung, Regel bei Konflikten, Login ohne Passkeys zum Start. Siehe ADR 0013. Der Rest bleibt vorgeschlagen.
+
 ## Folgen
 
 Die App kann bis zum Start fertig gebaut werden. Offen bleiben nur Zugänge und Fakten: Subdomain, SSH Key, Versionen bei netcup, SMTP Zugang, Namensprüfung, Testnutzer. Passkeys fehlen zum Start. Der Server kann Nutzlasten nicht gegen `contracts/` prüfen, das tut jedes Gerät beim Entschlüsseln.
