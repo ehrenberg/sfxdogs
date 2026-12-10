@@ -1,10 +1,9 @@
 import { maxActiveTasksPerDog } from '@/data'
+import { distanceTrend } from '@/features/fortschritt/domain/progress'
 import type { IconName } from '@/ui/icons'
 import type { Method, MethodStatus, Moment, Topic, TopicPlace, TopicStatus } from '@/data'
 
 const dayLength = 86_400_000
-const comparisonWindowDays = 14
-const comparisonMinimumDays = 28
 
 export const placeLabels: Record<TopicPlace, string> = {
   outdoors: 'Draußen',
@@ -147,30 +146,12 @@ export function methodSubtitle(method: Pick<Method, 'source' | 'url'>): string {
   return method.url === null ? '' : 'Link'
 }
 
-function average(values: readonly number[]): number {
-  return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length)
-}
-
 export function distanceComparison(
   moments: readonly Pick<Moment, 'happenedAt' | 'distanceMeters'>[],
   now: Date,
 ): string {
-  const measured = moments
-    .flatMap((moment) =>
-      moment.distanceMeters === null
-        ? []
-        : [{ at: Date.parse(moment.happenedAt), meters: moment.distanceMeters }],
-    )
-    .sort((first, second) => first.at - second.at)
-  const start = measured[0]?.at
-  if (start === undefined || now.getTime() - start < comparisonMinimumDays * dayLength) {
-    return ''
-  }
-  const window = comparisonWindowDays * dayLength
-  const early = measured.filter((entry) => entry.at < start + window)
-  const recent = measured.filter((entry) => entry.at >= now.getTime() - window)
-  if (recent.length === 0) {
-    return ''
-  }
-  return `Abstand im Schnitt ${String(average(early.map((entry) => entry.meters)))} m am Anfang, zuletzt ${String(average(recent.map((entry) => entry.meters)))} m.`
+  const trend = distanceTrend(moments, now)
+  return trend
+    ? `Abstand im Schnitt ${String(trend.early)} m am Anfang, zuletzt ${String(trend.recent)} m.`
+    : ''
 }
