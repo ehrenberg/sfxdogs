@@ -18,6 +18,7 @@ final class JsonBodyTest extends TestCase
         $body = JsonBody::ofArray([
             'name' => '  Bruno ',
             'aktiv' => true,
+            'zahl' => 3,
             'eintraege' => [['id' => 'a'], ['id' => 'b']],
             'optionen' => [' Ja ', 'Nein'],
         ]);
@@ -25,6 +26,7 @@ final class JsonBodyTest extends TestCase
         self::assertSame('Bruno', $body->string('name', 10));
         self::assertNull($body->optionalString('fehlt', 10));
         self::assertTrue($body->boolean('aktiv'));
+        self::assertSame(3, $body->integer('zahl'));
         self::assertFalse($body->boolean('name'));
         self::assertSame(['a', 'b'], array_map(static fn (JsonBody $entry): string => $entry->string('id', 5), $body->objects('eintraege', 2)));
         self::assertSame(['Ja', 'Nein'], $body->strings('optionen', 2, 10));
@@ -43,6 +45,8 @@ final class JsonBodyTest extends TestCase
         foreach ([
             static fn (): string => $body->string('leer', 10),
             static fn (): string => $body->string('lang', 3),
+            static fn (): int => $body->integer('lang'),
+            static fn (): int => $body->integer('fehlt'),
             static fn (): array => $body->objects('liste', 5),
             static fn (): array => $body->objects('liste', 1),
             static fn (): array => $body->objects('karte', 5),

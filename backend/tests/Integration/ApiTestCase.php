@@ -65,6 +65,23 @@ abstract class ApiTestCase extends WebTestCase
         return $decoded;
     }
 
+    protected static function text(mixed $value): string
+    {
+        self::assertIsString($value);
+
+        return $value;
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    protected static function map(mixed $value): array
+    {
+        self::assertIsArray($value);
+
+        return $value;
+    }
+
     protected function statusCode(): int
     {
         return $this->client->getResponse()->getStatusCode();

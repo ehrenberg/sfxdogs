@@ -68,6 +68,17 @@ final readonly class JsonBody
         return trim($value);
     }
 
+    public function integer(string $key): int
+    {
+        $value = $this->data[$key] ?? null;
+
+        if (!\is_int($value)) {
+            throw new ProblemException(Response::HTTP_UNPROCESSABLE_ENTITY, \sprintf('Das Feld %s ist keine ganze Zahl.', $key));
+        }
+
+        return $value;
+    }
+
     public function boolean(string $key): bool
     {
         return true === ($this->data[$key] ?? false);
