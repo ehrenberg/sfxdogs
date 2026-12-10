@@ -137,5 +137,16 @@ describe('MehrPage und Datenschutz', () => {
     expect(app.find('h1').text()).toBe('Datenschutz')
     expect(app.find('main a[href="https://bastianswelt.de/impressum"]').exists()).toBe(true)
     expect(app.find('main').text()).not.toMatch(/[!–—]/)
+    for (const topic of [
+      'Ohne Konto',
+      'Wir können die Einträge nicht lesen.',
+      'Andere Cookies gibt es nicht.',
+      'Mini Fragen sind aus, bis du sie einschaltest.',
+      'höchstens eine Stunde',
+      'netcup GmbH',
+      'Deine Rechte',
+    ]) {
+      expect(app.find('main').text()).toContain(topic)
+    }
   })
 })

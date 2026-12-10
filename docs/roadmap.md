@@ -13,7 +13,7 @@ Nach E6 ist die App lokal nutzbar und kann mit ersten Haltern getestet werden.
 | E1 Repo und Qualität | Monorepo, Branch Protection, Lefthook, Gitleaks, Commitlint, CI Gerüst, Dependabot, CodeQL, CLAUDE.md, Skills | 1 bis 2 | 3 bis 5 | lokal fertig, CI Jobs und CodeQL offen |
 | E2 Backend Gerüst | Symfony 7.4, API Platform, Doctrine, MariaDB lokal, PHPStan max, Rector, PHPUnit mit Test DB, Health Endpunkt | 1 bis 2 | 2 bis 3 | fertig |
 | E3 Frontend Gerüst | Vite, Vue, TS strikt, Pinia, Router, Vitest, Playwright mit axe, PWA Grundlage, Schriften und Tokens | 2 bis 4 | 5 bis 8 | fertig |
-| E4 Deploy Kette | Subdomain, SSH Key, release-please, Deploy per rsync, „Hallo SFX Dogs“ live | 1 bis 2 | 2 bis 3 | offen |
+| E4 Deploy Kette | Subdomain, SSH Key, release-please, Deploy per rsync, „Hallo SFX Dogs“ live | 1 bis 2 | 2 bis 3 | vorbereitet: Workflows, `.htaccess`, `docs/betrieb.md`. Zugänge und erster Lauf offen |
 | E5 Datenschicht | Dexie Schema, Sync Felder, Repositories, Export und Import JSON | 2 bis 3 | 4 bis 6 | fertig |
 | E6 Kernfunktionen | Hunde und Umschalter, Heute mit Spazierweg und Affirmation, „Gut geklappt“, Schnellcheck, Details später, Erste Male | 4 bis 7 | 10 bis 15 | fertig |
 | E7 Themen und Methoden | Themen, Methoden, Aufgaben (höchstens 3), Eingang, Web Share Target | 2 bis 4 | 5 bis 8 | fertig |
@@ -21,7 +21,7 @@ Nach E6 ist die App lokal nutzbar und kann mit ersten Haltern getestet werden.
 | E9 Feedback und Mini Fragen | API, Mail per Messenger, Honeypot, Rate Limit, Admin | 2 bis 3 | 4 bis 6 | fertig |
 | E10 Konto und Login | Magic Link mit Code, Passkey, Sitzungen, Konto löschen | 2 bis 4 | 5 bis 8 | fertig, Passkey folgt nach dem Start |
 | E11 Verschlüsselung und Sync | Schlüssel, Wiederherstellungscode, Push und Pull, Übernahme, Zusammenführen | 5 bis 8 | 10 bis 15 | fertig |
-| E12 Start | Datenschutzerklärung, Sicherheits Header, Lasttest, Version 0.1.0 für Testnutzer | 2 bis 3 | 3 bis 5 | offen |
+| E12 Start | Datenschutzerklärung, Sicherheits Header, Lasttest, Version 0.1.0 für Testnutzer | 2 bis 3 | 3 bis 5 | Datenschutz und Sicherheits Header fertig. Lasttest und Version 0.1.0 brauchen den Server |
 
 ## Phase 2: weitere Module
 

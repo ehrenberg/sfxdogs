@@ -7,7 +7,10 @@ import SfxCard from '@/ui/SfxCard.vue'
   <article class="datenschutz">
     <BackBar to="/mehr" label="Mehr" />
     <h1>Datenschutz</h1>
-    <p class="datenschutz__lead">Kurz gesagt: Deine Einträge bleiben auf deinem Gerät.</p>
+    <p class="datenschutz__lead">
+      Kurz gesagt: Deine Einträge liegen auf deinem Gerät. Nur wenn du ein Konto anlegst, gehen sie
+      verschlüsselt zu uns.
+    </p>
 
     <SfxCard class="datenschutz__card">
       <h2>Was die App speichert</h2>
@@ -17,10 +20,10 @@ import SfxCard from '@/ui/SfxCard.vue'
       </p>
     </SfxCard>
     <SfxCard class="datenschutz__card">
-      <h2>Was die App sendet</h2>
+      <h2>Ohne Konto</h2>
       <p>
-        Nichts. Es gibt in dieser Version kein Konto, keine Analyse, keine Tracker, keine Werbung
-        und keine Schriften oder Skripte von fremden Servern. Die App funktioniert ohne Netz.
+        Die App sendet nichts. Es gibt keine Analyse, keine Tracker, keine Werbung und keine
+        Schriften oder Skripte von fremden Servern. Die App funktioniert ohne Netz.
       </p>
       <p>
         Beim Aufruf der Seite verarbeitet der Webserver technisch nötige Daten wie die IP Adresse,
@@ -28,11 +31,70 @@ import SfxCard from '@/ui/SfxCard.vue'
       </p>
     </SfxCard>
     <SfxCard class="datenschutz__card">
+      <h2>Mit Konto</h2>
+      <p>
+        Ein Konto ist freiwillig. Wir speichern dafür deine Mailadresse, um dich anzumelden (Art. 6
+        Abs. 1 lit. b DSGVO). Zum Anmelden schicken wir dir einen Code per Mail. Er gilt 15 Minuten.
+      </p>
+      <p>
+        Deine Einträge werden auf deinem Gerät verschlüsselt, bevor sie gesendet werden. Den
+        Schlüssel kennen nur deine Geräte und dein Wiederherstellungscode. Wir können die Einträge
+        nicht lesen. Das gilt auch für Notizen und Angaben zur Gesundheit.
+      </p>
+      <p>
+        Lesbar für uns sind nur die Art eines Eintrags, seine Kennung, der Zeitpunkt der letzten
+        Änderung, ob er gelöscht ist, und die Kennung deines Geräts.
+      </p>
+      <p>
+        Solange du angemeldet bist, liegt ein Cookie auf deinem Gerät. Es hält dich bis zu 90 Tage
+        angemeldet und dient nur dazu. Andere Cookies gibt es nicht.
+      </p>
+      <p>
+        Löschst du dein Konto, löschen wir die Mailadresse und alle Einträge auf dem Server sofort.
+        Auf deinem Gerät bleibt alles, wie es ist.
+      </p>
+    </SfxCard>
+    <SfxCard class="datenschutz__card">
+      <h2>Feedback und Mini Fragen</h2>
+      <p>
+        Feedback sendest du selbst ab. Vorher siehst du, was gesendet wird: die Art, dein Text, die
+        Version der App und, nur wenn du das willst, eine Mailadresse für die Antwort (Art. 6 Abs. 1
+        lit. a DSGVO).
+      </p>
+      <p>
+        Mini Fragen sind aus, bis du sie einschaltest. Erst dann fragt die App beim Server nach
+        einer Frage. Antwortest du, speichern wir nur deine Auswahl, ohne Bezug zu dir.
+      </p>
+    </SfxCard>
+    <SfxCard class="datenschutz__card">
+      <h2>Schutz vor Missbrauch</h2>
+      <p>
+        Damit niemand die Anmeldung oder das Feedback überflutet, zählt der Server Anfragen je IP
+        Adresse. Dafür merkt er sich höchstens eine Stunde lang einen Kurzwert der Adresse (Art. 6
+        Abs. 1 lit. f DSGVO).
+      </p>
+    </SfxCard>
+    <SfxCard class="datenschutz__card">
+      <h2>Wo die Daten liegen</h2>
+      <p>
+        Server und Mailversand laufen bei der netcup GmbH in Deutschland. Mit netcup besteht ein
+        Vertrag zur Auftragsverarbeitung. Weitere Empfänger gibt es nicht.
+      </p>
+    </SfxCard>
+    <SfxCard class="datenschutz__card">
       <h2>Deine Daten mitnehmen oder löschen</h2>
       <p>
         Unter „Sichern und Wiederherstellen“ bekommst du alle Einträge als Datei. Löschst du die
-        Daten der Website in deinem Browser, ist alles weg. Erstelle vorher eine Sicherung, wenn du
-        etwas behalten willst.
+        Daten der Website in deinem Browser, ist auf diesem Gerät alles weg. Erstelle vorher eine
+        Sicherung, wenn du etwas behalten willst. Dein Konto löschst du unter „Konto“.
+      </p>
+    </SfxCard>
+    <SfxCard class="datenschutz__card">
+      <h2>Deine Rechte</h2>
+      <p>
+        Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und
+        Datenübertragbarkeit. Eine Einwilligung kannst du jederzeit widerrufen. Du kannst dich
+        außerdem bei einer Aufsichtsbehörde für Datenschutz beschweren.
       </p>
     </SfxCard>
     <SfxCard class="datenschutz__card">

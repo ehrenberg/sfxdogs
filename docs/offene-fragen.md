@@ -18,3 +18,7 @@ Am 10.12.2026 hat Basti gesagt, dass Claude Code die Entscheidungsfragen vorerst
 - [ ] Welche Mailadressen sind Admin (`ADMIN_EMAILS`)?
 - [ ] Name „SFX Dogs“: Namensprüfung (Marke, Domain, App Stores).
 - [ ] Review der Mockups und der gebauten App durch Basti.
+- [ ] Datenschutzseite rechtlich prüfen. Der Text unter `/mehr/datenschutz` ist von Claude Code geschrieben, nicht von einer Juristin oder einem Juristen. Vor allem die Rechtsgrundlagen und der Satz zu netcup.
+- [ ] Gibt es den Vertrag zur Auftragsverarbeitung mit netcup, und stehen die Server in Deutschland? Die Datenschutzseite sagt beides.
+- [ ] Erster Deploy nach `docs/betrieb.md`. Die Workflows `release.yml` und `deploy.yml` sind noch nie gelaufen.
+- [ ] Lasttest auf dem echten Server.

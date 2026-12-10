@@ -6,18 +6,18 @@ Special Effects Dogs ist ein kostenloses Trainingstagebuch für Menschen mit rea
 
 | Ordner | Inhalt |
 | --- | --- |
-| `frontend/` | Vue PWA, entsteht in Epic E3 |
-| `backend/` | Symfony API, entsteht in Epic E2 |
+| `frontend/` | Vue PWA |
+| `backend/` | Symfony API für Konto, Abgleich, Feedback und Pflege |
 | `contracts/` | OpenAPI und JSON Schema |
 | `design/` | Designsystem mit Tokens, Schriften, Icons und Logo |
-| `docs/` | Architektur, Roadmap, Entscheidungen, offene Fragen |
+| `docs/` | Architektur, Roadmap, Entscheidungen, offene Fragen, Betrieb |
 
 ## Einstieg
 
 1. `CLAUDE.md` lesen. Dort stehen Regeln, Stack und Ablauf.
 2. Werkzeuge installieren: `git`, `docker` mit Compose, `lefthook`, `gitleaks`. PHP, Composer, Node und MariaDB laufen in Docker.
 3. Hooks aktivieren: `lefthook install`.
-4. Nächste Schritte stehen in `docs/roadmap.md` unter „E1 im Detail“.
+4. Wo die Arbeit steht, sagt `docs/stand.md`.
 
 ## Zweige
 

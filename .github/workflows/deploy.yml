@@ -1,0 +1,82 @@
+name: Deploy
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag, der ausgeliefert wird
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      APP_URL: https://sfxdogs.bastianswelt.de
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer
+          coverage: none
+      - name: Frontend bauen
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Backend ohne Entwicklungswerkzeuge packen
+        working-directory: backend
+        env:
+          APP_ENV: prod
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+          sed -i "s/^APP_VERSION=.*/APP_VERSION=${TAG#v}/" .env
+      - name: Paket zusammenstellen
+        run: |
+          mkdir -p package/backend
+          rsync -a --exclude 'tests' --exclude 'var' --exclude 'docker' --exclude '.env.local' --exclude '.env.test' --exclude '.env.dev' --exclude '.php-cs-fixer*' --exclude 'phpunit*' --exclude 'phpstan*' --exclude 'rector.php' backend/ package/backend/
+          rsync -a frontend/dist/ package/backend/public/
+      - name: SSH einrichten
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Hochladen
+        env:
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          rsync -az --delete-after --exclude '.env.local' --exclude 'var/' package/backend/ "$DEPLOY_TARGET:$DEPLOY_PATH/backend/"
+      - name: Migrationen und Cache
+        env:
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PHP: ${{ vars.DEPLOY_PHP || 'php' }}
+        run: |
+          ssh "$DEPLOY_TARGET" "cd '$DEPLOY_PATH/backend' && $DEPLOY_PHP bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration && $DEPLOY_PHP bin/console cache:clear"
+      - name: Prüfen
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 "$APP_URL/api/health"
+          curl --fail --silent --show-error --output /dev/null "$APP_URL/"

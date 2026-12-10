@@ -28,7 +28,7 @@ Leitlinien:
 | Zugang | SSH, rsync | Deploy per rsync aus GitHub Actions |
 | Mail | Postfach beim Hoster | Symfony Mailer über SMTP (offen, siehe Fragen) |
 
-Die Document Root der Subdomain zeigt auf `backend/public/` im App Ordner. Symfony liefert dort auch die gebaute PWA aus.
+Die Document Root der Subdomain zeigt auf `backend/public/` im App Ordner. Der Deploy legt die gebaute PWA dort ab. Apache liefert sie direkt aus, `.htaccess` schickt nur `/api` an Symfony. Einrichtung und Ablauf: `docs/betrieb.md`.
 
 ## Lokale Umgebung
 
@@ -222,7 +222,9 @@ Schutz: RateLimiter pro IP und Konto (Feedback 5, Antworten 20, Anmelden 20 pro 
 - Ohne Konto verlässt nichts das Gerät außer Feedback und Mini Fragen, die die Person selbst abschickt. Mini Fragen sind aus, bis man sie einschaltet. Erst dann fragt die App höchstens alle zwölf Stunden nach einer Frage.
 - Keine Cookies außer der Sitzung. Kein Tracking, also kein Cookie Banner.
 - Server Logs mit gekürzter IP, 7 Tage.
-- Strenge Content Security Policy, keine Inline Skripte. HSTS, `Referrer-Policy: no-referrer`, `Permissions-Policy`.
+- Strenge Content Security Policy, nur eigene Quellen, keine Inline Skripte und keine Inline Stile. HSTS, `Referrer-Policy: no-referrer`, `Permissions-Policy`. Die Werte stehen in `frontend/build/securityHeaders.ts` und in `backend/public/.htaccess`, ein Test hält beide gleich. Die E2E Tests laufen unter derselben Policy.
+- Antworten der API tragen `Cache-Control: no-store`.
+- `app:cleanup` entfernt täglich abgelaufene Anmeldecodes und Sitzungen.
 - Datenschutzerklärung in der App. Impressum: https://bastianswelt.de/impressum.
 - Auftragsverarbeitung mit netcup. Datenbank Backups verschlüsselt, 14 Tage.
 
@@ -261,8 +263,8 @@ Dependabot hält Composer, npm und Actions aktuell, wöchentlich gruppiert.
 | --- | --- | --- |
 | `ci.yml` | PR und Push auf `develop`, `main` | Gitleaks, Commitlint, Backend, Frontend, E2E mit axe, Audits |
 | `codeql.yml` | PR, Push, wöchentlich | CodeQL |
-| `release.yml` | Push auf `main` | release-please: Release PR mit Changelog, danach Tag und Release (**Vorschlag**) |
-| `deploy.yml` | Release veröffentlicht | Build, Paket, rsync, Migrationen, Prüfung |
+| `release.yml` | Push auf `main` | release-please: Release PR mit Changelog, danach Tag und Release. Geschrieben, noch nie gelaufen |
+| `deploy.yml` | Release veröffentlicht oder von Hand mit Tag | Build, Paket, rsync, Migrationen, Prüfung. Geschrieben, noch nie gelaufen |
 
 Deploy:
 
