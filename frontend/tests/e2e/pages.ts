@@ -20,6 +20,7 @@ export const innerPages: readonly PageUnderTest[] = [
   { path: '/themen/eingang', label: 'Eingang', heading: 'Geteilte Links' },
   { path: '/teilen', label: 'Link merken', heading: 'Link merken' },
   { path: '/mehr/hunde', label: 'Hunde', heading: 'Eure Hunde' },
+  { path: '/mehr/gesundheit', label: 'Gesundheit', heading: 'Gesundheit' },
   { path: '/mehr/sichern', label: 'Sichern', heading: 'Sichern und Wiederherstellen' },
   { path: '/mehr/konto', label: 'Konto', heading: 'Konto' },
   { path: '/konto/bestaetigen', label: 'Anmeldung', heading: 'Anmeldung' },

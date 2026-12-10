@@ -6,6 +6,7 @@ import {
   topSnackText,
   useCountText,
 } from '@/features/snacks/domain/snackRanking'
+import { currentDogKey } from '@/features/hunde/store'
 import { click, createHarness, fill, settle } from '../harness'
 
 const dialog = (): ParentNode => document.querySelector('[role="dialog"]') ?? document
@@ -67,7 +68,7 @@ describe('SnacksPage', () => {
       await layer.moments.create({ dogId: bruno?.id ?? '', text: 'Gut', snack })
       time.advance(1000)
     }
-    await layer.settings.set('dogs.current', bruno?.id ?? '')
+    await layer.settings.set(currentDogKey, bruno?.id ?? '')
     const app = await mountApp('/snacks')
 
     expect(app.text()).toContain('käse, 2 mal in 4 Wochen')

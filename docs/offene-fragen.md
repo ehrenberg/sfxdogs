@@ -22,3 +22,4 @@ Am 10.12.2026 hat Basti gesagt, dass Claude Code die Entscheidungsfragen vorerst
 - [ ] Gibt es den Vertrag zur Auftragsverarbeitung mit netcup, und stehen die Server in Deutschland? Die Datenschutzseite sagt beides.
 - [ ] Erster Deploy nach `docs/betrieb.md`. Die Workflows `release.yml` und `deploy.yml` sind noch nie gelaufen.
 - [ ] Lasttest auf dem echten Server.
+- [ ] Gesundheit: Hundedaten sind streng genommen keine Gesundheitsdaten nach Art. 9, weil es nicht um Menschen geht. Die App behandelt sie trotzdem so. Soll nach dem Widerruf der Einwilligung alles zur Gesundheit vom Server gelöscht werden? Dafür fehlt eine eigene Schnittstelle.

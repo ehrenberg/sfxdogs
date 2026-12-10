@@ -37,6 +37,12 @@ const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer(
         icon="thema"
         to="/themen"
       />
+      <ListRow
+        title="Gesundheit"
+        subtitle="Tierarzt, Medikamente, Gewicht"
+        icon="gesundheit"
+        to="/mehr/gesundheit"
+      />
     </ListGroup>
 
     <section class="mehr__section">

@@ -1,6 +1,5 @@
 import type { Aid, AidRating, Moment } from '@/data'
 import { aidRatings } from '@/data'
-import type { ChipOption } from '@/ui/ChipGroup.vue'
 
 export const snackWindowDays = 28
 export const snackView = 'snacks'
@@ -8,12 +7,17 @@ export const aidView = 'aids'
 export const nameLimit = 80
 export const noteLimit = 500
 
+export interface SnackOption {
+  value: string
+  label: string
+}
+
 export interface RankedSnack {
   name: string
   count: number
 }
 
-export const viewOptions: readonly ChipOption[] = [
+export const viewOptions: readonly SnackOption[] = [
   { value: snackView, label: 'Snacks' },
   { value: aidView, label: 'Hilfsmittel' },
 ]
@@ -24,7 +28,7 @@ const ratingLabels: Readonly<Record<AidRating, string>> = {
   doesNotFit: 'Passt gerade nicht',
 }
 
-export const ratingOptions: readonly ChipOption[] = aidRatings.map((rating) => ({
+export const ratingOptions: readonly SnackOption[] = aidRatings.map((rating) => ({
   value: rating,
   label: ratingLabels[rating],
 }))

@@ -143,7 +143,7 @@ Aid und HealthEntry kamen in Phase 2 mit Dexie Version 3 dazu. Die Version legt 
 
 Snacks sind keine eigene Entität. Die Rangliste wird aus dem Feld `snack` der guten Momente der letzten 28 Tage berechnet.
 
-Gesundheit verlässt das Gerät nur, wenn die lokale Einstellung `device.healthSync` gesetzt ist. Ohne sie überspringt der Abgleich die Tabelle `healthEntries` beim Senden und zählt sie nicht als offen. Empfangen wird immer.
+Gesundheit verlässt das Gerät nur, wenn die lokale Einstellung `device.healthSync` gesetzt ist. Der Schalter liegt auf `/mehr/gesundheit`, ist nur mit Konto sichtbar und zeigt vor dem Einschalten, was gesendet wird. Die Einwilligung gilt je Gerät. Nach dem Ausschalten bleiben schon gesendete Einträge verschlüsselt im Konto, einzeln vom Server löschen kann die App sie noch nicht. Ohne sie überspringt der Abgleich die Tabelle `healthEntries` beim Senden und zählt sie nicht als offen. Empfangen wird immer.
 
 Aufbau unter `frontend/src/data/`:
 

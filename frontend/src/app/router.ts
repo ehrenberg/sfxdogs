@@ -22,6 +22,7 @@ import ThemenPage from '@/features/themen/pages/ThemenPage.vue'
 import GassiDetailsPage from '@/features/schnellcheck/pages/GassiDetailsPage.vue'
 import SchnellcheckPage from '@/features/schnellcheck/pages/SchnellcheckPage.vue'
 import SichernPage from '@/features/sichern/pages/SichernPage.vue'
+import GesundheitPage from '@/features/gesundheit/pages/GesundheitPage.vue'
 import SnacksPage from '@/features/snacks/pages/SnacksPage.vue'
 import { navigationEntries, pageTitle } from './navigation'
 import type { RouteName } from './navigation'
@@ -134,6 +135,12 @@ const flowRoutes: RouteRecordRaw[] = [
     meta: { title: 'Link merken', bare: true },
   },
   { name: 'hunde', path: '/mehr/hunde', component: HundePage, meta: { title: 'Hunde' } },
+  {
+    name: 'gesundheit',
+    path: '/mehr/gesundheit',
+    component: GesundheitPage,
+    meta: { title: 'Gesundheit' },
+  },
   {
     name: 'sichern',
     path: '/mehr/sichern',
