@@ -315,6 +315,16 @@ export function createFakeServer(): FakeServer {
           }
           return json(200, { rev: account.rev, accepted, rejected })
         }
+        if (method === 'DELETE' && path.startsWith('/api/sync/tables/')) {
+          const table = path.slice('/api/sync/tables/'.length)
+          const keys = [...account.records.entries()]
+            .filter(([, record]) => record.table === table)
+            .map(([key]) => key)
+          for (const key of keys) {
+            account.records.delete(key)
+          }
+          return json(200, { deleted: keys.length })
+        }
         if (method === 'GET' && path.startsWith('/api/sync/pull')) {
           const since = Number(new URL(path, 'http://localhost').searchParams.get('since') ?? '0')
           const newer = [...account.records.values()]

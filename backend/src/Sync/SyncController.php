@@ -44,4 +44,13 @@ final readonly class SyncController
 
         return new JsonResponse($this->store->pull($account, max(0, $request->query->getInt('since'))));
     }
+
+    #[Route('/tables/{table}', name: 'forget_table', methods: ['DELETE'])]
+    public function forgetTable(Request $request, string $table): JsonResponse
+    {
+        $account = $this->sessions->requireAccount($request);
+        $this->limiter->consume($this->syncAccountLimiter, 'sync:' . $account->id(), self::TOO_MANY);
+
+        return new JsonResponse(['deleted' => $this->store->forgetTable($account, $table)]);
+    }
 }

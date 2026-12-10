@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useId } from 'vue'
 import { useToastStore } from '@/app/toastStore'
 import { toLocalDate } from '@/data'
 import type { HealthEntry } from '@/data'
@@ -34,7 +34,9 @@ import {
   kindOptions,
   nextHeatText,
   nextVetVisit,
+  onServerText,
   readDraft,
+  revokeText,
   titleLabel,
   vetVisitText,
   weightComparison,
@@ -48,6 +50,9 @@ const toast = useToastStore()
 
 const sheetOpen = ref(false)
 const consentOpen = ref(false)
+const revokeOpen = ref(false)
+const forgetFailed = ref(false)
+const revokeTextId = useId()
 const editingId = ref('')
 const kind = ref<string[]>(['vet'])
 const title = ref('')
@@ -148,7 +153,29 @@ async function onToggle(wanted: boolean): Promise<void> {
     consentOpen.value = true
     return
   }
+  if (store.onServerCount > 0) {
+    revokeOpen.value = true
+    return
+  }
   await store.allowSync(false)
+}
+
+async function forget(): Promise<void> {
+  forgetFailed.value = false
+  try {
+    await store.forgetOnServer()
+    toast.show({ message: 'Im Konto gelöscht' })
+  } catch {
+    forgetFailed.value = true
+  }
+}
+
+async function revoke(withForget: boolean): Promise<void> {
+  revokeOpen.value = false
+  await store.allowSync(false)
+  if (withForget) {
+    await forget()
+  }
 }
 </script>
 
@@ -207,12 +234,19 @@ async function onToggle(wanted: boolean): Promise<void> {
             lesen.
           </template>
           <template v-else-if="store.syncRevoked">
-            Neue Einträge bleiben ab jetzt auf diesem Gerät. Schon gesendete Einträge liegen weiter
-            verschlüsselt in deinem Konto, bis du das Konto löschst.
+            Aus. Neue Einträge bleiben ab jetzt auf diesem Gerät.
           </template>
           <template v-else>
             Aus. Gesundheitsdaten bleiben auf diesem Gerät, bis du hier einwilligst.
           </template>
+        </p>
+        <template v-if="!store.syncAllowed && store.onServerCount > 0">
+          <p class="gesundheit__note">{{ onServerText(store.onServerCount) }}</p>
+          <SfxButton variant="soft" block @click="forget">Im Konto löschen</SfxButton>
+        </template>
+        <p v-if="forgetFailed" role="alert">
+          Das Löschen im Konto hat nicht geklappt. Auf deinem Gerät ist alles noch da. Versuch es
+          gleich nochmal.
         </p>
       </template>
       <InfoBanner v-else icon="schloss">
@@ -281,6 +315,23 @@ async function onToggle(wanted: boolean): Promise<void> {
       confirm-label="Einwilligen"
       @confirm="store.allowSync(true)"
     />
+
+    <SfxSheet
+      v-model:open="revokeOpen"
+      title="Abgleich ausschalten?"
+      close-label="Abbrechen"
+      role="alertdialog"
+      :described-by="revokeTextId"
+    >
+      <p :id="revokeTextId" class="gesundheit__dialog">{{ revokeText(store.onServerCount) }}</p>
+      <template #footer>
+        <SfxButton main block @click="revoke(true)">Im Konto löschen</SfxButton>
+        <SfxButton variant="soft" block @click="revoke(false)">Im Konto behalten</SfxButton>
+        <SfxButton variant="text" block data-autofocus @click="revokeOpen = false">
+          Abbrechen
+        </SfxButton>
+      </template>
+    </SfxSheet>
   </article>
 </template>
 
@@ -295,6 +346,10 @@ async function onToggle(wanted: boolean): Promise<void> {
 
 .gesundheit {
   gap: var(--space-4);
+}
+
+.gesundheit__dialog {
+  max-width: 40ch;
 }
 
 .gesundheit__note {

@@ -364,6 +364,63 @@ describe('GesundheitPage', () => {
 
     await click('Mit dem Konto abgleichen')
     expect(await layer.settings.get(healthSyncKey)).toBe(false)
-    expect(app.text()).toContain('Schon gesendete Einträge')
+    expect(app.text()).toContain('Neue Einträge bleiben ab jetzt auf diesem Gerät')
+    expect(app.text()).not.toContain('Im Konto löschen')
+  })
+
+  it('fragt beim Widerruf, ob die Einträge im Konto bleiben oder gelöscht werden', async () => {
+    const server = createFakeServer()
+    const { mountApp, layer, dogs } = await createHarness({ fetcher: server.device() })
+    await layer.account.requestLogin('basti@example.org')
+    await layer.account.verify({ email: 'basti@example.org', code: server.code })
+    await layer.account.setUpKey(layer.account.newRecoveryCode())
+    await layer.healthEntries.create({
+      dogId: dogs[0]?.id ?? '',
+      kind: 'pain',
+      title: 'Leicht gehumpelt',
+      happenedOn: '2026-12-02',
+    })
+    await layer.settings.set(healthSyncKey, true)
+    await layer.account.sync()
+    const onServer = (): number =>
+      server.recordsOf('basti@example.org').filter((record) => record.table === 'healthEntries')
+        .length
+    expect(onServer()).toBe(1)
+    const app = await mountApp('/mehr/gesundheit')
+
+    await click('Mit dem Konto abgleichen')
+    expect(alertDialog().textContent).toContain('1 Eintrag liegt schon verschlüsselt')
+    await click('Abbrechen', alertDialog())
+    expect(await layer.settings.get(healthSyncKey)).toBe(true)
+
+    await click('Mit dem Konto abgleichen')
+    await click('Im Konto behalten', alertDialog())
+    await settle()
+    expect(await layer.settings.get(healthSyncKey)).toBe(false)
+    expect(onServer()).toBe(1)
+    expect(app.text()).toContain('1 Eintrag liegt noch verschlüsselt in deinem Konto.')
+
+    server.offline = true
+    await click('Im Konto löschen')
+    await settle()
+    expect(app.text()).toContain('Das Löschen im Konto hat nicht geklappt')
+    server.offline = false
+    await click('Im Konto löschen')
+    await settle()
+    expect(onServer()).toBe(0)
+    expect(app.text()).not.toContain('Das Löschen im Konto hat nicht geklappt')
+    expect(app.text()).not.toContain('noch verschlüsselt in deinem Konto')
+
+    await click('Mit dem Konto abgleichen')
+    await click('Einwilligen', alertDialog())
+    await layer.account.sync()
+    expect(onServer()).toBe(1)
+    await settle()
+    await click('Mit dem Konto abgleichen')
+    await click('Im Konto löschen', alertDialog())
+    await settle()
+    expect(await layer.settings.get(healthSyncKey)).toBe(false)
+    expect(onServer()).toBe(0)
+    expect(document.body.textContent).toContain('Leicht gehumpelt')
   })
 })

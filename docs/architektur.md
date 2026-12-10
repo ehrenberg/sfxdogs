@@ -145,7 +145,7 @@ Die Karte „Unsere Woche“ unter `/fortschritt/woche` wird auf dem Gerät auf 
 
 Snacks sind keine eigene Entität. Die Rangliste wird aus dem Feld `snack` der guten Momente der letzten 28 Tage berechnet.
 
-Gesundheit verlässt das Gerät nur, wenn die lokale Einstellung `device.healthSync` gesetzt ist. Der Schalter liegt auf `/mehr/gesundheit`, ist nur mit Konto sichtbar und zeigt vor dem Einschalten, was gesendet wird. Die Einwilligung gilt je Gerät. Nach dem Ausschalten bleiben schon gesendete Einträge verschlüsselt im Konto, einzeln vom Server löschen kann die App sie noch nicht. Ohne sie überspringt der Abgleich die Tabelle `healthEntries` beim Senden und zählt sie nicht als offen. Empfangen wird immer.
+Gesundheit verlässt das Gerät nur, wenn die lokale Einstellung `device.healthSync` gesetzt ist. Der Schalter liegt auf `/mehr/gesundheit`, ist nur mit Konto sichtbar und zeigt vor dem Einschalten, was gesendet wird. Die Einwilligung gilt je Gerät. Beim Ausschalten fragt die App, ob die Einträge im Konto bleiben oder dort gelöscht werden. Das Löschen läuft über `DELETE /api/sync/tables/healthEntries` und markiert die Einträge auf dem Gerät wieder als ungesendet. Andere Geräte behalten ihre Kopie. Ohne sie überspringt der Abgleich die Tabelle `healthEntries` beim Senden und zählt sie nicht als offen. Empfangen wird immer.
 
 Aufbau unter `frontend/src/data/`:
 
@@ -175,6 +175,7 @@ Aufbau unter `frontend/src/data/`:
 - Beim ersten Abgleich mit einem Konto werden alle lokalen Datensätze als dirty markiert und in Paketen zu 100 hochgeladen. Idempotent über die UUID, ein Abbruch wird beim nächsten Abgleich fortgesetzt. Mitgelieferte Tags und Sätze sowie Einstellungen mit dem Präfix `device.` bleiben auf dem Gerät.
 - Anmeldung auf einem Gerät mit Daten führt immer zusammen. „Nur Kontodaten nutzen“ gibt es nicht.
 - Push: `POST /api/sync/push`. Pull: `GET /api/sync/pull?since=<rev>` in Seiten zu 200. Der Server vergibt pro Konto eine fortlaufende Revision und sperrt dafür die Zeile des Kontos.
+- `DELETE /api/sync/tables/<Tabelle>` löscht alle Datensätze einer Tabelle im eigenen Konto endgültig. Die App nutzt das nur für den Widerruf bei Gesundheit. Nach einem bestätigten Push merkt sich das Gerät die Revision im Feld `rev`, daran erkennt die App, was im Konto liegt.
 - Konflikt: neueres `updatedAt` gewinnt, bei Gleichstand die höhere `deviceId`. Dieselbe Regel gilt auf dem Server und auf dem Gerät. Zeitstempel aus der Zukunft kappt der Server.
 - Der Server speichert generisch in `sync_record`. Er sieht Tabelle, ID, `updatedAt`, `deviceId`, ein Löschkennzeichen und die verschlüsselte Nutzlast. Neue Entitäten brauchen keine Backend Migration.
 - Dieselbe Einstellung von zwei Geräten wird beim Abgleich zu einem Datensatz, der neuere gewinnt.

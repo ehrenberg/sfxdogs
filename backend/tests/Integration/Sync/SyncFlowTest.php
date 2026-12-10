@@ -179,6 +179,42 @@ final class SyncFlowTest extends ApiTestCase
         self::assertCount(1, (array) ($this->api('GET', '/api/sync/pull')['records'] ?? []));
     }
 
+    public function testLoeschtEineTabelleNurImEigenenKonto(): void
+    {
+        $this->api('DELETE', '/api/sync/tables/healthEntries');
+        self::assertSame(401, $this->statusCode());
+
+        $this->signIn('eins@example.org');
+        $this->api('POST', '/api/sync/push', ['records' => [$this->record(1, 'healthEntries', '2026-12-10T10:00:00.000Z')]]);
+        $this->api('POST', '/api/account/logout');
+
+        $this->signIn('zwei@example.org');
+        $this->api('POST', '/api/sync/push', ['records' => [
+            $this->record(1, 'walks', '2026-12-10T10:00:00.000Z'),
+            $this->record(2, 'healthEntries', '2026-12-10T10:00:00.000Z'),
+            ['deleted' => true] + $this->record(3, 'healthEntries', '2026-12-10T10:00:00.000Z'),
+        ]]);
+
+        self::assertSame(['deleted' => 2], $this->api('DELETE', '/api/sync/tables/healthEntries'));
+        self::assertSame(200, $this->statusCode());
+        self::assertSame(['deleted' => 0], $this->api('DELETE', '/api/sync/tables/healthEntries'));
+        $left = (array) ($this->api('GET', '/api/sync/pull')['records'] ?? []);
+        self::assertCount(1, $left);
+        self::assertIsArray($left[0]);
+        self::assertSame('walks', $left[0]['table'] ?? null);
+
+        $again = $this->api('POST', '/api/sync/push', ['records' => [$this->record(2, 'healthEntries', '2026-12-10T10:00:00.000Z')]]);
+        self::assertSame(['rev' => 4, 'accepted' => [$this->id(2)], 'rejected' => []], $again);
+
+        $problem = $this->api('DELETE', '/api/sync/tables/walks;DROP');
+        self::assertSame(422, $this->statusCode());
+        self::assertArrayHasKey('detail', $problem);
+        $this->api('POST', '/api/account/logout');
+
+        $this->signIn('eins@example.org');
+        self::assertCount(1, (array) ($this->api('GET', '/api/sync/pull')['records'] ?? []));
+    }
+
     public function testBegrenztDenAbgleichJeKonto(): void
     {
         $this->signIn();

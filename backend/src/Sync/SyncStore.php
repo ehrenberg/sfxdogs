@@ -101,6 +101,18 @@ final readonly class SyncStore
         ];
     }
 
+    public function forgetTable(Account $account, string $table): int
+    {
+        if (1 !== preg_match(self::TABLE_PATTERN, $table)) {
+            throw new ProblemException(Response::HTTP_UNPROCESSABLE_ENTITY, 'Diese Tabelle gibt es nicht.');
+        }
+
+        return $this->entityManager->createQuery('DELETE FROM ' . SyncRecord::class . ' record WHERE record.account = :account AND record.tableName = :table')
+            ->setParameter('account', $account)
+            ->setParameter('table', $table)
+            ->execute();
+    }
+
     /**
      * @return array{table: string, id: string, updatedAt: string, deviceId: string, deleted: bool, payload: string}
      */

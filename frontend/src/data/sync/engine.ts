@@ -242,7 +242,7 @@ async function push(context: SyncContext, summary: SyncSummary): Promise<void> {
         const store = storeOf(context.database, table)
         const current = await store.get(record.id)
         if (current && compareVersions(current, record) === 0) {
-          await store.put({ ...current, dirty: 0 })
+          await store.put({ ...current, dirty: 0, rev: result.rev })
           summary.pushed += 1
         }
       }
@@ -261,4 +261,20 @@ export async function synchronize(context: SyncContext): Promise<SyncSummary> {
 
 export async function countPending(database: Dexie): Promise<number> {
   return (await dirtyRecords(database)).length
+}
+
+export async function countHealthOnServer(database: Dexie): Promise<number> {
+  const entries = await storeOf(database, 'healthEntries').toArray()
+  return entries.filter((entry) => entry.rev !== null).length
+}
+
+export async function forgetHealthOnServer(database: Dexie, api: ApiClient): Promise<number> {
+  const deleted = await api.forgetTable('healthEntries')
+  await storeOf(database, 'healthEntries')
+    .toCollection()
+    .modify((record) => {
+      record.dirty = 1
+      record.rev = null
+    })
+  return deleted
 }

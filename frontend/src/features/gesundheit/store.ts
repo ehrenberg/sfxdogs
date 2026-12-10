@@ -20,6 +20,7 @@ export const useHealthStore = defineStore('health', () => {
   const all = useLive(() => data.healthEntries.watchList(), [])
   const consentSetting = useLive(() => data.settings.watch(healthSyncKey), null)
   const account = useLive(() => data.account.watchState(), signedOutState)
+  const onServer = useLive(() => data.account.watchHealthOnServer(), 0)
 
   const syncAllowed = computed(() => consentSetting.state.value === true)
   const syncRevoked = computed(() => consentSetting.state.value === false)
@@ -49,6 +50,10 @@ export const useHealthStore = defineStore('health', () => {
     await data.settings.set(healthSyncKey, allowed)
   }
 
+  async function forgetOnServer(): Promise<void> {
+    await data.account.forgetHealth()
+  }
+
   return {
     today,
     entries: entries.state,
@@ -56,6 +61,8 @@ export const useHealthStore = defineStore('health', () => {
     syncAllowed,
     syncRevoked,
     hasAccount,
+    onServerCount: onServer.state,
+    forgetOnServer,
     refreshToday,
     add,
     change,
