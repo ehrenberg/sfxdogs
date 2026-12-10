@@ -137,7 +137,9 @@ Entitäten Phase 1 (**Vorschlag**, ADR 0009). Die Felder stehen in `frontend/src
 | Aid | `aids` | `name`, `rating` (`helps`, `okay`, `doesNotFit`), `note` | Dog |
 | HealthEntry | `healthEntries` | `kind` (`vet`, `medication`, `weight`, `heat`, `pain`), `title`, `note`, `happenedOn`, `time`, `until`, `weightGrams` | Dog |
 
-Dazu kommt die lokale Tabelle `dogPhotos` mit dem Foto je Hund. Sie hat keine Sync Felder und ist nicht im Export.
+Das Foto je Hund ist seit Dexie Version 5 die Entität Photo in der Tabelle `photos` mit `dogId`, `mimeType` und `data` als Base64, höchstens 200 kB. Es geht wie alles andere verschlüsselt in den Abgleich und ist freiwilliger Teil des Exports. Die alte lokale Tabelle `dogPhotos` zieht beim Upgrade um und entfällt. Gibt es je Hund mehrere Fotos, gilt das mit dem neuesten `updatedAt`.
+
+Dexie Version 4 legt die lokale Tabelle `deviceCache` an. Sie hält, was nur dieses Gerät betrifft und nicht in eine Einstellung passt: abgewählte Begriffe und geladene Vorschläge für „Lernen aus Eingaben“. Sie ist weder im Export noch im Abgleich.
 
 Aid und HealthEntry kamen in Phase 2 mit Dexie Version 3 dazu. Die Version legt nur die beiden Tabellen an, bestehende Daten bleiben unverändert. Im Export sind beide Tabellen freiwillig, damit ältere Sicherungen weiter gelesen werden.
 
@@ -181,7 +183,7 @@ Aufbau unter `frontend/src/data/`:
 - Dieselbe Einstellung von zwei Geräten wird beim Abgleich zu einem Datensatz, der neuere gewinnt.
 - Der Abgleich läuft beim Start, wenn das Gerät wieder online ist, wenn die App sichtbar wird und drei Sekunden nach einer Änderung. Der Zustand liegt in der Tabelle `syncState` (Dexie Version 2), sie wird weder gesichert noch abgeglichen.
 - Was das Gerät nicht entschlüsseln oder nicht prüfen kann, überspringt es.
-- Fotos bleiben in Phase 1 lokal.
+- Fotos der Hunde gehen als Entität Photo mit, verkleinert auf 512 px und höchstens 200 kB.
 - Konto löschen entfernt alle Serverdaten sofort. Lokale Daten bleiben.
 - Abmelden lässt den Schlüssel auf dem Gerät, damit dieselbe Person sich ohne Code wieder anmelden kann.
 

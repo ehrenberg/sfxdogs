@@ -1,8 +1,9 @@
-import type Dexie from 'dexie'
-import type { Table } from 'dexie'
-import { dogPhotoTable } from './db/schemaVersions'
 import { observe } from './repositories/liveQuery'
 import type { LiveQuery } from './repositories/liveQuery'
+import type { PhotoRepository } from './repositories/photoRepository'
+import { maxPhotoBytes, photoMimeTypes } from './schema/entities'
+import type { Photo } from './schema/records'
+import { fromBase64, toBase64 } from './sync/encoding'
 
 export interface DogPhoto {
   dogId: string
@@ -10,22 +11,30 @@ export interface DogPhoto {
   bytes: ArrayBuffer
 }
 
-export const dogPhotoMimeTypes = ['image/jpeg', 'image/png', 'image/webp'] as const
-export const maxDogPhotoBytes = 2_000_000
+export const dogPhotoMimeTypes = photoMimeTypes
+export const maxDogPhotoBytes = maxPhotoBytes
+
+function toDogPhoto(photo: Photo): DogPhoto {
+  return { dogId: photo.dogId, mimeType: photo.mimeType, bytes: fromBase64(photo.data).buffer }
+}
 
 export class DogPhotoStore {
-  constructor(private readonly database: Dexie) {}
+  constructor(private readonly photos: PhotoRepository) {}
 
-  private get table(): Table<DogPhoto, string> {
-    return this.database.table(dogPhotoTable)
+  async get(dogId: string): Promise<DogPhoto | undefined> {
+    const [newest] = await this.photos.listForDog(dogId)
+    return newest ? toDogPhoto(newest) : undefined
   }
 
-  get(dogId: string): Promise<DogPhoto | undefined> {
-    return this.table.get(dogId)
-  }
-
-  list(): Promise<DogPhoto[]> {
-    return this.table.toArray()
+  async list(): Promise<DogPhoto[]> {
+    const newest = new Map<string, Photo>()
+    for (const photo of await this.photos.list()) {
+      const known = newest.get(photo.dogId)
+      if (!known || known.updatedAt < photo.updatedAt) {
+        newest.set(photo.dogId, photo)
+      }
+    }
+    return [...newest.values()].map(toDogPhoto)
   }
 
   watchAll(): LiveQuery<DogPhoto[]> {
@@ -33,15 +42,27 @@ export class DogPhotoStore {
   }
 
   async set(photo: DogPhoto): Promise<boolean> {
-    const allowed = dogPhotoMimeTypes.some((mimeType) => mimeType === photo.mimeType)
-    if (!allowed || photo.bytes.byteLength === 0 || photo.bytes.byteLength > maxDogPhotoBytes) {
+    const mimeType = dogPhotoMimeTypes.find((allowed) => allowed === photo.mimeType)
+    const size = photo.bytes.byteLength
+    if (mimeType === undefined || size === 0 || size > maxDogPhotoBytes) {
       return false
     }
-    await this.table.put(photo)
+    const data = toBase64(new Uint8Array(photo.bytes))
+    const [current, ...older] = await this.photos.listForDog(photo.dogId)
+    if (current) {
+      await this.photos.update(current.id, { mimeType, data })
+    } else {
+      await this.photos.create({ dogId: photo.dogId, mimeType, data })
+    }
+    for (const extra of older) {
+      await this.photos.softDelete(extra.id)
+    }
     return true
   }
 
   async remove(dogId: string): Promise<void> {
-    await this.table.delete(dogId)
+    for (const photo of await this.photos.listForDog(dogId)) {
+      await this.photos.softDelete(photo.id)
+    }
   }
 }

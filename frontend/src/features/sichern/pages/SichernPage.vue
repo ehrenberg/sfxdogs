@@ -55,7 +55,7 @@ async function onFile(event: Event): Promise<void> {
     <SfxCard v-if="!onboarding" class="sichern__card">
       <h2>Sicherung erstellen</h2>
       <p>
-        Du bekommst eine Datei mit allen Einträgen. Sie bleibt bei dir. Fotos der Hunde sind nicht
+        Du bekommst eine Datei mit allen Einträgen. Sie bleibt bei dir. Fotos der Hunde sind
         enthalten.
       </p>
       <p class="sichern__meta">{{ lastBackup }}</p>

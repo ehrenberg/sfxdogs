@@ -20,6 +20,7 @@ import { InboxItemRepository } from './repositories/inboxItemRepository'
 import { MethodRepository } from './repositories/methodRepository'
 import { MomentRepository } from './repositories/momentRepository'
 import { NoteRepository } from './repositories/noteRepository'
+import { PhotoRepository } from './repositories/photoRepository'
 import type { DataContext } from './repositories/repository'
 import { SettingRepository } from './repositories/settingRepository'
 import { TagRepository } from './repositories/tagRepository'
@@ -114,7 +115,7 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
     affirmations: new AffirmationRepository(context, 'affirmations'),
     inboxItems: new InboxItemRepository(context, 'inboxItems'),
     healthEntries: new HealthEntryRepository(context, 'healthEntries'),
-    dogPhotos: new DogPhotoStore(database),
+    dogPhotos: new DogPhotoStore(new PhotoRepository(context, 'photos')),
     account: new AccountService({
       database,
       api,

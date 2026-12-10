@@ -34,6 +34,7 @@ export const sensitiveFields = {
     until: 'always',
     weightGrams: 'always',
   },
+  photos: { data: 'always' },
 } as const satisfies SensitiveFieldMap
 
 export const sensitiveTagGroups = ['self', 'dog'] as const satisfies readonly TagGroup[]

@@ -130,7 +130,7 @@ function when(timestamp: string): string {
               <SfxBadge v-if="term.approved" tone="calm">Freigegeben</SfxBadge>
               {{ devicesText(term.devices) }}
             </p>
-            <p class="pflege__text">{{ term.text }}</p>
+            <p class="pflege__text">{{ term.label ?? term.text }}</p>
             <SfxButton
               variant="soft"
               @click="attempt(() => admin.setTermApproved(term.id, !term.approved))"

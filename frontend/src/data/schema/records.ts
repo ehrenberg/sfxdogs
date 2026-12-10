@@ -30,6 +30,7 @@ export interface ContractRecords {
   settings: FromSchema<typeof entitySchemas.settings>
   aids: FromSchema<typeof entitySchemas.aids>
   healthEntries: FromSchema<typeof entitySchemas.healthEntries>
+  photos: FromSchema<typeof entitySchemas.photos>
 }
 
 export type ContractRecord<Table extends TableName> = ContractRecords[Table]
@@ -61,6 +62,7 @@ interface DefaultedFields {
   settings: never
   aids: 'rating' | 'note'
   healthEntries: 'title' | 'note' | 'time' | 'until' | 'weightGrams'
+  photos: never
 }
 
 type DefaultedKey<Table extends TableName> = DefaultedFields[Table] & keyof FieldsOf<Table>
@@ -86,6 +88,7 @@ export type InboxItem = LocalRecord<'inboxItems'>
 export type Setting = LocalRecord<'settings'>
 export type Aid = LocalRecord<'aids'>
 export type HealthEntry = LocalRecord<'healthEntries'>
+export type Photo = LocalRecord<'photos'>
 
 export type DogColor = Dog['color']
 export type DogSex = NonNullable<Dog['sex']>

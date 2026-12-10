@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sfxdogs.bastianswelt.de/schema/dog.schema.json",
   "title": "Dog",
-  "description": "Ein Hund. Das Foto bleibt lokal und ist nicht Teil des Vertrags.",
+  "description": "Ein Hund. Das Foto ist ein eigener Datensatz.",
   "type": "object",
   "additionalProperties": false,
   "required": [

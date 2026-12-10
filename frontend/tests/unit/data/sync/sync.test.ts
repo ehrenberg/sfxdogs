@@ -486,6 +486,35 @@ describe('Gesundheit im Konto löschen', () => {
   })
 })
 
+describe('Fotos im Abgleich', () => {
+  it('gehen verschlüsselt mit und kommen auf dem zweiten Gerät an', async () => {
+    const server = createFakeServer()
+    const first = await firstDevice(server)
+    const dog = await first.layer.dogs.create({ name: 'Lotte' })
+    const bytes = new Uint8Array(150_000).fill(7).buffer
+    expect(await first.layer.dogPhotos.set({ dogId: dog.id, mimeType: 'image/jpeg', bytes })).toBe(
+      true,
+    )
+    await first.layer.account.sync()
+
+    const stored = server.recordsOf(email).find((record) => record.table === 'photos')
+    expect(stored?.payload.length).toBeLessThan(400_000)
+    expect(stored?.payload).not.toContain('BwcHBwcH')
+
+    const second = await secondDevice(server, first.recoveryCode)
+    await second.layer.account.sync()
+    const arrived = await second.layer.dogPhotos.get(dog.id)
+    expect(arrived?.mimeType).toBe('image/jpeg')
+    expect(arrived?.bytes.byteLength).toBe(150_000)
+
+    second.time.advance(60_000)
+    await second.layer.dogPhotos.remove(dog.id)
+    await second.layer.account.sync()
+    await first.layer.account.sync()
+    expect(await first.layer.dogPhotos.get(dog.id)).toBeUndefined()
+  })
+})
+
 describe('Live Abfragen', () => {
   it('melden auch, was erst nach dem ersten Lesen gelesen wird', async () => {
     const server = createFakeServer()

@@ -28,6 +28,11 @@ async function fillWithEverything(layer: DataLayer): Promise<void> {
   })
   await layer.inboxItems.create({ url: 'https://example.org/video' })
   await layer.aids.create({ dogId: dog.id, name: 'Futterdummy', rating: 'helps' })
+  await layer.dogPhotos.set({
+    dogId: dog.id,
+    mimeType: 'image/jpeg',
+    bytes: new Uint8Array([1, 2, 3]).buffer,
+  })
   await layer.healthEntries.create({
     dogId: dog.id,
     kind: 'weight',
@@ -81,8 +86,8 @@ describe('Import', () => {
     const copy = await target.exportData()
 
     expect(copy.records).toEqual(file.records)
-    expect(summary).toEqual({ added: 15, updated: 0, kept: 25 })
-    expect(await target.importData(file)).toEqual({ added: 0, updated: 0, kept: 40 })
+    expect(summary).toEqual({ added: 16, updated: 0, kept: 25 })
+    expect(await target.importData(file)).toEqual({ added: 0, updated: 0, kept: 41 })
   })
 
   it('markiert Übernommenes für den Upload und behält die fremde Gerätekennung', async () => {
@@ -205,11 +210,12 @@ describe('Dateien aus der Zeit vor Hilfsmitteln und Gesundheit', () => {
     const source = await openTestLayer()
     await fillWithEverything(source)
     const file = await source.exportData()
-    const { aids, healthEntries, ...records } = file.records
+    const { aids, healthEntries, photos, ...records } = file.records
     const older = { ...file, records }
 
     expect(aids).toHaveLength(1)
     expect(healthEntries).toHaveLength(1)
+    expect(photos).toHaveLength(1)
     expect(exportFileIssues(older)).toEqual([])
 
     const target = await openTestLayer()
@@ -226,5 +232,6 @@ describe('Dateien aus der Zeit vor Hilfsmitteln und Gesundheit', () => {
 
     expect((await target.aids.list()).map((aid) => aid.name)).toEqual(['Futterdummy'])
     expect((await target.healthEntries.list()).map((entry) => entry.weightGrams)).toEqual([21400])
+    expect((await target.dogPhotos.list()).map((photo) => photo.mimeType)).toEqual(['image/jpeg'])
   })
 })

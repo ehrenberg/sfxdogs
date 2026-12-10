@@ -47,6 +47,9 @@ export const methodStatuses = ['wantToTry', 'running', 'helps', 'doesNotFit'] as
 export const tagGroups = ['environment', 'self', 'dog'] as const
 export const aidRatings = ['helps', 'okay', 'doesNotFit'] as const
 export const healthKinds = ['vet', 'medication', 'weight', 'heat', 'pain'] as const
+export const photoMimeTypes = ['image/jpeg', 'image/png', 'image/webp'] as const
+export const maxPhotoBytes = 200_000
+export const maxPhotoDataLength = Math.ceil(maxPhotoBytes / 3) * 4
 
 const syncProperties = {
   id: recordId,
@@ -77,18 +80,13 @@ function defineEntity<const Properties extends Readonly<Record<string, JsonSchem
 }
 
 export const entitySchemas = {
-  dogs: defineEntity(
-    'dog',
-    'Dog',
-    'Ein Hund. Das Foto bleibt lokal und ist nicht Teil des Vertrags.',
-    {
-      name: text(80),
-      color: oneOf(dogColors),
-      sex: optionalOneOf(dogSexes),
-      born: { type: ['string', 'null'], pattern: yearOrMonthPattern },
-      archivedAt: optionalTimestamp,
-    },
-  ),
+  dogs: defineEntity('dog', 'Dog', 'Ein Hund. Das Foto ist ein eigener Datensatz.', {
+    name: text(80),
+    color: oneOf(dogColors),
+    sex: optionalOneOf(dogSexes),
+    born: { type: ['string', 'null'], pattern: yearOrMonthPattern },
+    archivedAt: optionalTimestamp,
+  }),
   walks: defineEntity('walk', 'Walk', 'Ein Gassi mit den Zählern der Begegnungen.', {
     dogId: recordId,
     walkedAt: timestamp,
@@ -197,6 +195,16 @@ export const entitySchemas = {
       weightGrams: { type: ['integer', 'null'], minimum: 1, maximum: 200000 },
     },
   ),
+  photos: defineEntity(
+    'photo',
+    'Photo',
+    'Das Foto eines Hundes, verkleinert und als Base64. Verlässt das Gerät nur verschlüsselt.',
+    {
+      dogId: recordId,
+      mimeType: oneOf(photoMimeTypes),
+      data: { type: 'string', minLength: 4, maxLength: maxPhotoDataLength },
+    },
+  ),
 } as const
 
 export type TableName = keyof typeof entitySchemas
@@ -218,9 +226,14 @@ export const tableNames = [
   'settings',
   'aids',
   'healthEntries',
+  'photos',
 ] as const satisfies readonly TableName[]
 
-export const laterTables = ['aids', 'healthEntries'] as const satisfies readonly TableName[]
+export const laterTables = [
+  'aids',
+  'healthEntries',
+  'photos',
+] as const satisfies readonly TableName[]
 
 export type LaterTable = (typeof laterTables)[number]
 

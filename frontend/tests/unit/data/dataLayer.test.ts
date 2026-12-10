@@ -4,7 +4,7 @@ import { schemaVersions } from '@/data/db/schemaVersions'
 import type { SchemaVersion } from '@/data/db/schemaVersions'
 import { affirmationSeeds, seedDeviceId, tagSeeds } from '@/data/seeds/seedData'
 import { recordIssues } from '@/data/schema/records'
-import { openTestLayer, uniqueDatabaseName } from './helpers'
+import { createTestClock, openTestLayer, uniqueDatabaseName } from './helpers'
 
 describe('openDataLayer', () => {
   it('erzeugt die Kennung des Geräts einmal und behält sie', async () => {
@@ -166,7 +166,7 @@ describe('DogPhotoStore', () => {
       await layer.dogPhotos.set({
         dogId: 'a',
         mimeType: 'image/png',
-        bytes: new ArrayBuffer(2_000_001),
+        bytes: new ArrayBuffer(200_001),
       }),
     ).toBe(false)
     const seen = await new Promise((resolve) => {
@@ -217,7 +217,7 @@ describe('DogPhotoStore', () => {
 
     const second = await openTestLayer({ name })
 
-    expect(second.database.verno).toBe(4)
+    expect(second.database.verno).toBe(schemaVersions.length)
     expect(await second.dogs.byId(dog.id)).toEqual(dog)
     expect(await second.aids.byId(aid.id)).toEqual(aid)
     expect(await second.learning.candidates()).toEqual([
@@ -225,4 +225,93 @@ describe('DogPhotoStore', () => {
     ])
     expect(Object.keys(await second.exportData())).not.toContain('deviceCache')
   })
+
+  it('ersetzt das Foto eines Hundes und räumt doppelte auf', async () => {
+    const time = createTestClock()
+    const layer = await openTestLayer({ clock: time.clock })
+    const dog = await layer.dogs.create({ name: 'Bruno' })
+    const other = await layer.dogs.create({ name: 'Lotte' })
+    await layer.dogPhotos.set({ dogId: dog.id, mimeType: 'image/jpeg', bytes: bytesOf([1]) })
+    time.advance(1000)
+    await layer.database.table('photos').put({
+      ...(await layer.database.table<{ id: string }, string>('photos').toCollection().first()),
+      id: '01938f6e-0000-7000-8000-000000000099',
+      updatedAt: '2026-12-10T08:00:00.500Z',
+      data: 'CQ==',
+    })
+    expect(readBytes(await layer.dogPhotos.get(dog.id))).toEqual([9])
+    expect(await layer.dogPhotos.list()).toHaveLength(1)
+
+    await layer.dogPhotos.set({ dogId: dog.id, mimeType: 'image/png', bytes: bytesOf([2, 3]) })
+    await layer.dogPhotos.set({ dogId: other.id, mimeType: 'image/webp', bytes: bytesOf([4]) })
+    expect(readBytes(await layer.dogPhotos.get(dog.id))).toEqual([2, 3])
+    expect((await layer.dogPhotos.get(dog.id))?.mimeType).toBe('image/png')
+    expect(await layer.dogPhotos.list()).toHaveLength(2)
+    expect(await layer.database.table('photos').count()).toBe(3)
+
+    await layer.dogPhotos.remove(dog.id)
+    expect((await layer.dogPhotos.list()).map((photo) => photo.dogId)).toEqual([other.id])
+    expect(await layer.database.table('photos').count()).toBe(3)
+  })
+
+  it('zieht Fotos aus der alten Tabelle in Version 5 um und lässt unpassende zurück', async () => {
+    const name = uniqueDatabaseName()
+    const first = await openDataLayer({
+      appVersion: '0.0.0',
+      name,
+      versions: schemaVersions.slice(0, 4),
+    })
+    const dog = await first.dogs.create({ name: 'Bruno' })
+    const legacy = first.database.table('dogPhotos')
+    await legacy.put({ dogId: dog.id, mimeType: 'image/jpeg', bytes: bytesOf([1, 2, 3]) })
+    await legacy.put({ dogId: 'zu-gross', mimeType: 'image/png', bytes: new ArrayBuffer(200_001) })
+    await legacy.put({ dogId: 'leer', mimeType: 'image/png', bytes: new ArrayBuffer(0) })
+    await legacy.put({ dogId: 'falsch', mimeType: 'image/gif', bytes: bytesOf([1]) })
+    first.close()
+
+    const second = await openTestLayer({ name })
+
+    expect(second.database.verno).toBe(schemaVersions.length)
+    expect(second.database.tables.map((table) => table.name)).not.toContain('dogPhotos')
+    expect(readBytes(await second.dogPhotos.get(dog.id))).toEqual([1, 2, 3])
+    const moved = await second.database.table<Record<string, unknown>, string>('photos').toArray()
+    expect(moved).toHaveLength(1)
+    expect(moved[0]).toMatchObject({
+      dogId: dog.id,
+      mimeType: 'image/jpeg',
+      deviceId: second.deviceId,
+      dirty: 1,
+      rev: null,
+      deletedAt: null,
+    })
+    expect(moved[0]?.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/)
+    expect(await second.dogs.byId(dog.id)).toEqual(dog)
+  })
+
+  it('lässt die alte Fototabelle fallen, auch wenn es noch keine Gerätekennung gibt', async () => {
+    const name = uniqueDatabaseName()
+    const first = await openDataLayer({
+      appVersion: '0.0.0',
+      name,
+      versions: schemaVersions.slice(0, 4),
+    })
+    await first.database.table('dogPhotos').put({
+      dogId: 'x',
+      mimeType: 'image/jpeg',
+      bytes: bytesOf([1]),
+    })
+    await first.database.table('settings').clear()
+    first.close()
+
+    const second = await openTestLayer({ name })
+    expect(await second.dogPhotos.list()).toEqual([])
+  })
 })
+
+function bytesOf(values: number[]): ArrayBuffer {
+  return new Uint8Array(values).buffer
+}
+
+function readBytes(photo: { bytes: ArrayBuffer } | undefined): number[] {
+  return Array.from(new Uint8Array(photo?.bytes ?? new ArrayBuffer(0)))
+}

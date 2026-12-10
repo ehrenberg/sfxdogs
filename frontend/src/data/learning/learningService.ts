@@ -47,6 +47,7 @@ export interface AdminTerm {
   id: string
   kind: string
   text: string
+  label?: string
   devices: number
   approved: boolean
 }

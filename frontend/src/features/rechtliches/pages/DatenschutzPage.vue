@@ -39,7 +39,7 @@ import SfxCard from '@/ui/SfxCard.vue'
       <p>
         Deine Einträge werden auf deinem Gerät verschlüsselt, bevor sie gesendet werden. Den
         Schlüssel kennen nur deine Geräte und dein Wiederherstellungscode. Wir können die Einträge
-        nicht lesen. Das gilt auch für Notizen.
+        nicht lesen. Das gilt auch für Notizen und für die Fotos deiner Hunde.
       </p>
       <p>
         Angaben zur Gesundheit deines Hundes bleiben auf deinem Gerät. Sie gehen nur dann

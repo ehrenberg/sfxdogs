@@ -122,7 +122,7 @@ async function deleteAccount(): Promise<void> {
             Lesbar für den Server sind nur die Art eines Eintrags, seine Kennung, der Zeitpunkt der
             letzten Änderung und die Kennung deines Geräts.
           </li>
-          <li>Fotos der Hunde bleiben auf dem Gerät.</li>
+          <li>Fotos der Hunde gehen mit, verkleinert und genauso verschlüsselt.</li>
         </ul>
       </SfxCard>
 

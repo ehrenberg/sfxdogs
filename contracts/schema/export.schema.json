@@ -139,6 +139,12 @@
           "items": {
             "$ref": "https://sfxdogs.bastianswelt.de/schema/health-entry.schema.json"
           }
+        },
+        "photos": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/photo.schema.json"
+          }
         }
       }
     }
