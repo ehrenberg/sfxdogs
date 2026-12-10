@@ -39,6 +39,20 @@ tests/
 - Mobil zuerst ab 390px. Ab 960px Sidebar statt BottomNav.
 - Kein `any`, kein `@ts-ignore`, keine ESLint Ausnahmen ohne Rücksprache.
 
+## Bausteine
+
+Alle Bausteine liegen in `src/ui/` und sind auf `/bausteine` zu sehen. Die Seite steht nicht in der Navigation. Vor einer neuen Komponente dort nachsehen.
+
+| Gruppe               | Bausteine                                                                                                                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grundlagen           | `SfxButton`, `SfxCard`, `SectionHeading`, `PageTitle`, `ExampleTag`, `SfxBadge`, `IconCircle`, `WordMark`, `AppHeader`, `BackBar`, `StatusPill`, `SfxIcon`                                                     |
+| Hunde                | `DogAvatar`, `DogSwitcher`                                                                                                                                                                                     |
+| Eingabe              | `TextField`, `TextArea`, `DateField`, `NumberStepper`, `TagChip`, `ChipGroup`, `SfxToggle`, `CheckRow`, `ChoiceGroup`, `ChoiceCard`, `NoteColorPicker`                                                         |
+| Blätter und Hinweise | `SfxSheet`, `ConfirmDialog`, `UndoToast`, `InfoBanner`                                                                                                                                                         |
+| Schnellcheck         | `CounterButton`, `RatioResult`, `TaskCheckRow`                                                                                                                                                                 |
+| Inhalte              | `EntryCard`, `MilestoneNote`, `MilestoneWall`, `AffirmationCard`, `WalkPath`, `HighlightCard`, `ListGroup`, `ListRow`, `InviteCard`, `MediaRow`, `ProgressDots`, `ProgressBar`, `FloatingAction`, `EmptyState` |
+| Navigation           | `BottomNav`, `Sidebar`                                                                                                                                                                                         |
+
 ## Befehle
 
 Alles läuft in Docker, gestartet im Wurzelordner des Repos. Nie das Node des Rechners nutzen.

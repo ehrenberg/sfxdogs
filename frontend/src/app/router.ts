@@ -30,6 +30,12 @@ export const routes: RouteRecordRaw[] = [
     component: pages[entry.name],
     meta: { title: entry.label },
   })),
+  {
+    name: 'bausteine',
+    path: '/bausteine',
+    component: () => import('@/features/bausteine/pages/BausteinePage.vue'),
+    meta: { title: 'Bausteine' },
+  },
   { path: '/:rest(.*)*', redirect: '/' },
 ]
 
