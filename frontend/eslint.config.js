@@ -6,7 +6,14 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['dist/', 'dev-dist/', 'coverage/', 'test-results/', 'playwright-report/'],
+    ignores: [
+      'dist/',
+      'dev-dist/',
+      'coverage/',
+      'test-results/',
+      'test-results-fullstack/',
+      'playwright-report/',
+    ],
   },
   {
     linterOptions: {

@@ -17,8 +17,9 @@ Prüfe alles, was die CI auch prüft. Erst wenn alles grün ist, gilt eine Aufga
    - `docker compose run --rm -T --no-deps node npm run check` (Prettier, ESLint, vue-tsc, Vitest mit Abdeckung mindestens 80 %, Build)
    - `docker compose run --rm -T e2e npm run e2e` (Playwright in fünf Projekten, axe auf jeder Seite)
    - `docker compose run --rm -T --no-deps node npm audit --audit-level=high`
-5. Doku: Passt `docs/architektur.md` noch? Braucht es ein ADR? Ist die Roadmap aktuell?
-6. Regeln aus `CLAUDE.md` gegenprüfen:
+5. Wenn Konto, Abgleich oder etwas, das sendet, betroffen ist: `./scripts/e2e-full.sh` (drei Browser gegen das echte Backend mit eigener Datenbank).
+6. Doku: Passt `docs/architektur.md` noch? Braucht es ein ADR? Ist die Roadmap aktuell?
+7. Regeln aus `CLAUDE.md` gegenprüfen:
    - keine Code Kommentare im Diff
    - keine Bindestriche oder Gedankenstriche in UI Texten und Doku
    - keine externen URLs zur Laufzeit, keine CDNs

@@ -153,7 +153,7 @@ async function onToggle(wanted: boolean): Promise<void> {
     consentOpen.value = true
     return
   }
-  if (store.onServerCount > 0) {
+  if (await store.isOnServer()) {
     revokeOpen.value = true
     return
   }
@@ -221,7 +221,7 @@ async function revoke(withForget: boolean): Promise<void> {
 
     <section class="gesundheit__section">
       <SectionHeading title="Wo die Daten bleiben" />
-      <template v-if="store.hasAccount">
+      <template v-if="store.hasAccount && store.syncLoaded">
         <SfxToggle
           label="Mit dem Konto abgleichen"
           icon="sync"
@@ -249,7 +249,7 @@ async function revoke(withForget: boolean): Promise<void> {
           gleich nochmal.
         </p>
       </template>
-      <InfoBanner v-else icon="schloss">
+      <InfoBanner v-else-if="!store.hasAccount" icon="schloss">
         Gesundheitsdaten bleiben auf diesem Gerät. Sie werden nie geteilt, auch nicht anonym. In
         einer Sicherung als Datei sind sie enthalten.
       </InfoBanner>

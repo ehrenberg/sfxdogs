@@ -24,3 +24,33 @@ services:
     volumes:
       - ..:/app
     command: npm run e2e
+
+  mailsink:
+    image: node:24-bookworm-slim
+    profiles: ['fullstack']
+    user: '1000:1000'
+    working_dir: /app/frontend
+    volumes:
+      - ..:/app
+    command: node tests/fullstack/mailSink.mjs
+
+  e2e-full:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    profiles: ['fullstack']
+    user: '1000:1000'
+    working_dir: /app/frontend
+    init: true
+    ipc: host
+    environment:
+      HOME: /tmp/home
+      npm_config_cache: /tmp/npm
+      SFX_API_TARGET: http://api-e2e:8000
+      SFX_MAIL_SINK: http://mailsink:8025
+    volumes:
+      - ..:/app
+    depends_on:
+      api-e2e:
+        condition: service_healthy
+      mailsink:
+        condition: service_started
+    command: npm run e2e:full

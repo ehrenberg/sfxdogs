@@ -52,8 +52,12 @@ export class AccountService {
     return observe(() => countPending(this.dependencies.database))
   }
 
+  healthOnServer(): Promise<number> {
+    return countHealthOnServer(this.dependencies.database)
+  }
+
   watchHealthOnServer(): LiveQuery<number> {
-    return observe(() => countHealthOnServer(this.dependencies.database))
+    return observe(() => this.healthOnServer())
   }
 
   forgetHealth(): Promise<number> {

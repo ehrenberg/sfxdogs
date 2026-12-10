@@ -18,6 +18,7 @@
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "e2e:full": "playwright test --config playwright.fullstack.config.ts",
     "icons": "node scripts/generate-pwa-icons.mjs",
     "contracts": "node scripts/generate-contracts.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build"

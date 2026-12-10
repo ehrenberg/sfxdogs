@@ -2,6 +2,7 @@ dist/
 dev-dist/
 coverage/
 test-results/
+test-results-fullstack/
 playwright-report/
 blob-report/
 package-lock.json

@@ -29,6 +29,7 @@
     "build/**/*.ts",
     "tests/**/*.ts",
     "vite.config.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "playwright.fullstack.config.ts"
   ]
 }

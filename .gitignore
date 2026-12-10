@@ -20,6 +20,7 @@ frontend/dist/
 frontend/dev-dist/
 frontend/coverage/
 frontend/test-results/
+frontend/test-results-fullstack/
 frontend/playwright-report/
 frontend/blob-report/
 frontend/playwright/.cache/

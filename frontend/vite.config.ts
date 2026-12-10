@@ -24,6 +24,8 @@ function readVersion(value: unknown): string {
   throw new Error('package.json hat keine Version')
 }
 
+const previewApiTarget = process.env.SFX_API_TARGET
+
 export default defineConfig({
   plugins: [
     sfxIcons(),
@@ -98,6 +100,7 @@ export default defineConfig({
     port: 4173,
     strictPort: true,
     headers: { ...securityHeaders },
+    ...(previewApiTarget === undefined ? {} : { proxy: { '/api': previewApiTarget } }),
   },
   test: {
     environment: 'jsdom',

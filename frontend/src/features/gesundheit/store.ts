@@ -25,6 +25,7 @@ export const useHealthStore = defineStore('health', () => {
   const syncAllowed = computed(() => consentSetting.state.value === true)
   const syncRevoked = computed(() => consentSetting.state.value === false)
   const hasAccount = computed(() => account.state.value.status !== 'signedOut')
+  const syncLoaded = computed(() => consentSetting.loaded.value && onServer.loaded.value)
 
   function refreshToday(): void {
     today.value = data.clock()
@@ -50,6 +51,10 @@ export const useHealthStore = defineStore('health', () => {
     await data.settings.set(healthSyncKey, allowed)
   }
 
+  async function isOnServer(): Promise<boolean> {
+    return (await data.account.healthOnServer()) > 0
+  }
+
   async function forgetOnServer(): Promise<void> {
     await data.account.forgetHealth()
   }
@@ -61,7 +66,9 @@ export const useHealthStore = defineStore('health', () => {
     syncAllowed,
     syncRevoked,
     hasAccount,
+    syncLoaded,
     onServerCount: onServer.state,
+    isOnServer,
     forgetOnServer,
     refreshToday,
     add,

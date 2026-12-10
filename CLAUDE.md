@@ -113,6 +113,7 @@ Alles läuft in Docker aus dem Wurzelordner. Auf dem Rechner selbst gibt es kein
 | Frontend: starten | `docker compose up node`, dann http://localhost:5173 |
 | Frontend: alles prüfen | `docker compose run --rm node npm run check` |
 | Frontend: E2E mit axe | `docker compose run --rm e2e npm run e2e` |
+| Frontend gegen echtes Backend | `./scripts/e2e-full.sh` |
 | Frontend: Audit | `docker compose run --rm node npm audit --audit-level=high` |
 | Backend: Abhängigkeiten | `docker compose run --rm php composer install` |
 | Backend: starten | `docker compose up php db`, dann http://localhost:8000/api/health |
