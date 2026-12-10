@@ -1,0 +1,32 @@
+framework:
+    rate_limiter:
+        login_email:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'
+            lock_factory: null
+        login_client:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+            lock_factory: null
+        verify_client:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
+            lock_factory: null
+        feedback_client:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
+            lock_factory: null
+        survey_client:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
+            lock_factory: null
+        sync_account:
+            policy: sliding_window
+            limit: 600
+            interval: '1 hour'
+            lock_factory: null
