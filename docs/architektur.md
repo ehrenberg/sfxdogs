@@ -23,7 +23,7 @@ Leitlinien:
 | Thema | Gegeben | Folge |
 | --- | --- | --- |
 | Laufzeit | PHP 8.5, kein Docker | Symfony klassisch mit PHP FPM hinter Apache |
-| Datenbank | MySQL oder MariaDB | Doctrine ORM, Doctrine Migrations |
+| Datenbank | MySQL 8.4 | Doctrine ORM, Doctrine Migrations |
 | Hintergrundjobs | Cron, kein Supervisor | Messenger Worker startet jede Minute mit Zeitlimit |
 | Zugang | SSH, kein rsync auf dem Server | Deploy per tar über SSH aus GitHub Actions |
 | Mail | Postfach beim Hoster | Symfony Mailer über SMTP (offen, siehe Fragen) |
@@ -37,7 +37,7 @@ Die Document Root der Subdomain zeigt auf `backend/public/` im App Ordner. Der D
 | Dienst | Image | Aufgabe |
 | --- | --- | --- |
 | `php` | PHP 8.5 CLI mit Composer, aus `backend/docker/` | Symfony, Prüfungen und Tests des Backends |
-| `db` | MariaDB 11.8 | Datenbank für Entwicklung und Tests |
+| `db` | MySQL 8.4 | Datenbank für Entwicklung und Tests |
 | `node` | Node 24 | Vite, Prüfungen und Unit Tests des Frontends |
 | `e2e` | Playwright | E2E Tests mit axe in allen Browsern |
 
@@ -213,7 +213,7 @@ Aufbau unter `frontend/src/data/`:
 
 ## Backend
 
-**Entschieden:** PHP 8.5, Symfony 7.4 LTS, API Platform, Doctrine, MariaDB oder MySQL, Messenger per Cron.
+**Entschieden:** PHP 8.5, Symfony 7.4 LTS, API Platform, Doctrine, MySQL 8.4 wie bei netcup, Messenger per Cron.
 
 | Modul | Inhalt |
 | --- | --- |
@@ -253,7 +253,7 @@ Schutz: RateLimiter pro IP und Konto (Feedback 5, Antworten 20, Anmelden 20 pro 
 | Typen | `declare(strict_types=1)` in jeder Datei | `vue-tsc --noEmit`, `strict`, `noUncheckedIndexedAccess` |
 | Refactoring | Rector, in CI mit `--dry-run` | |
 | Unit Tests | PHPUnit, mindestens 80 % | Vitest mit `fake-indexeddb`, mindestens 80 % |
-| Integration | PHPUnit gegen MariaDB im CI Service Container | |
+| Integration | PHPUnit gegen MySQL 8.4 im CI Service Container | |
 | E2E | | Playwright: Chromium, Firefox, WebKit, Pixel 7, iPhone 14 |
 | Barrierefreiheit | | `@axe-core/playwright`, null Verstöße WCAG 2.2 AA |
 | Abhängigkeiten | `composer audit` | `npm audit --audit-level=high` |

@@ -1,18 +1,18 @@
 services:
   db:
-    image: mariadb:11.8
+    image: mysql:8.4
     environment:
-      MARIADB_DATABASE: sfxdogs
-      MARIADB_USER: sfxdogs
-      MARIADB_PASSWORD: sfxdogs
-      MARIADB_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sfxdogs
+      MYSQL_USER: sfxdogs
+      MYSQL_PASSWORD: sfxdogs
+      MYSQL_ROOT_PASSWORD: root
     ports:
       - "127.0.0.1:3307:3306"
     volumes:
-      - db-data:/var/lib/mysql
+      - db-data-mysql:/var/lib/mysql
       - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test: ["CMD", "mysql", "-h", "127.0.0.1", "-usfxdogs", "-psfxdogs", "-e", "SELECT 1", "sfxdogs_test"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -44,7 +44,7 @@ services:
       APP_ENV: e2e
       APP_SHARE_DIR: var/share-e2e
       APP_SECRET: nur-fuer-den-lokalen-lauf-gegen-das-backend
-      DATABASE_URL: "mysql://root:root@db:3306/sfxdogs_e2e?serverVersion=11.8.2-MariaDB&charset=utf8mb4"
+      DATABASE_URL: "mysql://root:root@db:3306/sfxdogs_e2e?serverVersion=8.4.13&charset=utf8mb4"
       MESSENGER_TRANSPORT_DSN: "sync://"
       MAILER_DSN: "smtp://mailsink:1025"
       APP_URI: "http://127.0.0.1:4173"
@@ -62,4 +62,4 @@ services:
       retries: 40
 
 volumes:
-  db-data:
+  db-data-mysql:

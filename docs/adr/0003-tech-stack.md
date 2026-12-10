@@ -16,3 +16,7 @@ Hosting ist netcup Webhosting 8000: Shared Hosting mit PHP, MySQL, Cron und SSH,
 ## Folgen
 
 Kein Node auf dem Server nötig, das Frontend wird in CI gebaut. Hintergrundjobs laufen nur minütlich.
+
+## Nachtrag vom 10.12.2026
+
+Bei netcup läuft MySQL 8.4. Lokal, in den Tests und in der CI läuft seitdem dieselbe Version statt MariaDB 11.8. Die bestehenden Migrationen liefen auf MySQL ohne Änderung.

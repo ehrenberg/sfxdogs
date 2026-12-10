@@ -15,7 +15,7 @@ Special Effects Dogs ist ein kostenloses Trainingstagebuch für Menschen mit rea
 ## Einstieg
 
 1. `CLAUDE.md` lesen. Dort stehen Regeln, Stack und Ablauf.
-2. Werkzeuge installieren: `git`, `docker` mit Compose, `lefthook`, `gitleaks`. PHP, Composer, Node und MariaDB laufen in Docker.
+2. Werkzeuge installieren: `git`, `docker` mit Compose, `lefthook`, `gitleaks`. PHP, Composer, Node und MySQL laufen in Docker.
 3. Hooks aktivieren: `lefthook install`.
 4. Wo die Arbeit steht, sagt `docs/stand.md`.
 

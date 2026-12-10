@@ -4,7 +4,7 @@ Ergänzt die `CLAUDE.md` im Wurzelordner. Das Gerüst steht seit Epic E2.
 
 ## Stack
 
-PHP 8.5, Symfony 7.4 LTS, API Platform, Doctrine ORM und Migrations, MariaDB oder MySQL, Symfony Messenger mit Doctrine Transport, Symfony Mailer. Prüfung mit PHP CS Fixer (PSR 12), PHPStan Level max mit Symfony und Doctrine Erweiterung, Rector, PHPUnit.
+PHP 8.5, Symfony 7.4 LTS, API Platform, Doctrine ORM und Migrations, MySQL 8.4, Symfony Messenger mit Doctrine Transport, Symfony Mailer. Prüfung mit PHP CS Fixer (PSR 12), PHPStan Level max mit Symfony und Doctrine Erweiterung, Rector, PHPUnit.
 
 ## Geplante Module
 

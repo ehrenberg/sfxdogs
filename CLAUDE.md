@@ -38,7 +38,7 @@ Basti steuert, prüft und entscheidet. Claude Code schreibt den Code. Diese Date
 | --- | --- |
 | Repo | Monorepo mit `frontend/`, `backend/`, `contracts/`, `design/`, `docs/` |
 | Frontend | Vue 3, Vite, PWA, TypeScript strikt, Pinia, Vue Router, Dexie (IndexedDB) |
-| Backend | PHP 8.5, Symfony 7.4 LTS, API Platform, Doctrine, MariaDB oder MySQL |
+| Backend | PHP 8.5, Symfony 7.4 LTS, API Platform, Doctrine, MySQL 8.4 |
 | Jobs | Symfony Messenger, gestartet per Cron |
 | Stil | Prettier, PHP CS Fixer mit PSR 12 |
 | Linter | ESLint mit `typescript-eslint` strict, PHPStan Level max ohne Baseline, Rector |
