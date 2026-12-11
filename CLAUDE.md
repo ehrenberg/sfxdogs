@@ -48,7 +48,7 @@ Basti steuert, prüft und entscheidet. Claude Code schreibt den Code. Diese Date
 | Barrierefreiheit | axe mit Playwright, Pflicht in CI |
 | Git | Lefthook, Conventional Commits, Commitlint |
 | Releases | Semver aus Conventional Commits, automatische Releases |
-| Lokal | Docker Compose mit den Diensten `php`, `db`, `node`, `e2e`. Kein PHP, Composer oder Node direkt auf dem Rechner |
+| Lokal | Docker Compose mit den Diensten `php`, `db`, `mail`, `node`, `e2e`. Kein PHP, Composer oder Node direkt auf dem Rechner |
 | Hosting | netcup Webhosting 8000, Shared, SSH, PHP 8.5, kein Docker |
 | Deploy | Nur aus `main` per Release, Upload als tar über SSH, kein atomares Deploy, kein Staging |
 
@@ -117,6 +117,7 @@ Alles läuft in Docker aus dem Wurzelordner. Auf dem Rechner selbst gibt es kein
 | Frontend: Audit | `docker compose run --rm node npm audit --audit-level=high` |
 | Backend: Abhängigkeiten | `docker compose run --rm php composer install` |
 | Backend: starten | `docker compose up php db`, dann http://localhost:8000/api/health |
+| Mails lokal lesen | http://localhost:8025, startet mit `php` |
 | Backend: alles prüfen | `docker compose run --rm php composer run check` |
 
 Einzelne Skripte im Frontend: `format`, `format:check`, `lint`, `typecheck`, `test`, `test:watch`, `build`, `preview`, `e2e`. Im Backend: `cs:check`, `cs:fix`, `stan`, `rector:check`, `rector:fix`, `test`, `test:unit`.

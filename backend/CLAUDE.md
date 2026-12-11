@@ -44,6 +44,8 @@ Alle Befehle laufen aus dem Wurzelordner über Docker Compose. Davor steht immer
 
 Starten: `docker compose up php db`, danach antwortet `http://localhost:8000/api/health`.
 
+Lokal fängt der Dienst `mail` (Mailpit) alle Mails ab und zeigt sie unter http://localhost:8025. Nichts verlässt den Rechner. `.env.dev` schickt Mails dafür sofort (`MESSENGER_TRANSPORT_DSN=sync://`), auf dem Server laufen sie weiter über die Warteschlange und Cron.
+
 ## Aufbau
 
 - Module liegen unter `src/<Modul>/`. Jetzt gibt es `Health` und `Shared`. Die anderen entstehen mit ihren Epics.
