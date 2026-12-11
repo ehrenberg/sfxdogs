@@ -30,7 +30,12 @@ describe('dogText', () => {
   it('prüft das Geburtsjahr', () => {
     expect(parseBirthYear('', today)).toBeNull()
     expect(parseBirthYear(' 2021 ', today)).toBe('2021')
-    expect(parseBirthYear('21', today)).toBeUndefined()
+    expect(parseBirthYear('2', today)).toBe('2024')
+    expect(parseBirthYear('0', today)).toBe('2026')
+    expect(parseBirthYear('30', today)).toBe('1996')
+    expect(parseBirthYear('31', today)).toBeUndefined()
+    expect(parseBirthYear('202', today)).toBeUndefined()
+    expect(parseBirthYear('zwei', today)).toBeUndefined()
     expect(parseBirthYear('2027', today)).toBeUndefined()
     expect(parseBirthYear('1990', today)).toBeUndefined()
   })
@@ -124,6 +129,16 @@ describe('Onboarding', () => {
     expect(filled.router.currentRoute.value.path).toBe('/')
   })
 
+  it('nimmt beim ersten Hund auch das Alter statt des Jahres', async () => {
+    const { mountApp, router, layer } = await createHarness({ dogs: [] })
+    await mountApp('/willkommen/hund')
+    await fill('Name', 'Mila')
+    await fill('Geburtsjahr oder Alter', '2')
+    await click('Weiter')
+    expect(router.currentRoute.value.path).toBe('/')
+    expect((await layer.dogs.listActive())[0]?.born).toBe('2024')
+  })
+
   it('legt den ersten Hund mit Themen an und zeigt dann Heute', async () => {
     const { mountApp, router, layer } = await createHarness({ dogs: [] })
     const app = await mountApp('/willkommen')
@@ -132,12 +147,17 @@ describe('Onboarding', () => {
 
     await click('Weiter')
     expect(app.text()).toContain('Wie heißt dein Hund? Ein Name reicht.')
+    expect(app.find('[role="alert"]').text()).toContain('Fast geschafft. Wie heißt dein Hund?')
+    expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true')
     await fill('Name', '  Bruno ')
-    await fill('Geboren oder ungefähr', '20')
+    await fill('Geburtsjahr oder Alter', '202')
     await click('Weiter')
-    expect(app.text()).toContain('Gib ein Jahr mit vier Ziffern ein, etwa 2021.')
+    expect(app.find('[role="alert"]').text()).toContain('Schreib das Geburtsjahr, etwa 2021')
+    expect(document.activeElement).toBe(
+      app.findAll('input').find((input) => input.element.value === '202')?.element,
+    )
 
-    await fill('Geboren oder ungefähr', '2022')
+    await fill('Geburtsjahr oder Alter', '2022')
     await click('Rüde')
     await click('Jogger')
     await click('Geräusche')

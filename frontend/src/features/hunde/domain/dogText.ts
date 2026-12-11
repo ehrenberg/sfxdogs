@@ -29,14 +29,27 @@ export function describeDog(dog: Pick<Dog, 'sex' | 'born'>, today: Date): string
   return parts.join(', ')
 }
 
+export const oldestDogYears = 30
+export const bornLabel = 'Geburtsjahr oder Alter'
+export const bornHint = 'Zum Beispiel 2021 oder 5 für fünf Jahre. Ungefähr reicht.'
+export const bornErrorText =
+  'Das haben wir nicht verstanden. Schreib das Geburtsjahr, etwa 2021, oder das Alter in Jahren, etwa 5.'
+export const nameErrorText = 'Wie heißt dein Hund? Ein Name reicht.'
+
 export function parseBirthYear(input: string, today: Date): string | null | undefined {
   const trimmed = input.trim()
   if (trimmed === '') {
     return null
   }
+  if (/^\d{1,2}$/.test(trimmed)) {
+    const age = Number(trimmed)
+    return age <= oldestDogYears ? String(today.getFullYear() - age) : undefined
+  }
   if (!/^\d{4}$/.test(trimmed)) {
     return undefined
   }
   const year = Number(trimmed)
-  return year >= today.getFullYear() - 30 && year <= today.getFullYear() ? trimmed : undefined
+  return year >= today.getFullYear() - oldestDogYears && year <= today.getFullYear()
+    ? trimmed
+    : undefined
 }

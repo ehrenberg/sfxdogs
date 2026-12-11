@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { dataLayer } from '@/app/dataLayer'
 import type { DogSex } from '@/data'
 import ChipGroup from '@/ui/ChipGroup.vue'
 import DogAvatar from '@/ui/DogAvatar.vue'
 import SfxButton from '@/ui/SfxButton.vue'
 import TextField from '@/ui/TextField.vue'
-import { parseBirthYear, sexOptions } from '../domain/dogText'
+import {
+  bornErrorText,
+  bornHint,
+  bornLabel,
+  nameErrorText,
+  parseBirthYear,
+  sexOptions,
+} from '../domain/dogText'
 import { preparePhoto } from '../domain/photo'
 import type { PreparedPhoto } from '../domain/photo'
 import type { DogDraft } from '../store'
@@ -34,6 +41,7 @@ const nameError = ref('')
 const bornError = ref('')
 const photoError = ref('')
 const fileInput = ref<HTMLInputElement | null>(null)
+const form = ref<HTMLFormElement | null>(null)
 
 const chosenSex = computed<DogSex | null>(
   () => sexOptions.find((option) => option.value === sex.value[0])?.value ?? null,
@@ -76,9 +84,12 @@ function reset(): void {
 function submit(): void {
   const trimmed = name.value.trim()
   const year = parseBirthYear(born.value, dataLayer().clock())
-  nameError.value = trimmed === '' ? 'Wie heißt dein Hund? Ein Name reicht.' : ''
-  bornError.value = year === undefined ? 'Gib ein Jahr mit vier Ziffern ein, etwa 2021.' : ''
+  nameError.value = trimmed === '' ? nameErrorText : ''
+  bornError.value = year === undefined ? bornErrorText : ''
   if (trimmed === '' || year === undefined) {
+    void nextTick(() => {
+      form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    })
     return
   }
   emit('save', { name: trimmed.slice(0, 80), born: year, sex: chosenSex.value }, photo.value)
@@ -90,6 +101,7 @@ defineExpose({ reset })
 <template>
   <form
     :id="formId === '' ? undefined : formId"
+    ref="form"
     class="dog-form"
     novalidate
     @submit.prevent="submit"
@@ -114,13 +126,16 @@ defineExpose({ reset })
     <TextField v-model="name" label="Name" :error="nameError" autocomplete="off" required />
     <TextField
       v-model="born"
-      label="Geboren oder ungefähr"
-      hint="Das Jahr reicht."
+      :label="bornLabel"
+      :hint="bornHint"
       inputmode="numeric"
       :error="bornError"
     />
     <ChipGroup v-model="sex" :options="sexOptions" label="Rüde oder Hündin" hint="Wenn du magst" />
     <slot />
+    <p v-if="nameError !== '' || bornError !== ''" class="dog-form__problem" role="alert">
+      Fast geschafft. {{ nameError !== '' ? nameError : bornError }}
+    </p>
     <SfxButton v-if="formId === ''" type="submit" main block>{{ submitLabel }}</SfxButton>
   </form>
 </template>
@@ -143,6 +158,10 @@ defineExpose({ reset })
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-1);
+}
+
+.dog-form__problem {
+  font-weight: 700;
 }
 
 .dog-form__hint,
