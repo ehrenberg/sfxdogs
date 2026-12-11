@@ -24,6 +24,8 @@ Sonnengelb `sun` ist der Grund jeder Seite, Karten liegen in `card` darauf. Text
 
 Begegnungen unterscheiden sich in Helligkeit, nicht nur im Farbton: Geschafft dunkelrot, Ausgewichen dunkelblau, Eskaliert hell und ruhig.
 
+Die Tokens `fur-…`, `scene-…` und `sky-…` gehören nur der 3D Szene mit dem Hund Charakter: Fellfarben, Wiese, Baum und Himmel nach Tageszeit. Sie sind nie Textfarbe und nie Fläche hinter Text.
+
 ## Schrift
 
 Baloo 2 (600, 800) für Überschriften und Zahlen, Nunito (400, 700, 800) für Text. Beide liegen als woff2 unter `fonts/` und werden selbst gehostet, nie über Google Fonts. Nur Latin Teilmenge, sie deckt ä ö ü ß ab. Lizenz SIL OFL 1.1.

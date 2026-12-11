@@ -12,6 +12,7 @@ Am 10.12.2026 hat Basti gesagt, dass Claude Code die Entscheidungsfragen vorerst
 - [ ] „Beim Lernen helfen“ ist seit ADR 0015 vorausgewählt und stützt sich im Text auf Art. 6 Abs. 1 lit. f DSGVO. Trägt das, auch mit Blick auf § 25 TDDDG? Bitte mit prüfen lassen.
 - [ ] Steht deine Mailadresse auf dem Server in `ADMIN_EMAILS` in `backend/.env.local`? Ohne sie zeigt `/admin` nur einen Hinweis.
 - [ ] Springt die untere Leiste auf deinem Handy noch? Der Umbau ist nur in den Browsern der Tests geprüft.
+- [ ] Hund Charakter: Läuft die Szene auf deinem Handy flüssig, und trifft das überarbeitete Modell den Stil? Einschalten unter Mehr, „Hund Charakter“. Offene Wünsche stehen in ADR 0016 unter „Nicht entschieden“.
 - [ ] Gibt es den Vertrag zur Auftragsverarbeitung mit netcup, und stehen die Server in Deutschland? Die Datenschutzseite sagt beides.
 - [ ] Erstes Release über `main`. Der Deploy lief am 10.12.2026 von Hand aus `develop`, `release.yml` ist noch nie gelaufen. Dafür braucht GitHub unter Settings, Actions, General den Haken „Allow GitHub Actions to create and approve pull requests“.
 - [ ] Kommt ein Anmeldecode vom echten Server an, auch bei Gmail und GMX?

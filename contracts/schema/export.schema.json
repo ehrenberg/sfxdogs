@@ -145,6 +145,12 @@
           "items": {
             "$ref": "https://sfxdogs.bastianswelt.de/schema/photo.schema.json"
           }
+        },
+        "dogLooks": {
+          "type": "array",
+          "items": {
+            "$ref": "https://sfxdogs.bastianswelt.de/schema/dog-look.schema.json"
+          }
         }
       }
     }

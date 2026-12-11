@@ -48,6 +48,24 @@ export const tagGroups = ['environment', 'self', 'dog'] as const
 export const aidRatings = ['helps', 'okay', 'doesNotFit'] as const
 export const healthKinds = ['vet', 'medication', 'weight', 'heat', 'pain'] as const
 export const photoMimeTypes = ['image/jpeg', 'image/png', 'image/webp'] as const
+export const dogLookSizes = ['small', 'medium', 'large'] as const
+export const dogLookCoats = [
+  'cream',
+  'gold',
+  'fox',
+  'brown',
+  'chocolate',
+  'black',
+  'grey',
+  'white',
+] as const
+export const dogLookPatterns = ['plain', 'socks', 'mask', 'belly', 'patches', 'spots'] as const
+export const dogLookEars = ['upright', 'floppy', 'tipped'] as const
+export const dogLookTails = ['long', 'curled', 'short', 'bushy'] as const
+export const dogLookSnouts = ['short', 'medium', 'long'] as const
+export const dogLookFurs = ['short', 'fluffy'] as const
+export const dogLookCollars = ['none', 'spark', 'dusk', 'sun', 'leaf'] as const
+export const dogLookExtras = ['none', 'bandana', 'harness', 'bow'] as const
 export const maxPhotoBytes = 200_000
 export const maxPhotoDataLength = Math.ceil(maxPhotoBytes / 3) * 4
 
@@ -205,6 +223,24 @@ export const entitySchemas = {
       data: { type: 'string', minLength: 4, maxLength: maxPhotoDataLength },
     },
   ),
+  dogLooks: defineEntity(
+    'dog-look',
+    'DogLook',
+    'Das Aussehen eines Hundes als Charakter in der Szene. Ein Datensatz je Hund.',
+    {
+      dogId: recordId,
+      size: oneOf(dogLookSizes),
+      coat: oneOf(dogLookCoats),
+      secondCoat: oneOf(dogLookCoats),
+      pattern: oneOf(dogLookPatterns),
+      ears: oneOf(dogLookEars),
+      tail: oneOf(dogLookTails),
+      snout: oneOf(dogLookSnouts),
+      fur: oneOf(dogLookFurs),
+      collar: oneOf(dogLookCollars),
+      extra: oneOf(dogLookExtras),
+    },
+  ),
 } as const
 
 export type TableName = keyof typeof entitySchemas
@@ -227,12 +263,14 @@ export const tableNames = [
   'aids',
   'healthEntries',
   'photos',
+  'dogLooks',
 ] as const satisfies readonly TableName[]
 
 export const laterTables = [
   'aids',
   'healthEntries',
   'photos',
+  'dogLooks',
 ] as const satisfies readonly TableName[]
 
 export type LaterTable = (typeof laterTables)[number]

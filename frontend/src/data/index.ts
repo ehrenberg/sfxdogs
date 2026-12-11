@@ -13,6 +13,7 @@ import { LearningService } from './learning/learningService'
 import type { ImportSummary } from './exportImport'
 import { AffirmationRepository } from './repositories/affirmationRepository'
 import { AidRepository } from './repositories/aidRepository'
+import { DogLookRepository } from './repositories/dogLookRepository'
 import { DogRepository } from './repositories/dogRepository'
 import { FirstTimeRepository } from './repositories/firstTimeRepository'
 import { HealthEntryRepository } from './repositories/healthEntryRepository'
@@ -68,6 +69,7 @@ export interface DataLayer {
   readonly aids: AidRepository
   readonly healthEntries: HealthEntryRepository
   readonly dogPhotos: DogPhotoStore
+  readonly dogLooks: DogLookRepository
   readonly account: AccountService
   readonly feedback: FeedbackService
   readonly admin: AdminService
@@ -116,6 +118,7 @@ export async function openDataLayer(options: DataLayerOptions): Promise<DataLaye
     inboxItems: new InboxItemRepository(context, 'inboxItems'),
     healthEntries: new HealthEntryRepository(context, 'healthEntries'),
     dogPhotos: new DogPhotoStore(new PhotoRepository(context, 'photos')),
+    dogLooks: new DogLookRepository(context, 'dogLooks'),
     account: new AccountService({
       database,
       api,
@@ -193,6 +196,15 @@ export {
   aidRatings,
   healthKinds,
   dogColors,
+  dogLookCoats,
+  dogLookCollars,
+  dogLookEars,
+  dogLookExtras,
+  dogLookFurs,
+  dogLookPatterns,
+  dogLookSizes,
+  dogLookSnouts,
+  dogLookTails,
   dogSexes,
   firstTimeCategories,
   methodStatuses,

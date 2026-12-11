@@ -10,8 +10,19 @@ import { setDataLayer } from '@/app/dataLayer'
 import { installOnboardingGuard } from '@/app/guards'
 import { createAppRouter } from '@/app/router'
 import type { DataLayer, Dog, Fetcher } from '@/data'
+import type { StageRenderer } from '@/features/charakter/scene/stage'
 import { createTestClock, openTestLayer } from './data/helpers'
 import type { TestClock } from './data/helpers'
+
+const sceneStub = vi.hoisted((): { renderer: StageRenderer | null } => ({ renderer: null }))
+
+export function useSceneRenderer(renderer: StageRenderer | null): void {
+  sceneStub.renderer = renderer
+}
+
+vi.mock('@/features/charakter/scene/webgl', () => ({
+  rendererFactory: { create: () => sceneStub.renderer },
+}))
 
 vi.mock('virtual:pwa-register/vue', async () => {
   const { ref } = await import('vue')
@@ -39,6 +50,7 @@ afterEach(() => {
     wrapper.unmount()
   }
   setDataLayer(undefined)
+  sceneStub.renderer = null
   document.body.innerHTML = ''
   document.documentElement.className = ''
 })

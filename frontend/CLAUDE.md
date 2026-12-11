@@ -11,7 +11,7 @@ Vue 3 mit Composition API und `<script setup lang="ts">`, Vite, TypeScript mit `
 ```
 src/
   app/          Einstieg, Router, Layout, Navigation
-  features/     ein Ordner pro Fachbereich: heute, erste-male, fortschritt, themen, konto, einstellungen
+  features/     ein Ordner pro Fachbereich: heute, erste-male, fortschritt, themen, konto, charakter und weitere
     <feature>/
       pages/
       components/
@@ -80,4 +80,5 @@ Alles läuft in Docker, gestartet im Wurzelordner des Repos. Nie das Node des Re
 - Nach jeder Änderung an `src/data/schema/entities.ts` die Verträge neu erzeugen.
 - Stores öffnen die Daten nur über `openDataLayer` aus `src/data`.
 - Eine neue Seite bekommt einen Eintrag in `tests/e2e/pages.ts`, damit axe sie prüft.
+- three.js wird nur in `src/features/charakter/scene/` importiert und nur über `DogScene.vue` nachgeladen. Tests, die die App aufbauen, bekommen über `useSceneRenderer` aus `tests/unit/harness.ts` einen Ersatz für den Renderer.
 - `tests/fullstack/` läuft gegen das echte Backend mit eigener Datenbank `sfxdogs_e2e`. Das Skript startet API und Mail Auffang frisch und räumt danach auf. Mails landen in `tests/fullstack/mailSink.mjs`, nichts verlässt den Rechner.

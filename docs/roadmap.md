@@ -30,6 +30,7 @@ Nach E6 ist die App lokal nutzbar und kann mit ersten Haltern getestet werden.
 | E13 Gesundheit | Tierarzt, Medikamente, Gewicht, Läufigkeit, Schmerzen, verschlüsselt. Fertig | 2 bis 4 | 5 bis 8 |
 | E14 Hilfsmittel und Snacks | Zähler, Bewertung, Top Snacks. Fertig | 1 bis 2 | 3 bis 5 |
 | E15 Unsere Woche | Karte als Bild für den Gruppenchat, Web Share. Fertig | 1 bis 2 | 3 bis 5 |
+| E22 Hund Charakter | Gestalter für das Aussehen, einschaltbare 3D Szene auf der Startseite mit 17 Verhalten, Streicheln, Ball, Leckerli, Pause. Fertig, siehe ADR 0016 | 2 bis 4 | 10 bis 20 |
 | E16 Lernen aus Eingaben | Opt in, wöchentlicher Upload, Zählung, Freigabe im Admin. Fertig, mit abwählbaren Begriffen und Vorschlägen beim Anlegen | 2 bis 4 | 5 bis 8 |
 
 ## Phase 3: Trainer

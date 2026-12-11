@@ -136,14 +136,19 @@ Entitäten Phase 1 (**Vorschlag**, ADR 0009). Die Felder stehen in `frontend/src
 | Setting | `settings` | `key`, `value` | global |
 | Aid | `aids` | `name`, `rating` (`helps`, `okay`, `doesNotFit`), `note` | Dog |
 | HealthEntry | `healthEntries` | `kind` (`vet`, `medication`, `weight`, `heat`, `pain`), `title`, `note`, `happenedOn`, `time`, `until`, `weightGrams` | Dog |
+| DogLook | `dogLooks` | `size`, `coat`, `secondCoat`, `pattern`, `ears`, `tail`, `snout`, `fur`, `collar`, `extra` | Dog |
 
 Das Foto je Hund ist seit Dexie Version 5 die Entität Photo in der Tabelle `photos` mit `dogId`, `mimeType` und `data` als Base64, höchstens 200 kB. Es geht wie alles andere verschlüsselt in den Abgleich und ist freiwilliger Teil des Exports. Die alte lokale Tabelle `dogPhotos` zieht beim Upgrade um und entfällt. Gibt es je Hund mehrere Fotos, gilt das mit dem neuesten `updatedAt`.
+
+DogLook kam mit Dexie Version 6 dazu und hält das Aussehen des Hund Charakters, ein Datensatz je Hund. Die Version legt nur die Tabelle an. Im Export ist sie freiwillig. Gibt es je Hund mehrere, gilt der mit dem neuesten `updatedAt`. Ohne Datensatz rechnet die App ein festes Aussehen aus der Kennung des Hundes.
 
 Dexie Version 4 legt die lokale Tabelle `deviceCache` an. Sie hält, was nur dieses Gerät betrifft und nicht in eine Einstellung passt: abgewählte Begriffe und geladene Vorschläge für „Lernen aus Eingaben“. Sie ist weder im Export noch im Abgleich.
 
 „Lernen aus Eingaben“ unter `/mehr/lernen` ist beim Einrichten sichtbar vorausgewählt (ADR 0015). Die Einstellung `device.learningEnabled` kennt drei Zustände: `true`, `false` und noch nicht entschieden. Unentschiedene Geräte fragt die Startseite einmal, bis dahin wird nichts gesendet. Der Dienst `LearningService` baut das Wochenpaket aus eigenen Tags der Gruppe Umgebung und den Namen von Themen, Methoden und Hilfsmitteln, ohne abgewählte Begriffe. Nach dem Senden holt er die freigegebenen Begriffe. Die Komponente `TermSuggestions` zeigt sie beim Anlegen von Thema, Methode, Hilfsmittel und Tag. Ist es aus, wird nichts geladen und nichts gezeigt.
 
 Aid und HealthEntry kamen in Phase 2 mit Dexie Version 3 dazu. Die Version legt nur die beiden Tabellen an, bestehende Daten bleiben unverändert. Im Export sind beide Tabellen freiwillig, damit ältere Sicherungen weiter gelesen werden.
+
+Der Hund Charakter wird unter `/mehr/aussehen` gestaltet. Wer es dort einschaltet, sieht ihn in einer 3D Szene auf der Startseite. Standard ist aus. `features/charakter/domain/` rechnet Aussehen, Verhalten, Posen und Regie als reine Funktionen. `features/charakter/scene/` baut daraus mit three.js Modell und Welt aus einfachen Körpern, ohne Modelldateien. three.js ist gebündelt und wird erst mit der Szene geladen. Farben kommen aus den Tokens. Die Szene sendet nichts. Einzelheiten in ADR 0016.
 
 Die Karte „Unsere Woche“ unter `/fortschritt/woche` wird auf dem Gerät auf ein Canvas gezeichnet. `features/woche/domain/weekCard.ts` rechnet Inhalt und Zeichenschritte als reine Funktionen aus, `paintCard.ts` setzt sie um. Die Farben kommen zur Laufzeit aus den Tokens. Gespeichert wird als PNG, geteilt über Web Share, wenn das Gerät Dateien teilen kann. Die App selbst sendet dabei nichts.
 

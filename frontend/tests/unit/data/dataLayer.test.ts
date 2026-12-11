@@ -4,7 +4,7 @@ import { schemaVersions } from '@/data/db/schemaVersions'
 import type { SchemaVersion } from '@/data/db/schemaVersions'
 import { affirmationSeeds, seedDeviceId, tagSeeds } from '@/data/seeds/seedData'
 import { recordIssues } from '@/data/schema/records'
-import { createTestClock, openTestLayer, uniqueDatabaseName } from './helpers'
+import { createTestClock, openTestLayer, sampleLook, uniqueDatabaseName } from './helpers'
 
 describe('openDataLayer', () => {
   it('erzeugt die Kennung des Geräts einmal und behält sie', async () => {
@@ -305,6 +305,77 @@ describe('DogPhotoStore', () => {
 
     const second = await openTestLayer({ name })
     expect(await second.dogPhotos.list()).toEqual([])
+  })
+})
+
+describe('Aussehen eines Hundes', () => {
+  it('bringt Daten aus Version 5 unverändert in Version 6 mit dem Aussehen', async () => {
+    const name = uniqueDatabaseName()
+    const first = await openDataLayer({
+      appVersion: '0.0.0',
+      name,
+      versions: schemaVersions.slice(0, 5),
+    })
+    const dog = await first.dogs.create({ name: 'Bruno' })
+    expect(first.database.tables.map((table) => table.name)).not.toContain('dogLooks')
+    first.close()
+
+    const second = await openTestLayer({ name })
+
+    expect(second.database.verno).toBe(schemaVersions.length)
+    expect(await second.dogs.byId(dog.id)).toEqual(dog)
+    expect(await second.dogLooks.list()).toEqual([])
+  })
+
+  it('legt an, ändert denselben Datensatz und löscht weich', async () => {
+    const time = createTestClock()
+    const layer = await openTestLayer({ clock: time.clock })
+    const dog = await layer.dogs.create({ name: 'Bruno' })
+
+    const created = await layer.dogLooks.setForDog(dog.id, sampleLook)
+    expect(created).toMatchObject({ ...sampleLook, dogId: dog.id, dirty: true, deletedAt: null })
+    expect(created.deviceId).toBe(layer.deviceId)
+
+    time.advance(1000)
+    const changed = await layer.dogLooks.setForDog(dog.id, { ...sampleLook, ears: 'upright' })
+    expect(changed.id).toBe(created.id)
+    expect(changed.ears).toBe('upright')
+    expect(changed.updatedAt > created.updatedAt).toBe(true)
+    expect(await layer.dogLooks.list()).toHaveLength(1)
+
+    await layer.dogLooks.softDelete(created.id)
+    expect(await layer.dogLooks.forDog(dog.id)).toBeUndefined()
+    const stored = await layer.database
+      .table<{ deletedAt: string | null }, string>('dogLooks')
+      .get(created.id)
+    expect(stored?.deletedAt).not.toBeNull()
+  })
+
+  it('behält je Hund nur das neueste Aussehen, wenn zwei Geräte eines angelegt haben', async () => {
+    const time = createTestClock()
+    const layer = await openTestLayer({ clock: time.clock })
+    const dog = await layer.dogs.create({ name: 'Bruno' })
+    const other = await layer.dogs.create({ name: 'Mila' })
+    const older = await layer.dogLooks.create({ dogId: dog.id, ...sampleLook })
+    time.advance(1000)
+    const newer = await layer.dogLooks.create({ dogId: dog.id, ...sampleLook, coat: 'black' })
+    await layer.dogLooks.setForDog(other.id, sampleLook)
+
+    expect((await layer.dogLooks.forDog(dog.id))?.id).toBe(newer.id)
+
+    time.advance(1000)
+    const kept = await layer.dogLooks.setForDog(dog.id, { ...sampleLook, coat: 'fox' })
+    expect(kept.id).toBe(newer.id)
+    expect((await layer.dogLooks.listForDog(dog.id)).map((look) => look.id)).toEqual([newer.id])
+    expect(await layer.dogLooks.byId(older.id)).toBeUndefined()
+    expect(await layer.dogLooks.listForDog(other.id)).toHaveLength(1)
+  })
+
+  it('lehnt unbekannte Merkmale ab', async () => {
+    const layer = await openTestLayer()
+    const dog = await layer.dogs.create({ name: 'Bruno' })
+    const wrong = { ...sampleLook, coat: 'pink' } as unknown as typeof sampleLook
+    await expect(layer.dogLooks.setForDog(dog.id, wrong)).rejects.toThrow()
   })
 })
 

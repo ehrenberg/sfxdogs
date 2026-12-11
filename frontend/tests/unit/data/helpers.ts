@@ -1,6 +1,19 @@
 import { afterEach } from 'vitest'
 import { openDataLayer } from '@/data'
-import type { DataLayer, DataLayerOptions } from '@/data'
+import type { DataLayer, DataLayerOptions, DogLookTraits } from '@/data'
+
+export const sampleLook: DogLookTraits = {
+  size: 'medium',
+  coat: 'gold',
+  secondCoat: 'white',
+  pattern: 'plain',
+  ears: 'floppy',
+  tail: 'long',
+  snout: 'medium',
+  fur: 'short',
+  collar: 'none',
+  extra: 'none',
+}
 
 export interface TestClock {
   clock: () => Date

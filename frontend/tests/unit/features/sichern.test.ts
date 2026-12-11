@@ -121,6 +121,7 @@ describe('MehrPage und Datenschutz', () => {
       .map((link) => link.attributes('href'))
     expect(links).toEqual([
       '/mehr/hunde',
+      '/mehr/aussehen',
       '/themen',
       '/mehr/gesundheit',
       '/mehr/konto',

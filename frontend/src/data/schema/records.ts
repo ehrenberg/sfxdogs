@@ -31,6 +31,7 @@ export interface ContractRecords {
   aids: FromSchema<typeof entitySchemas.aids>
   healthEntries: FromSchema<typeof entitySchemas.healthEntries>
   photos: FromSchema<typeof entitySchemas.photos>
+  dogLooks: FromSchema<typeof entitySchemas.dogLooks>
 }
 
 export type ContractRecord<Table extends TableName> = ContractRecords[Table]
@@ -63,6 +64,7 @@ interface DefaultedFields {
   aids: 'rating' | 'note'
   healthEntries: 'title' | 'note' | 'time' | 'until' | 'weightGrams'
   photos: never
+  dogLooks: never
 }
 
 type DefaultedKey<Table extends TableName> = DefaultedFields[Table] & keyof FieldsOf<Table>
@@ -89,9 +91,14 @@ export type Setting = LocalRecord<'settings'>
 export type Aid = LocalRecord<'aids'>
 export type HealthEntry = LocalRecord<'healthEntries'>
 export type Photo = LocalRecord<'photos'>
+export type DogLook = LocalRecord<'dogLooks'>
 
 export type DogColor = Dog['color']
 export type DogSex = NonNullable<Dog['sex']>
+export type DogLookFields = FieldsOf<'dogLooks'>
+export type DogLookTraits = Omit<DogLookFields, 'dogId'>
+export type DogLookCoat = DogLook['coat']
+export type DogLookCollar = DogLook['collar']
 export type FirstTimeCategory = FirstTime['category']
 export type NoteColor = FirstTime['noteColor']
 export type TopicPlace = NonNullable<Topic['place']>

@@ -1,5 +1,5 @@
 import type { Transaction } from 'dexie'
-import type { TableName } from '../schema/entities'
+import type { LaterTable, TableName } from '../schema/entities'
 import { legacyPhotoTable, movePhotosIntoRecords } from './photoUpgrade'
 
 export interface SchemaVersion {
@@ -11,7 +11,7 @@ export interface SchemaVersion {
 const syncIndexes = 'id, updatedAt, dirty'
 
 const versionOneStores: Readonly<
-  Record<Exclude<TableName, 'aids' | 'healthEntries' | 'photos'> | typeof legacyPhotoTable, string>
+  Record<Exclude<TableName, LaterTable> | typeof legacyPhotoTable, string>
 > = {
   dogs: syncIndexes,
   walks: `${syncIndexes}, dogId, [dogId+walkedAt]`,
@@ -52,10 +52,15 @@ const versionFiveStores: Readonly<Record<'photos' | typeof legacyPhotoTable, str
   dogPhotos: null,
 }
 
+const versionSixStores: Readonly<Record<'dogLooks', string>> = {
+  dogLooks: `${syncIndexes}, dogId`,
+}
+
 export const schemaVersions: readonly SchemaVersion[] = [
   { version: 1, stores: versionOneStores },
   { version: 2, stores: versionTwoStores },
   { version: 3, stores: versionThreeStores },
   { version: 4, stores: versionFourStores },
   { version: 5, stores: versionFiveStores, upgrade: movePhotosIntoRecords },
+  { version: 6, stores: versionSixStores },
 ]

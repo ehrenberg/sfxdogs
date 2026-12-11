@@ -14,6 +14,7 @@ import EintragPage from '@/features/heute/pages/EintragPage.vue'
 import HeutePage from '@/features/heute/pages/HeutePage.vue'
 import BestaetigenPage from '@/features/konto/pages/BestaetigenPage.vue'
 import KontoPage from '@/features/konto/pages/KontoPage.vue'
+import AussehenPage from '@/features/charakter/pages/AussehenPage.vue'
 import HundePage from '@/features/hunde/pages/HundePage.vue'
 import MehrPage from '@/features/mehr/pages/MehrPage.vue'
 import ErsterHundPage from '@/features/onboarding/pages/ErsterHundPage.vue'
@@ -166,6 +167,12 @@ const flowRoutes: RouteRecordRaw[] = [
     meta: { title: 'Unsere Woche', bare: true },
   },
   { name: 'hunde', path: '/mehr/hunde', component: HundePage, meta: { title: 'Hunde' } },
+  {
+    name: 'aussehen',
+    path: '/mehr/aussehen/:id?',
+    component: AussehenPage,
+    meta: { title: 'Aussehen' },
+  },
   {
     name: 'lernen',
     path: '/mehr/lernen',

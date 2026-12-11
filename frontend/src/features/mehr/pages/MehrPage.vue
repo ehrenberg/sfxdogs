@@ -65,6 +65,12 @@ const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer(
     <ListGroup>
       <ListRow title="Hunde" :subtitle="dogNames" icon="hund" to="/mehr/hunde" />
       <ListRow
+        title="Hund Charakter"
+        subtitle="Aussehen gestalten, Wiese auf der Startseite"
+        icon="funke"
+        to="/mehr/aussehen"
+      />
+      <ListRow
         title="Themen und Methoden"
         :subtitle="topicCountText(topics.topics.length)"
         icon="thema"

@@ -116,6 +116,13 @@ onMounted(() => {
             Bearbeiten
           </SfxButton>
           <SfxButton
+            variant="sun"
+            :to="`/mehr/aussehen/${dog.id}`"
+            :aria-label="`Aussehen von ${dog.name} gestalten`"
+          >
+            Aussehen
+          </SfxButton>
+          <SfxButton
             v-if="dogs.dogs.length > 1"
             variant="text"
             :aria-label="`${dog.name} archivieren`"
@@ -208,6 +215,7 @@ onMounted(() => {
 .hunde__actions,
 .hunde__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }

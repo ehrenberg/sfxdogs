@@ -4,6 +4,8 @@ import { RouterLink } from 'vue-router'
 import TopBar from '@/app/TopBar.vue'
 import { addDays, formatDayAndTime, formatLongDate } from '@/app/dates'
 import { toLocalDate } from '@/data'
+import DogScene from '@/features/charakter/components/DogScene.vue'
+import { useCharacterStore } from '@/features/charakter/store'
 import { isRecent } from '@/features/erste-male/domain/firstTimeText'
 import SurveyCard from '@/features/feedback/components/SurveyCard.vue'
 import { useFeedbackStore } from '@/features/feedback/store'
@@ -38,6 +40,7 @@ const topics = useTopicsStore()
 const account = useAccountStore()
 const feedback = useFeedbackStore()
 const learning = useLearningStore()
+const character = useCharacterStore()
 
 const dogName = computed(() => dogs.currentDog?.name ?? 'deinem Hund')
 const days = computed(() =>
@@ -67,6 +70,22 @@ onMounted(() => {
   <article class="heute">
     <TopBar />
     <PageTitle :title="`Heute mit ${dogName}`" :eyebrow="formatLongDate(diary.today)" />
+
+    <DogScene
+      v-if="character.enabled && dogs.currentDog"
+      :key="dogs.currentDog.id"
+      :name="dogs.currentDog.name"
+      :look="character.lookFor(dogs.currentDog.id)"
+      :hour="diary.today.getHours()"
+      :good-moments-today="diary.todaysMoments.length"
+      :paused="character.paused"
+      :seed="dogs.currentDog.id"
+      @update:paused="character.setPaused"
+    >
+      <SfxButton variant="text" :to="`/mehr/aussehen/${dogs.currentDog.id}`">
+        Aussehen ändern
+      </SfxButton>
+    </DogScene>
 
     <SfxCard>
       <WalkPath
