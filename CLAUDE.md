@@ -17,7 +17,7 @@ Basti steuert, prüft und entscheidet. Claude Code schreibt den Code. Diese Date
 - Keine Code Kommentare. Weder in PHP noch in TypeScript, Vue, CSS, YAML oder Shell. Code erklärt sich über Namen. Ausnahme nur, wo ein Werkzeug eine Annotation braucht.
 - Keine KI und kein LLM in der App. Keine bezahlten APIs.
 - Keine externen CDNs, keine Google Fonts, keine Tracker, keine Analyse Tools. Alles wird selbst ausgeliefert.
-- DSGVO streng. Jede Funktion, die etwas sendet, ist standardmäßig aus und zeigt vorher, was gesendet wird. Einträge zur Gesundheit eines Hundes sind keine Gesundheitsdaten nach Art. 9. Sie gehen mit dem Konto verschlüsselt mit wie alle Einträge und werden nie geteilt, siehe ADR 0014.
+- DSGVO streng. Jede Funktion, die etwas sendet, ist standardmäßig aus und zeigt vorher, was gesendet wird. Einzige Ausnahme ist „Beim Lernen helfen“: Es ist beim Einrichten sichtbar vorausgewählt, siehe ADR 0015. Einträge zur Gesundheit eines Hundes sind keine Gesundheitsdaten nach Art. 9. Sie gehen mit dem Konto verschlüsselt mit wie alle Einträge und werden nie geteilt, siehe ADR 0014.
 - Konto ist empfohlen, aber freiwillig. Die App funktioniert ohne Konto vollständig. Ein später angelegtes Konto übernimmt alle lokalen Daten.
 - Impressum verweist auf https://bastianswelt.de/impressum. Die App hat nur eine eigene Datenschutzseite.
 - Mobil zuerst, 390px Referenzbreite. Trefffläche mindestens 44px.

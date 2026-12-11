@@ -39,3 +39,4 @@ Was wird leichter, was schwerer?
 | 0012 | Module der Phase 2 | Entschieden |
 | 0013 | Antworten von Basti vom 10.12.2026 | Entschieden |
 | 0014 | Zweite Antwortrunde vom 10.12.2026 | Entschieden |
+| 0015 | Rückmeldung von Basti vom 11.12.2026 | Entschieden, Ausgestaltung vorgeschlagen |

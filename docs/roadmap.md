@@ -38,7 +38,7 @@ Geplant in `docs/phase-3-trainer.md`, noch nicht begonnen. Kurse werden im Daten
 
 | Epic | Inhalt | Mit Claude Code | Manuell |
 | --- | --- | --- | --- |
-| E17 Freigabe pro Hund | Einladungslink, Rollen, Widerruf, Schlüsselteilung | 5 bis 8 | 10 bis 15 |
+| E17 Freigabe pro Hund | Einladungslink, Rollen für Trainer und Bezugspersonen, Widerruf, Schlüsselteilung | 7 bis 11 | 14 bis 20 |
 | E18 Trainer Arbeitsbereich | Lesen, Kommentare, Pläne und Aufgaben | 4 bis 7 | 10 bis 15 |
 | E19 Kurse | Kursstruktur, Teilnehmer, Inhalte | 4 bis 8 | 10 bis 20 |
 

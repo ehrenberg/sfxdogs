@@ -93,7 +93,7 @@ Seiten der App:
 | `/mehr`, `/mehr/hunde`, `/mehr/sichern`, `/mehr/datenschutz` | Hunde, Sicherung, Rechtliches |
 | `/mehr/konto`, `/willkommen/konto`, `/konto/bestaetigen` | Konto anlegen, anmelden, abgleichen, löschen |
 | `/mehr/feedback` | Feedback mit Vorschau dessen, was gesendet wird, und der Schalter für Mini Fragen |
-| `/admin` | Pflege: Feedback und Mini Fragen, nur für Admins |
+| `/admin` | Admin: Übersicht mit Zahlen, nur für Admins. Darunter `/admin/feedback`, `/admin/fragen`, `/admin/begriffe` |
 | `/bausteine` | Galerie der Bausteine, nicht in der Navigation |
 
 Die Datenschicht wird beim Start einmal geöffnet (`src/app/bootstrap.ts`) und über `dataLayer()` an die Stores gegeben. `useLive` verbindet Dexie liveQuery mit Vue. Live Abfragen laufen immer über `observe` aus `src/data/repositories/liveQuery.ts`, nur so verfolgt Dexie auch Lesezugriffe nach dem ersten `await`.
@@ -141,7 +141,7 @@ Das Foto je Hund ist seit Dexie Version 5 die Entität Photo in der Tabelle `pho
 
 Dexie Version 4 legt die lokale Tabelle `deviceCache` an. Sie hält, was nur dieses Gerät betrifft und nicht in eine Einstellung passt: abgewählte Begriffe und geladene Vorschläge für „Lernen aus Eingaben“. Sie ist weder im Export noch im Abgleich.
 
-„Lernen aus Eingaben“ unter `/mehr/lernen` ist aus, bis es eingeschaltet wird. Der Dienst `LearningService` baut das Wochenpaket aus eigenen Tags der Gruppe Umgebung und den Namen von Themen, Methoden und Hilfsmitteln, ohne abgewählte Begriffe. Nach dem Senden holt er die freigegebenen Begriffe. Die Komponente `TermSuggestions` zeigt sie beim Anlegen von Thema, Methode, Hilfsmittel und Tag. Ohne Opt in wird nichts geladen und nichts gezeigt.
+„Lernen aus Eingaben“ unter `/mehr/lernen` ist beim Einrichten sichtbar vorausgewählt (ADR 0015). Die Einstellung `device.learningEnabled` kennt drei Zustände: `true`, `false` und noch nicht entschieden. Unentschiedene Geräte fragt die Startseite einmal, bis dahin wird nichts gesendet. Der Dienst `LearningService` baut das Wochenpaket aus eigenen Tags der Gruppe Umgebung und den Namen von Themen, Methoden und Hilfsmitteln, ohne abgewählte Begriffe. Nach dem Senden holt er die freigegebenen Begriffe. Die Komponente `TermSuggestions` zeigt sie beim Anlegen von Thema, Methode, Hilfsmittel und Tag. Ist es aus, wird nichts geladen und nichts gezeigt.
 
 Aid und HealthEntry kamen in Phase 2 mit Dexie Version 3 dazu. Die Version legt nur die beiden Tabellen an, bestehende Daten bleiben unverändert. Im Export sind beide Tabellen freiwillig, damit ältere Sicherungen weiter gelesen werden.
 
@@ -221,8 +221,8 @@ Aufbau unter `frontend/src/data/`:
 | Sync | Push und Pull, Revisionen |
 | Feedback | `POST /api/feedback`: Idee, Fehler, Lob. Gespeichert werden nur Art, Text, Version und auf Wunsch eine Adresse. Mail an `FEEDBACK_TO` über Messenger |
 | Survey | `GET /api/survey/current`, `POST /api/survey/answers`. Antworten ohne jede Kennung |
-| Learning | `POST /api/learning/packages`, `DELETE /api/learning/packages/{Kennung}`, `GET /api/learning/terms` für freigegebene Begriffe in der Schreibweise des ersten Geräts. Tabellen `learning_term`, `learning_sighting`, `learning_contributor`. Die Kennung liegt nur als HMAC vor. Pflege: `GET /api/admin/learning` zeigt Begriffe ab zehn Geräten, `PUT /api/admin/learning/{id}/approved` gibt frei |
-| Admin | `/api/admin/…`: Feedback lesen und löschen, Fragen anlegen, freischalten, auswerten. Nur für Adressen aus `ADMIN_EMAILS`. Oberfläche in der App unter `/admin` |
+| Learning | `POST /api/learning/packages`, `DELETE /api/learning/packages/{Kennung}`, `GET /api/learning/terms` für freigegebene Begriffe in der Schreibweise des ersten Geräts. Tabellen `learning_term`, `learning_sighting`, `learning_contributor`. Die Kennung liegt nur als HMAC vor. Pflege: `GET /api/admin/learning` zeigt Begriffe ab dem ersten Gerät und alle übernommenen, `PUT /api/admin/learning/{id}/approved` übernimmt in die Auswahl für alle. Übernommene bleiben, auch ohne Gerät |
+| Admin | `/api/admin/…`: `GET /api/admin/overview` mit Zahlen zu Konten, Geräten, Datensätzen, Feedback, Fragen und Begriffen. Feedback lesen und löschen, Fragen anlegen, freischalten, auswerten. Nur für Adressen aus `ADMIN_EMAILS`. Oberfläche in der App unter `/admin` |
 | Health | `GET /api/health` für den Deploy |
 
 Messenger: Transport Doctrine. Cron jede Minute mit `php bin/console messenger:consume async --time-limit=55 --memory-limit=128M`. `flock` gibt es bei netcup nicht, die Warteschlange gibt jede Nachricht nur an einen Lauf.

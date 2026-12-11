@@ -1,6 +1,6 @@
-# Phase 3: Trainer
+# Phase 3: Teilen mit Trainern und Bezugspersonen
 
-Stand 10.12.2026. Das ist ein Plan, kein Code. Gebaut wird erst, wenn Basti die offenen Fragen am Ende beantwortet hat.
+Stand 11.12.2026. Das ist ein Plan, kein Code. Gebaut wird erst, wenn Basti die offenen Fragen am Ende beantwortet hat.
 
 ## Ziel
 
@@ -78,6 +78,29 @@ Was das für den Plan heißt:
 - Endet die Freigabe, bleiben Kommentare und Vorschläge bei der Halterin. Ihr Gerät übernimmt sie vorher in das eigene Tagebuch. Die Trainerin sieht den Hund und ihre Kommentare nicht mehr.
 - Höchstens 3 Freigaben je Hund. Ein Konto öffnet höchstens 50 fremde Hunde. Der Server prüft beides.
 
+## Ergänzt am 11.12.2026: nicht nur Trainer
+
+Basti am 11.12.2026: Um einen Hund kümmern sich oft mehrere Menschen. Partner, Betreuer, Familie, Hundesitter. Sie sollen teilhaben können, nicht nur Trainer. Siehe ADR 0015. Der Vorschlag dazu:
+
+- Die Freigabe heißt in der App „Mit anderen teilen“, nicht mehr „Für Trainer freigeben“. Beim Einladen wählt die Halterin, wer kommt: „Gehört zu uns“ oder „Trainerin oder Trainer“.
+- Neue Rolle `companion` neben `owner` und `trainer`. Der Freigaberaum und der Schlüssel im Link bleiben, wie oben beschrieben. Es braucht kein zweites Modul.
+- Eine Bezugsperson trägt selbst ein: gute Momente, Schnellcheck, erste Male, abgehakte Aufgaben. Ihre Einträge gehen in den Raum, das Gerät der Halterin übernimmt sie in das Tagebuch. Jeder Eintrag zeigt, von wem er kommt.
+- Eine Trainerin liest, kommentiert und schlägt vor, wie bisher geplant. Sie trägt nichts in das Tagebuch ein.
+- Die Bereiche wählt die Halterin je Person. Für Bezugspersonen sind Verlauf, erste Male und Themen zu Beginn an, Notizen und Gesundheit aus.
+- Widerruf wie bisher. Einträge einer Bezugsperson bleiben im Tagebuch der Halterin.
+- Die Grenze von 3 Freigaben je Hund ist für eine Familie mit Trainerin und Sitter knapp. Vorschlag: 5 Personen je Hund.
+
+Was das für die Technik heißt:
+
+- Einträge im Raum brauchen ein Feld für die Urheberin, als Kennung des Mitglieds im Raum, nicht als Mailadresse.
+- Das Tagebuch der Halterin bekommt an Momenten, Gassi und ersten Malen ein freies Feld `authorName`. Das ist eine Schemaänderung mit neuer Dexie Version.
+- Zwei Geräte schreiben dann für denselben Hund. Die Regel „neueres `updatedAt` gewinnt“ reicht, weil jede Person nur eigene Einträge ändert. Löschen darf nur die Halterin.
+- E17 wächst dadurch um etwa 2 bis 3 Tage, E18 bleibt.
+
 ## Noch offen
+
+- Darf eine Bezugsperson fremde Einträge ändern oder nur eigene? Vorschlag: nur eigene.
+- Sieht eine Bezugsperson Kommentare der Trainerin? Vorschlag: ja, wenn die Halterin den Bereich „Themen“ für sie freigibt.
+- 3 oder 5 Personen je Hund?
 
 - Texte und Vorschau der Freigabe. Das wird eine eigene Runde vor E17.

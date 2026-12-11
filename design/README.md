@@ -57,7 +57,7 @@ Zwei gleichwertige Wege: mit Konto (empfohlen, gesichert, auf allen Geräten, sp
 - Später angelegtes Konto übernimmt alle lokalen Daten. Auf dem Gerät bleibt eine Kopie für den Offline Betrieb. Der neueste Stand gewinnt.
 - Einträge zur Gesundheit gehen mit dem Konto verschlüsselt mit wie alle Einträge. Sie werden nie geteilt, auch nicht anonym (ADR 0014).
 - Der Sync Stand steht als kleine Pille neben dem Hundeumschalter (`SyncStatus`), nie als Alarm.
-- Jede Funktion, die etwas sendet (Feedback, Mini Frage, Lernen aus Eingaben), zeigt vorher genau, was gesendet wird, und ist standardmäßig aus. Keine externen Fonts, CDNs oder Tracker.
+- Jede Funktion, die etwas sendet (Feedback, Mini Frage, Lernen aus Eingaben), zeigt vorher genau, was gesendet wird, und ist standardmäßig aus. Ausnahme: „Beim Lernen helfen“ ist beim Einrichten sichtbar vorausgewählt (ADR 0015). Keine externen Fonts, CDNs oder Tracker.
 - Impressum: bastianswelt.de/impressum. Die App hat eine eigene Datenschutzseite.
 
 ## Dateien in diesem Ordner
