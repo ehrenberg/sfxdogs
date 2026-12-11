@@ -55,7 +55,8 @@ p {
   white-space: nowrap;
 }
 
-.sfx-scroll-lock {
+.sfx-scroll-lock,
+.sfx-scroll-lock #inhalt {
   overflow: hidden;
 }
 

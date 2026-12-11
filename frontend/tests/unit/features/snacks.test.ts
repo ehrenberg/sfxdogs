@@ -47,8 +47,8 @@ describe('snackRanking', () => {
 describe('SnacksPage', () => {
   it('lädt ein, solange noch kein Snack eingetragen ist', async () => {
     const { mountApp } = await createHarness()
-    const app = await mountApp('/snacks')
-    expect(app.find('h1').text()).toBe('Snacks')
+    const app = await mountApp('/tasche')
+    expect(app.find('h1').text()).toBe('Tasche')
     expect(app.text()).toContain('Noch keine Snacks')
     expect(app.find('a[href="/eintrag"]').text()).toBe('Guten Moment eintragen')
   })
@@ -69,7 +69,7 @@ describe('SnacksPage', () => {
       time.advance(1000)
     }
     await layer.settings.set(currentDogKey, bruno?.id ?? '')
-    const app = await mountApp('/snacks')
+    const app = await mountApp('/tasche')
 
     expect(app.text()).toContain('käse, 2 mal in 4 Wochen')
     expect(app.findAll('ol li').map((row) => row.text())).toEqual([
@@ -82,7 +82,7 @@ describe('SnacksPage', () => {
 
   it('legt Hilfsmittel an, bewertet sie und entfernt sie mit Rückweg', async () => {
     const { mountApp, layer, dogs } = await createHarness()
-    const app = await mountApp('/snacks')
+    const app = await mountApp('/tasche')
     await click('Hilfsmittel')
     expect(app.text()).toContain('Noch keine Hilfsmittel')
 
@@ -116,7 +116,7 @@ describe('SnacksPage', () => {
 
   it('meldet Fehler beim Speichern ruhig', async () => {
     const { mountApp, layer } = await createHarness()
-    await mountApp('/snacks')
+    await mountApp('/tasche')
     await click('Hilfsmittel')
     layer.database.table('aids').hook('creating', () => {
       throw new Error('Speicher voll')

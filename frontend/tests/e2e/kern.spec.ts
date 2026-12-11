@@ -48,6 +48,7 @@ test('ein guter Moment landet auf Heute und als Zettel an der Wand', async ({ pa
 })
 
 test('der Schnellcheck zählt, speichert und führt zu den Details', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.getByRole('link', { name: 'Schnellcheck nach dem Gassi' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Wie war’s?' })).toBeVisible()
   await page.getByRole('button', { name: /Geschafft/ }).click()

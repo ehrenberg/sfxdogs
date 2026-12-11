@@ -1,13 +1,19 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { dataLayer } from '@/app/dataLayer'
-import type { AdminFeedback, AdminLearning, AdminQuestion } from '@/data'
+import type { AdminFeedback, AdminLearning, AdminOverview, AdminQuestion } from '@/data'
 
 export const useAdminStore = defineStore('admin', () => {
   const data = dataLayer()
   const feedback = ref<AdminFeedback[]>([])
   const questions = ref<AdminQuestion[]>([])
   const learning = ref<AdminLearning>({ visibleFrom: 0, contributors: 0, terms: [] })
+
+  const overview = ref<AdminOverview | null>(null)
+
+  async function loadOverview(): Promise<void> {
+    overview.value = await data.admin.overview()
+  }
 
   async function load(): Promise<void> {
     feedback.value = await data.admin.feedback()
@@ -46,10 +52,12 @@ export const useAdminStore = defineStore('admin', () => {
   }
 
   return {
+    overview,
     feedback,
     questions,
     learning,
     load,
+    loadOverview,
     deleteFeedback,
     createQuestion,
     setActive,

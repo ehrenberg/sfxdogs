@@ -14,7 +14,7 @@ test('Snacks aus guten Momenten landen in der Rangliste', async ({ page }) => {
   await page.getByLabel('Snack').fill('Käsewürfel')
   await page.getByRole('button', { name: 'Speichern' }).click()
   await expect(page.getByRole('heading', { level: 1, name: heuteHeading })).toBeVisible()
-  await page.getByRole('link', { name: 'Snacks' }).first().click()
+  await page.getByRole('link', { name: 'Tasche' }).first().click()
 
   await expect(page.getByText('Käsewürfel, 1 mal in 4 Wochen')).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: 'Käsewürfel' })).toContainText(
@@ -25,7 +25,7 @@ test('Snacks aus guten Momenten landen in der Rangliste', async ({ page }) => {
 
 test('ein Hilfsmittel wird angelegt, bewertet und bleibt nach dem Neuladen', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/snacks')
+  await page.goto('/tasche')
   await page.getByRole('button', { name: 'Hilfsmittel', exact: true }).click()
   await page.getByRole('button', { name: 'Hilfsmittel anlegen' }).click()
   const sheet = page.getByRole('dialog', { name: 'Neues Hilfsmittel' })

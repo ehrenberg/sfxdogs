@@ -40,6 +40,48 @@ export interface AdminQuestion extends SurveyQuestion {
   counts: number[]
 }
 
+export interface AdminOverview {
+  accounts: number
+  sessions: number
+  syncRecords: number
+  feedback: number
+  questions: number
+  answers: number
+  contributors: number
+  openTerms: number
+  approvedTerms: number
+}
+
+const overviewKeys = [
+  'accounts',
+  'sessions',
+  'syncRecords',
+  'feedback',
+  'questions',
+  'answers',
+  'contributors',
+  'openTerms',
+  'approvedTerms',
+] as const
+
+export function readAdminOverview(value: unknown): AdminOverview {
+  if (isObject(value) && overviewKeys.every((key) => typeof value[key] === 'number')) {
+    const numbers = value as Record<(typeof overviewKeys)[number], number>
+    return {
+      accounts: numbers.accounts,
+      sessions: numbers.sessions,
+      syncRecords: numbers.syncRecords,
+      feedback: numbers.feedback,
+      questions: numbers.questions,
+      answers: numbers.answers,
+      contributors: numbers.contributors,
+      openTerms: numbers.openTerms,
+      approvedTerms: numbers.approvedTerms,
+    }
+  }
+  throw new UnexpectedResponseError()
+}
+
 function isQuestion(value: unknown): value is SurveyQuestion {
   return (
     isObject(value) &&
@@ -122,6 +164,10 @@ export class FeedbackService {
 
 export class AdminService {
   constructor(private readonly api: ApiClient) {}
+
+  async overview(): Promise<AdminOverview> {
+    return readAdminOverview(await this.api.send('GET', '/admin/overview'))
+  }
 
   async feedback(): Promise<AdminFeedback[]> {
     return listOf(await this.api.send('GET', '/admin/feedback'), 'feedback', isAdminFeedback)

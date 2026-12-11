@@ -5,15 +5,15 @@ import { iconNames } from '@/ui/icons'
 describe('navigationEntries', () => {
   it('nennt die fünf Ziele in der Reihenfolge des Designsystems', () => {
     expect(navigationEntries.map((entry) => entry.label)).toEqual([
-      'Heute',
+      'Home',
       'Erste Male',
       'Fortschritt',
-      'Snacks',
+      'Tasche',
       'Mehr',
     ])
   })
 
-  it('führt Heute auf die Startseite', () => {
+  it('führt Home auf die Startseite', () => {
     expect(navigationEntries[0]?.path).toBe('/')
   })
 

@@ -263,6 +263,20 @@ export function createFakeServer(): FakeServer {
             return problem(403, 'Dieser Bereich ist nur für die Pflege der App.')
           }
           const [, , , area, id, action] = path.split('/')
+          if (area === 'overview' && method === 'GET') {
+            const approved = server.learningTerms.filter((entry) => entry.approved).length
+            return json(200, {
+              accounts: accounts.size,
+              sessions: accounts.size,
+              syncRecords: 0,
+              feedback: server.feedback.length,
+              questions: server.questions.length,
+              answers: 0,
+              contributors: server.learningPackages.size,
+              openTerms: server.learningTerms.length - approved,
+              approvedTerms: approved,
+            })
+          }
           if (area === 'feedback' && method === 'GET') {
             return json(200, { feedback: server.feedback })
           }
@@ -273,7 +287,7 @@ export function createFakeServer(): FakeServer {
           }
           if (area === 'learning' && method === 'GET') {
             return json(200, {
-              visibleFrom: 10,
+              visibleFrom: 1,
               contributors: server.learningPackages.size,
               terms: server.learningTerms,
             })

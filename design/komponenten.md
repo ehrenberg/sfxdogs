@@ -42,7 +42,7 @@ Fehler folgen demselben Muster mit `dusk-soft` Fläche und sagen, was die Person
 
 ## BottomNav
 
-Die untere Leiste auf Mobil mit fünf Zielen: Heute, Erste Male, Fortschritt, Snacks, Mehr. Aktiv in `spark-strong` mit `aria-current`.
+Die untere Leiste auf Mobil mit fünf Zielen: Home, Erste Male, Fortschritt, Tasche, Mehr. Sie steht unter dem scrollenden Inhalt im Fluss, nicht fest über der Seite. Aktiv in `spark-strong` mit `aria-current`.
 
 Unter „Mehr“ liegen Themen, Gesundheit, Teilen, Feedback und Einstellungen.
 

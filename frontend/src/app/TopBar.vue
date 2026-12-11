@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { useDogsStore } from '@/features/hunde/store'
 import AppHeader from '@/ui/AppHeader.vue'
 import DogSwitcher from '@/ui/DogSwitcher.vue'
-import { appName } from './navigation'
+import { appName, homeLabel, homePath } from './navigation'
 import { useDogOptions } from './useDogOptions'
 
 const dogs = useDogsStore()
@@ -24,7 +24,7 @@ function addDog(): void {
 </script>
 
 <template>
-  <AppHeader class="top-bar" :app-name="appName">
+  <AppHeader class="top-bar" :app-name="appName" :home-path="homePath" :home-label="homeLabel">
     <DogSwitcher v-model="active" :dogs="options" add-label="Hund hinzufügen" @add="addDog" />
   </AppHeader>
 </template>

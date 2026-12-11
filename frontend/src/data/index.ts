@@ -169,6 +169,7 @@ export type {
 } from './learning/learningService'
 export type {
   AdminFeedback,
+  AdminOverview,
   AdminQuestion,
   FeedbackDraft,
   FeedbackKind,

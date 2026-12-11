@@ -27,7 +27,7 @@ describe('App', () => {
     const { mountApp } = await createHarness()
     const app = await mountApp('/')
     expect(app.find('h1').text()).toBe('Heute mit Bruno')
-    expect(document.title).toBe('Heute | SFX Dogs')
+    expect(document.title).toBe('Home | SFX Dogs')
   })
 
   it.each(navigationEntries.filter((entry) => entry.name !== 'heute'))(
@@ -59,9 +59,23 @@ describe('App', () => {
     const { mountApp, router } = await createHarness()
     const app = await mountApp('/')
     expect(document.activeElement).toBe(document.body)
-    await router.push('/snacks')
+    await router.push('/tasche')
     await flushPromises()
     expect(document.activeElement).toBe(app.find('main').element)
+  })
+
+  it('führt über die Marke im Kopf zurück zur Startseite', async () => {
+    const { mountApp, router } = await createHarness()
+    const app = await mountApp('/mehr')
+    await app.find('.app-header__brand a').trigger('click')
+    await settle()
+    expect(router.currentRoute.value.name).toBe('heute')
+  })
+
+  it('leitet die alte Adresse der Snacks zur Tasche', async () => {
+    const { mountApp, router } = await createHarness()
+    await mountApp('/snacks')
+    expect(router.currentRoute.value.path).toBe('/tasche')
   })
 
   it('springt über den Skip Link zum Inhalt', async () => {

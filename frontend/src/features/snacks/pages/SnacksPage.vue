@@ -110,7 +110,7 @@ async function remove(): Promise<void> {
 <template>
   <article class="snacks">
     <TopBar />
-    <PageTitle title="Snacks" eyebrow="Und was euch sonst hilft" />
+    <PageTitle title="Tasche" eyebrow="Snacks und was euch sonst hilft" />
     <ChipGroup v-model="view" :options="viewOptions" label="Ansicht" label-hidden required />
 
     <template v-if="!showsAids">

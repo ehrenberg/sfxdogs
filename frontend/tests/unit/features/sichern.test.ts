@@ -116,7 +116,9 @@ describe('MehrPage und Datenschutz', () => {
   it('führt zu Hunden, Sicherung, Datenschutz und Impressum', async () => {
     const { mountApp } = await createHarness({ dogs: ['Bruno', 'Lotte'] })
     const app = await mountApp('/mehr')
-    const links = app.findAll('main a').map((link) => link.attributes('href'))
+    const links = app
+      .findAll('main a:not(.app-header__home)')
+      .map((link) => link.attributes('href'))
     expect(links).toEqual([
       '/mehr/hunde',
       '/themen',

@@ -136,22 +136,41 @@ describe('Überschriften und Marken', () => {
   })
 
   it('AppHeader zeigt Marke und Aktionen', () => {
+    const props = { appName: 'SFX Dogs', homePath: '/', homeLabel: 'SFX Dogs, zur Startseite' }
     const header = mount(AppHeader, {
-      props: { appName: 'SFX Dogs' },
+      props,
       slots: { default: '<button>Bruno</button>' },
+      ...withRouter(),
     })
     expect(header.find('img').attributes('alt')).toBe('')
     expect(header.find('.app-header__actions button').text()).toBe('Bruno')
     expect(
-      mount(AppHeader, { props: { appName: 'SFX Dogs' } })
+      mount(AppHeader, { props, ...withRouter() })
         .find('.app-header__actions')
         .exists(),
     ).toBe(false)
   })
 
+  it('AppHeader führt über die Marke zur Startseite', () => {
+    const header = mount(AppHeader, {
+      props: { appName: 'SFX Dogs', homePath: '/', homeLabel: 'SFX Dogs, zur Startseite' },
+      ...withRouter(),
+    })
+    const home = header.find('.app-header__brand a')
+    expect(home.attributes('href')).toBe('/')
+    expect(home.attributes('aria-label')).toBe('SFX Dogs, zur Startseite')
+    expect(home.text()).toBe('SFX Dogs')
+  })
+
   it('Sidebar zeigt den Fuß nur mit Inhalt', () => {
     const options = withRouter()
-    const props = { items: [], label: 'Hauptnavigation', appName: 'SFX Dogs' }
+    const props = {
+      items: [],
+      label: 'Hauptnavigation',
+      appName: 'SFX Dogs',
+      homePath: '/',
+      homeLabel: 'SFX Dogs, zur Startseite',
+    }
     expect(
       mount(Sidebar, { props, ...options })
         .find('.sidebar__footer')

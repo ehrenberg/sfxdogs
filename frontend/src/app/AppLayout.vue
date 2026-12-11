@@ -5,7 +5,8 @@ import BottomNav from '@/ui/BottomNav.vue'
 import Sidebar from '@/ui/Sidebar.vue'
 import UndoToast from '@/ui/UndoToast.vue'
 import UpdatePrompt from './UpdatePrompt.vue'
-import { appName, navigationEntries } from './navigation'
+import { contentId } from './contentScroll'
+import { appName, homeLabel, homePath, navigationEntries } from './navigation'
 import { toastDuration, useToastStore } from './toastStore'
 
 const navigationLabel = 'Hauptnavigation'
@@ -24,15 +25,19 @@ watch(() => route.path, focusContent, { flush: 'post' })
 
 <template>
   <div class="app-layout" :class="{ 'app-layout--bare': bare, 'app-layout--welcome': welcome }">
-    <a class="app-layout__skip" href="#inhalt" @click.prevent="focusContent">Zum Inhalt springen</a>
+    <a class="app-layout__skip" :href="`#${contentId}`" @click.prevent="focusContent"
+      >Zum Inhalt springen</a
+    >
     <Sidebar
       v-if="!welcome"
       class="app-layout__sidebar"
       :items="navigationEntries"
       :label="navigationLabel"
       :app-name="appName"
+      :home-path="homePath"
+      :home-label="homeLabel"
     />
-    <main id="inhalt" ref="content" class="app-layout__content" tabindex="-1">
+    <main :id="contentId" ref="content" class="app-layout__content" tabindex="-1">
       <RouterView />
     </main>
     <div class="app-layout__notices">
@@ -57,7 +62,11 @@ watch(() => route.path, focusContent, { flush: 'post' })
 
 <style scoped>
 .app-layout {
-  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .app-layout__skip {
@@ -82,10 +91,15 @@ watch(() => route.path, focusContent, { flush: 'post' })
 }
 
 .app-layout__content {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-4)
-    calc(var(--nav-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
+  --content-max: 720px;
+  --content-pad: var(--space-4);
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-6)
+    max(var(--content-pad), calc((100% - var(--content-max)) / 2 + var(--content-pad)))
+    var(--space-8);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   outline: none;
 }
 
@@ -94,10 +108,7 @@ watch(() => route.path, focusContent, { flush: 'post' })
 }
 
 .app-layout__bottom-nav {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  flex: none;
   z-index: 1;
 }
 
@@ -130,8 +141,15 @@ watch(() => route.path, focusContent, { flush: 'post' })
   }
 
   .app-layout--welcome .app-layout__content {
-    max-width: 560px;
-    margin: 0 auto;
+    --content-max: 560px;
+    padding-right: max(
+      var(--content-pad),
+      calc((100% - var(--content-max)) / 2 + var(--content-pad))
+    );
+    padding-left: max(
+      var(--content-pad),
+      calc((100% - var(--content-max)) / 2 + var(--content-pad))
+    );
   }
 
   .app-layout__sidebar {
@@ -148,9 +166,11 @@ watch(() => route.path, focusContent, { flush: 'post' })
   }
 
   .app-layout__content {
-    max-width: 960px;
-    margin: 0;
-    padding: var(--space-12) var(--space-8);
+    --content-max: 960px;
+    --content-pad: var(--space-8);
+    padding: var(--space-12)
+      max(var(--content-pad), calc(100% - var(--content-max) + var(--content-pad))) var(--space-12)
+      var(--content-pad);
   }
 
   .app-layout__notices {

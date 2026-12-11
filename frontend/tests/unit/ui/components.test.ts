@@ -94,10 +94,10 @@ describe('BottomNav', () => {
     expect(nav.attributes('aria-label')).toBe('Hauptnavigation')
     const links = nav.findAll('a')
     expect(links.map((link) => link.text())).toEqual([
-      'Heute',
+      'Home',
       'Erste Male',
       'Fortschritt',
-      'Snacks',
+      'Tasche',
       'Mehr',
     ])
     const current = links.filter((link) => link.attributes('aria-current') === 'page')
@@ -110,15 +110,22 @@ describe('Sidebar', () => {
   it('zeigt Logo, Namen und alle Ziele und markiert das aktive', async () => {
     const router = await routerAt('/')
     const sidebar = mount(Sidebar, {
-      props: { items: navigationEntries, label: 'Hauptnavigation', appName: 'SFX Dogs' },
+      props: {
+        items: navigationEntries,
+        label: 'Hauptnavigation',
+        appName: 'SFX Dogs',
+        homePath: '/',
+        homeLabel: 'SFX Dogs, zur Startseite',
+      },
       global: { plugins: [router] },
     })
     expect(sidebar.find('.sidebar__brand').text()).toBe('SFX Dogs')
+    expect(sidebar.find('.sidebar__brand a').attributes('href')).toBe('/')
     expect(sidebar.find('img').attributes('alt')).toBe('')
     expect(sidebar.find('nav').attributes('aria-label')).toBe('Hauptnavigation')
-    const links = sidebar.findAll('a')
+    const links = sidebar.findAll('nav a')
     expect(links).toHaveLength(5)
     const current = links.filter((link) => link.attributes('aria-current') === 'page')
-    expect(current.map((link) => link.text())).toEqual(['Heute'])
+    expect(current.map((link) => link.text())).toEqual(['Home'])
   })
 })

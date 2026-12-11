@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { appName } from '@/app/navigation'
+import { appName, homeLabel, homePath } from '@/app/navigation'
 import AffirmationCard from '@/ui/AffirmationCard.vue'
 import AppHeader from '@/ui/AppHeader.vue'
 import BackBar from '@/ui/BackBar.vue'
@@ -94,7 +94,7 @@ const toastOpen = ref(false)
 
 <template>
   <article class="bausteine">
-    <AppHeader :app-name="appName">
+    <AppHeader :app-name="appName" :home-path="homePath" :home-label="homeLabel">
       <StatusPill label="Nur hier" icon="geraete" />
       <DogSwitcher v-model="activeDog" :dogs="dogs" add-label="Hund hinzufügen" />
     </AppHeader>

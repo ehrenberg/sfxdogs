@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import TopBar from '@/app/TopBar.vue'
 import { dataLayer } from '@/app/dataLayer'
 import { appVersion } from '@/app/version'
+import { adminSubtitle } from '@/features/admin/domain/adminText'
+import { useAdminStore } from '@/features/admin/store'
 import { useDogsStore } from '@/features/hunde/store'
 import { accountSubtitle } from '@/features/konto/domain/accountText'
 import { learningSubtitle } from '@/features/lernen/domain/learningText'
@@ -22,6 +24,25 @@ const backup = useBackupStore()
 const topics = useTopicsStore()
 const account = useAccountStore()
 const learning = useLearningStore()
+const admin = useAdminStore()
+
+async function loadAdminQuietly(): Promise<void> {
+  try {
+    await admin.loadOverview()
+  } catch {
+    return
+  }
+}
+
+watch(
+  () => account.state.admin,
+  (isAdmin) => {
+    if (isAdmin) {
+      void loadAdminQuietly()
+    }
+  },
+  { immediate: true },
+)
 
 const dogNames = computed(() => dogs.dogs.map((dog) => dog.name).join(', '))
 const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer().clock()))
@@ -31,6 +52,15 @@ const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer(
   <article class="mehr">
     <TopBar />
     <PageTitle title="Mehr" />
+
+    <ListGroup v-if="account.state.admin">
+      <ListRow
+        title="Admin"
+        :subtitle="adminSubtitle(admin.overview)"
+        icon="einstellungen"
+        to="/admin"
+      />
+    </ListGroup>
 
     <ListGroup>
       <ListRow title="Hunde" :subtitle="dogNames" icon="hund" to="/mehr/hunde" />
@@ -81,7 +111,6 @@ const lastBackup = computed(() => lastBackupText(backup.lastBackupAt, dataLayer(
           icon="feedback"
           to="/mehr/feedback"
         />
-        <ListRow v-if="account.state.admin" title="Pflege" icon="einstellungen" to="/admin" />
         <ListRow title="Datenschutz" icon="schloss" to="/mehr/datenschutz" />
         <ListRow
           title="Impressum"

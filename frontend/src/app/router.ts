@@ -1,6 +1,10 @@
+import { nextTick } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { Component } from 'vue'
 import type { Router, RouterHistory, RouteRecordRaw } from 'vue-router'
+import AdminBegriffePage from '@/features/admin/pages/AdminBegriffePage.vue'
+import AdminFeedbackPage from '@/features/admin/pages/AdminFeedbackPage.vue'
+import AdminFragenPage from '@/features/admin/pages/AdminFragenPage.vue'
 import AdminPage from '@/features/admin/pages/AdminPage.vue'
 import ErsteMalePage from '@/features/erste-male/pages/ErsteMalePage.vue'
 import ErstesMalPage from '@/features/erste-male/pages/ErstesMalPage.vue'
@@ -26,6 +30,7 @@ import LernenPage from '@/features/lernen/pages/LernenPage.vue'
 import WochePage from '@/features/woche/pages/WochePage.vue'
 import GesundheitPage from '@/features/gesundheit/pages/GesundheitPage.vue'
 import SnacksPage from '@/features/snacks/pages/SnacksPage.vue'
+import { rememberContentScroll, restoreContentScroll } from './contentScroll'
 import { navigationEntries, pageTitle } from './navigation'
 import type { RouteName } from './navigation'
 
@@ -42,7 +47,7 @@ const pages: Record<RouteName, Component> = {
   heute: HeutePage,
   'erste-male': ErsteMalePage,
   fortschritt: FortschrittPage,
-  snacks: SnacksPage,
+  tasche: SnacksPage,
   mehr: MehrPage,
 }
 
@@ -86,7 +91,25 @@ const flowRoutes: RouteRecordRaw[] = [
     component: FeedbackPage,
     meta: { title: 'Feedback' },
   },
-  { name: 'pflege', path: '/admin', component: AdminPage, meta: { title: 'Pflege' } },
+  { name: 'admin', path: '/admin', component: AdminPage, meta: { title: 'Admin' } },
+  {
+    name: 'admin-feedback',
+    path: '/admin/feedback',
+    component: AdminFeedbackPage,
+    meta: { title: 'Feedback für Admin' },
+  },
+  {
+    name: 'admin-fragen',
+    path: '/admin/fragen',
+    component: AdminFragenPage,
+    meta: { title: 'Mini Fragen für Admin' },
+  },
+  {
+    name: 'admin-begriffe',
+    path: '/admin/begriffe',
+    component: AdminBegriffePage,
+    meta: { title: 'Begriffe für Admin' },
+  },
   {
     name: 'eintrag',
     path: '/eintrag/:id?',
@@ -183,6 +206,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/features/bausteine/pages/BausteinePage.vue'),
     meta: { title: 'Bausteine', public: true },
   },
+  { path: '/snacks', redirect: '/tasche' },
   { path: '/:rest(.*)*', redirect: '/' },
 ]
 
@@ -190,6 +214,20 @@ export function createAppRouter(history: RouterHistory = createWebHistory()): Ro
   const router = createRouter({
     history,
     routes,
+  })
+  let wentBack = false
+  history.listen(() => {
+    wentBack = true
+  })
+  router.beforeEach((_to, from) => {
+    rememberContentScroll(from.fullPath)
+  })
+  router.afterEach((to) => {
+    const back = wentBack
+    wentBack = false
+    void nextTick(() => {
+      restoreContentScroll(to.fullPath, back)
+    })
   })
   router.afterEach((to) => {
     document.title = pageTitle(to.meta.title)

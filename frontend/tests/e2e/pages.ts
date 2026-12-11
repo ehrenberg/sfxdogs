@@ -5,10 +5,10 @@ export interface PageUnderTest {
 }
 
 export const pages: readonly PageUnderTest[] = [
-  { path: '/', label: 'Heute', heading: 'Heute mit Bruno' },
+  { path: '/', label: 'Home', heading: 'Heute mit Bruno' },
   { path: '/erste-male', label: 'Erste Male', heading: 'Erste Male' },
   { path: '/fortschritt', label: 'Fortschritt', heading: 'Fortschritt' },
-  { path: '/snacks', label: 'Snacks', heading: 'Snacks' },
+  { path: '/tasche', label: 'Tasche', heading: 'Tasche' },
   { path: '/mehr', label: 'Mehr', heading: 'Mehr' },
 ]
 
@@ -27,7 +27,10 @@ export const innerPages: readonly PageUnderTest[] = [
   { path: '/mehr/konto', label: 'Konto', heading: 'Konto' },
   { path: '/konto/bestaetigen', label: 'Anmeldung', heading: 'Anmeldung' },
   { path: '/mehr/feedback', label: 'Feedback', heading: 'Feedback' },
-  { path: '/admin', label: 'Pflege', heading: 'Pflege' },
+  { path: '/admin', label: 'Admin', heading: 'Admin' },
+  { path: '/admin/feedback', label: 'Admin Feedback', heading: 'Feedback' },
+  { path: '/admin/fragen', label: 'Admin Mini Fragen', heading: 'Mini Fragen' },
+  { path: '/admin/begriffe', label: 'Admin Begriffe', heading: 'Begriffe' },
   { path: '/mehr/datenschutz', label: 'Datenschutz', heading: 'Datenschutz' },
 ]
 

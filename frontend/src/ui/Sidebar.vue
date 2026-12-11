@@ -9,14 +9,18 @@ defineProps<{
   items: readonly NavItem[]
   label: string
   appName: string
+  homePath: string
+  homeLabel: string
 }>()
 </script>
 
 <template>
   <aside class="sidebar">
     <p class="sidebar__brand">
-      <img class="sidebar__logo" :src="appIcon" alt="" width="44" height="44" />
-      <WordMark :name="appName" on-dark />
+      <RouterLink class="sidebar__home" :to="homePath" :aria-label="homeLabel">
+        <img class="sidebar__logo" :src="appIcon" alt="" width="44" height="44" />
+        <WordMark :name="appName" on-dark />
+      </RouterLink>
     </p>
     <nav :aria-label="label">
       <ul class="sidebar__list">
@@ -46,12 +50,23 @@ defineProps<{
 }
 
 .sidebar__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
   margin: 0;
   padding: 0 var(--space-2);
   font-size: 1.625rem;
+}
+
+.sidebar__home {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.sidebar__home:focus-visible {
+  outline-color: var(--on-dark);
 }
 
 .sidebar__logo {

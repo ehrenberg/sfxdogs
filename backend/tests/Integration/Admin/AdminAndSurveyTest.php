@@ -15,6 +15,11 @@ use App\Account\SessionManager;
 use App\Admin\AdminController;
 use App\Feedback\Entity\Feedback;
 use App\Feedback\FeedbackController;
+use App\Learning\Entity\LearningContributor;
+use App\Learning\Entity\LearningSighting;
+use App\Learning\Entity\LearningTerm;
+use App\Learning\LearningController;
+use App\Learning\LearningStore;
 use App\Shared\Http\JsonBody;
 use App\Shared\Limit\RequestLimiter;
 use App\Survey\Entity\SurveyAnswer;
@@ -29,6 +34,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(SurveyAnswer::class)]
 #[CoversClass(FeedbackController::class)]
 #[CoversClass(Feedback::class)]
+#[CoversClass(LearningController::class)]
+#[CoversClass(LearningStore::class)]
+#[CoversClass(LearningTerm::class)]
+#[CoversClass(LearningSighting::class)]
+#[CoversClass(LearningContributor::class)]
 #[CoversClass(AccountController::class)]
 #[CoversClass(Account::class)]
 #[CoversClass(AccountSession::class)]
@@ -45,7 +55,7 @@ final class AdminAndSurveyTest extends ApiTestCase
 
     public function testLaesstNurAdminsHinein(): void
     {
-        foreach ([['GET', '/api/admin/feedback'], ['GET', '/api/admin/questions'], ['POST', '/api/admin/questions'], ['DELETE', '/api/admin/feedback/x'], ['DELETE', '/api/admin/questions/x'], ['PUT', '/api/admin/questions/x/active']] as [$method, $uri]) {
+        foreach ([['GET', '/api/admin/overview'], ['GET', '/api/admin/feedback'], ['GET', '/api/admin/questions'], ['POST', '/api/admin/questions'], ['DELETE', '/api/admin/feedback/x'], ['DELETE', '/api/admin/questions/x'], ['PUT', '/api/admin/questions/x/active']] as [$method, $uri]) {
             $this->api($method, $uri, 'GET' === $method ? null : []);
             self::assertSame(401, $this->statusCode());
         }
@@ -56,6 +66,33 @@ final class AdminAndSurveyTest extends ApiTestCase
         self::assertSame('Dieser Bereich ist nur für die Pflege der App.', $problem['detail'] ?? null);
         $this->api('POST', '/api/admin/questions', self::QUESTION);
         self::assertSame(403, $this->statusCode());
+    }
+
+    public function testZeigtInDerUebersichtNurZahlen(): void
+    {
+        $this->api('POST', '/api/feedback', ['kind' => 'idea', 'message' => 'Erstes', 'appVersion' => '0.1.0']);
+        $this->api('POST', '/api/learning/packages', ['contributorId' => '0195f0c0-0000-4000-8000-000000000001', 'appVersion' => '0.1.0', 'terms' => [['kind' => 'aid', 'text' => 'Schleppleine'], ['kind' => 'tag', 'text' => 'Baustelle']], 'entries' => 3, 'walks' => 2, 'dogs' => 1]);
+        $this->signIn('basti@example.org');
+        $this->api('GET', '/api/admin/overview');
+        self::assertSame(403, $this->statusCode());
+        $this->signIn('admin@example.org');
+        $this->api('POST', '/api/admin/questions', self::QUESTION);
+        $terms = $this->api('GET', '/api/admin/learning')['terms'] ?? null;
+        self::assertIsArray($terms);
+        self::assertIsArray($terms[0] ?? null);
+        $this->api('PUT', '/api/admin/learning/' . self::text($terms[0]['id'] ?? null) . '/approved', ['approved' => true]);
+
+        self::assertSame([
+            'accounts' => 2,
+            'sessions' => 2,
+            'syncRecords' => 0,
+            'feedback' => 1,
+            'questions' => 1,
+            'answers' => 0,
+            'contributors' => 1,
+            'openTerms' => 1,
+            'approvedTerms' => 1,
+        ], $this->api('GET', '/api/admin/overview'));
     }
 
     public function testZeigtFeedbackNeuestesZuerstUndLoeschtEs(): void

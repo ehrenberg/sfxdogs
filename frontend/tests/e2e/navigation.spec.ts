@@ -33,6 +33,48 @@ test('bei 390px ist die BottomNav sichtbar und die Sidebar nicht', async ({ page
   expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(844)
 })
 
+test('beim Scrollen bleibt die BottomNav stehen, weil nur der Inhalt scrollt', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 })
+  await page.goto('/mehr')
+  const main = page.getByRole('main')
+  await main.evaluate((element) => {
+    element.scrollTop = element.scrollHeight
+  })
+  expect(await main.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(500)
+  const box = await page.locator('.bottom-nav').boundingBox()
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBe(500)
+  await expect(page.getByText('sfxdogs.bastianswelt.de')).toBeInViewport()
+})
+
+test('die Marke im Kopf führt zur Startseite', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/mehr')
+  const home = page.getByRole('link', { name: 'SFX Dogs, zur Startseite' })
+  const box = await home.boundingBox()
+  expect(box?.height).toBeGreaterThanOrEqual(touchMin)
+  await home.click()
+  await expect(page).toHaveURL('/')
+})
+
+test('ein neuer Seitenaufruf beginnt oben, Zurück führt an die alte Stelle', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 500 })
+  await page.goto('/mehr')
+  const main = page.getByRole('main')
+  await main.evaluate((element) => {
+    element.scrollTop = element.scrollHeight
+  })
+  const before = await main.evaluate((element) => element.scrollTop)
+  expect(before).toBeGreaterThan(0)
+  await page.getByRole('link', { name: 'Datenschutz' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Datenschutz' })).toBeVisible()
+  expect(await main.evaluate((element) => element.scrollTop)).toBe(0)
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mehr' })).toBeVisible()
+  await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBe(before)
+})
+
 test('knapp unter 960px bleibt die BottomNav', async ({ page }) => {
   await page.setViewportSize({ width: sidebarFrom - 1, height: 800 })
   await page.goto('/')

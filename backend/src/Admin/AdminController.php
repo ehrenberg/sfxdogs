@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Admin;
 
+use App\Account\Entity\Account;
+use App\Account\Entity\AccountSession;
 use App\Account\SessionManager;
 use App\Feedback\Entity\Feedback;
 use App\Learning\LearningStore;
@@ -11,6 +13,7 @@ use App\Shared\Http\JsonBody;
 use App\Shared\Problem\ProblemException;
 use App\Survey\Entity\SurveyAnswer;
 use App\Survey\Entity\SurveyQuestion;
+use App\Sync\Entity\SyncRecord;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -37,6 +40,26 @@ final readonly class AdminController
         private ClockInterface $clock,
         private LearningStore $learning,
     ) {
+    }
+
+    #[Route('/overview', name: 'overview', methods: ['GET'])]
+    public function overview(Request $request): JsonResponse
+    {
+        $this->sessions->requireAdmin($request);
+        $terms = $this->learning->visibleTerms();
+        $approved = $this->learning->approvedCount();
+
+        return new JsonResponse([
+            'accounts' => $this->entityManager->getRepository(Account::class)->count(),
+            'sessions' => $this->entityManager->getRepository(AccountSession::class)->count(),
+            'syncRecords' => $this->entityManager->getRepository(SyncRecord::class)->count(),
+            'feedback' => $this->entityManager->getRepository(Feedback::class)->count(),
+            'questions' => $this->entityManager->getRepository(SurveyQuestion::class)->count(),
+            'answers' => $this->entityManager->getRepository(SurveyAnswer::class)->count(),
+            'contributors' => $this->learning->contributorCount(),
+            'openTerms' => \count($terms) - $approved,
+            'approvedTerms' => $approved,
+        ]);
     }
 
     #[Route('/feedback', name: 'feedback', methods: ['GET'])]

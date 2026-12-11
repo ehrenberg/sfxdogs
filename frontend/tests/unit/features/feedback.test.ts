@@ -205,7 +205,7 @@ describe('Pflege', () => {
     await layer.account.requestLogin('basti@example.org')
     await layer.account.verify({ email: 'basti@example.org', code: server.code })
     const signedIn = await mountApp('/mehr')
-    expect(signedIn.text()).not.toContain('Pflege')
+    expect(signedIn.find('a[href="/admin"]').exists()).toBe(false)
     await expect(layer.admin.feedback()).rejects.toMatchObject({ status: 403 })
   })
 
@@ -215,7 +215,15 @@ describe('Pflege', () => {
     await layer.feedback.send({ kind: 'idea', message: 'Dunkelmodus', contact: 'a@b.de' })
     await layer.feedback.send({ kind: 'praise', message: 'Spam', contact: '' }, 'https://spam')
     const app = await mountApp('/mehr')
+    const row = app.find('a[href="/admin"]')
+    expect(row.text()).toContain('0 neue Begriffe, 1 Nachricht')
     document.querySelector<HTMLElement>('a[href="/admin"]')?.click()
+    await settle()
+    expect(app.find('h1').text()).toBe('Admin')
+    expect(app.find('a[href="/admin/feedback"]').text()).toContain('1 Nachricht')
+    expect(app.find('a[href="/admin/begriffe"]').text()).toContain('0 neu, 0 in der Auswahl')
+    expect(app.text()).toContain('Konten1')
+    document.querySelector<HTMLElement>('a[href="/admin/feedback"]')?.click()
     await settle()
 
     expect(app.text()).toContain('Dunkelmodus')
@@ -231,7 +239,7 @@ describe('Pflege', () => {
   it('legt Fragen an, schaltet sie frei und zeigt die Antworten', async () => {
     const server = createFakeServer()
     const { mountApp, layer } = await adminHarness(server)
-    const app = await mountApp('/admin')
+    const app = await mountApp('/admin/fragen')
 
     await click('Frage anlegen')
     expect(app.text()).toContain('Eine Frage braucht einen Text und mindestens zwei Antworten.')
