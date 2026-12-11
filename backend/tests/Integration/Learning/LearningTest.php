@@ -154,7 +154,7 @@ final class LearningTest extends ApiTestCase
 
     public function testBremstZuVielePakete(): void
     {
-        for ($attempt = 1; $attempt <= 10; ++$attempt) {
+        for ($attempt = 1; $attempt <= 60; ++$attempt) {
             $this->send(1, [], '203.0.113.50');
             self::assertSame(204, $this->statusCode());
         }

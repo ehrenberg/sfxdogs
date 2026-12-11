@@ -108,10 +108,11 @@ test('Konto, Abgleich über zwei Geräte, Gesundheit, Lernen und Feedback gegen 
   await expect(page.getByText('Lotte').first()).toBeVisible()
 
   await page.goto('/mehr/lernen')
-  await page.getByRole('switch', { name: 'Beim Lernen helfen' }).click()
-  await expect(page.getByText('Dein erstes Paket ist gesendet.')).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Beim Lernen helfen' })).toBeChecked()
   await page.getByRole('switch', { name: 'Beim Lernen helfen' }).click()
   await expect(page.getByText('auf dem Server gelöscht')).toBeVisible()
+  await page.getByRole('switch', { name: 'Beim Lernen helfen' }).click()
+  await expect(page.getByText('Dein erstes Paket ist gesendet.')).toBeVisible()
 
   await page.goto('/mehr/feedback')
   await page.getByText('Lob', { exact: true }).click()

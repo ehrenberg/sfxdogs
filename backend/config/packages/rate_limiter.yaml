@@ -32,6 +32,6 @@ framework:
             lock_factory: null
         learning_client:
             policy: sliding_window
-            limit: 10
+            limit: 60
             interval: '1 hour'
             lock_factory: null

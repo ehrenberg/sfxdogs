@@ -47,6 +47,7 @@ Freigabe:
 
 ## Folgen
 
+- Weil Lernen jetzt für die meisten an ist, teilen sich mehr Geräte dieselbe IP, etwa im Mobilfunk. Die Begrenzung für Lernanfragen steigt deshalb von 10 auf 60 je Stunde und IP. Aufgefallen im Lauf gegen das echte Backend.
 - `CLAUDE.md` und `design/README.md` nennen die Ausnahme für das Lernen.
 - Wer die App vor dem 11.12.2026 hatte, sieht die Frage auf der Startseite.
 - Ohne Schwelle kann ein Begriff eines einzelnen Geräts in der Pflege stehen. Das ist gewollt und im Datenschutztext gesagt.
