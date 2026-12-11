@@ -8,12 +8,13 @@ import type { LearningPreview } from './domain/learningText'
 
 export const useLearningStore = defineStore('learning', () => {
   const data = dataLayer()
-  const enabledSetting = useLive(() => data.settings.watch(learningEnabledKey), null)
+  const enabledSetting = useLive(() => data.settings.watch(learningEnabledKey), false)
   const preview = ref<LearningPreview | null>(null)
   const candidates = ref<LearningCandidate[]>([])
   const suggestions = useLive(() => data.learning.watchSuggestions(), [])
 
   const enabled = computed(() => enabledSetting.state.value === true)
+  const undecided = computed(() => enabledSetting.state.value === null)
 
   async function loadPreview(): Promise<void> {
     preview.value = await data.learning.preview()
@@ -43,8 +44,24 @@ export const useLearningStore = defineStore('learning', () => {
     }
   }
 
+  async function choose(wanted: boolean): Promise<void> {
+    if (wanted) {
+      await data.learning.enable()
+    } else {
+      await data.learning.decline()
+    }
+  }
+
+  async function join(): Promise<void> {
+    await data.learning.enable()
+    await sendQuietly()
+  }
+
   return {
     enabled,
+    undecided,
+    choose,
+    join,
     preview,
     candidates,
     suggestions: suggestions.state,

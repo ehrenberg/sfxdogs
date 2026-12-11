@@ -42,24 +42,23 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(RequestLimiter::class)]
 final class LearningTest extends ApiTestCase
 {
-    public function testZeigtEinenBegriffErstAbZehnGeraetenUndLaesstIhnFreigeben(): void
+    public function testZeigtDerPflegeEinenBegriffAbDemErstenGeraetUndLaesstIhnFreigeben(): void
     {
-        for ($device = 1; $device <= 9; ++$device) {
-            $this->send($device, [['kind' => 'tag', 'text' => '  Bau   Stelle '], ['kind' => 'topic', 'text' => 'Nur ich ' . $device]]);
-            self::assertSame(204, $this->statusCode());
-        }
+        $this->signIn('admin@example.org');
+        self::assertSame(['visibleFrom' => 1, 'contributors' => 0, 'terms' => []], $this->api('GET', '/api/admin/learning'));
+
+        $this->send(1, [['kind' => 'tag', 'text' => '  Bau   Stelle '], ['kind' => 'topic', 'text' => 'Nur ich']]);
+        self::assertSame(204, $this->statusCode());
+        $this->send(2, [['kind' => 'tag', 'text' => 'bau stelle'], ['kind' => 'tag', 'text' => 'BAU STELLE']]);
         self::assertSame(['terms' => []], $this->api('GET', '/api/learning/terms', null, '203.0.113.77'));
         self::assertSame(200, $this->statusCode());
-        $this->signIn('admin@example.org');
-        $before = $this->api('GET', '/api/admin/learning');
-        self::assertSame(['visibleFrom' => 10, 'contributors' => 9, 'terms' => []], $before);
 
-        $this->send(10, [['kind' => 'tag', 'text' => 'bau stelle'], ['kind' => 'tag', 'text' => 'BAU STELLE']]);
         $terms = self::map($this->api('GET', '/api/admin/learning')['terms'] ?? null);
-        self::assertCount(1, $terms);
+        self::assertCount(2, $terms);
         $term = self::map($terms[0] ?? null);
-        self::assertSame(['terms' => []], $this->api('GET', '/api/learning/terms', null, '203.0.113.77'));
-        self::assertSame(['tag', 'bau stelle', 10, false], [$term['kind'] ?? null, $term['text'] ?? null, $term['devices'] ?? null, $term['approved'] ?? null]);
+        $single = self::map($terms[1] ?? null);
+        self::assertSame(['tag', 'bau stelle', 2, false], [$term['kind'] ?? null, $term['text'] ?? null, $term['devices'] ?? null, $term['approved'] ?? null]);
+        self::assertSame(['topic', 'nur ich', 1, false], [$single['kind'] ?? null, $single['text'] ?? null, $single['devices'] ?? null, $single['approved'] ?? null]);
 
         $this->api('PUT', '/api/admin/learning/' . self::text($term['id'] ?? null) . '/approved', ['approved' => true]);
         self::assertSame(204, $this->statusCode());
@@ -83,26 +82,41 @@ final class LearningTest extends ApiTestCase
         self::assertSame(404, $this->statusCode());
     }
 
+    public function testEinFreigegebenerBegriffBleibtInDerAuswahlAuchWennIhnKeinGeraetMehrNennt(): void
+    {
+        $this->send(1, [['kind' => 'aid', 'text' => 'Schleppleine'], ['kind' => 'aid', 'text' => 'Futterdummy']]);
+        $this->signIn('admin@example.org');
+        $terms = self::map($this->api('GET', '/api/admin/learning')['terms'] ?? null);
+        self::assertSame(['futterdummy', 'schleppleine'], array_map(static fn (mixed $term): mixed => self::map($term)['text'] ?? null, $terms));
+        $this->api('PUT', '/api/admin/learning/' . self::text(self::map($terms[1] ?? null)['id'] ?? null) . '/approved', ['approved' => true]);
+
+        $this->api('DELETE', '/api/learning/packages/' . $this->contributor(1), null, '203.0.113.98');
+        self::assertSame(204, $this->statusCode());
+
+        $left = self::map($this->api('GET', '/api/admin/learning')['terms'] ?? null);
+        self::assertCount(1, $left);
+        self::assertSame(['schleppleine', 0, true], [self::map($left[0] ?? null)['text'] ?? null, self::map($left[0] ?? null)['devices'] ?? null, self::map($left[0] ?? null)['approved'] ?? null]);
+        self::assertSame(['terms' => [['kind' => 'aid', 'text' => 'Schleppleine']]], $this->api('GET', '/api/learning/terms', null, '203.0.113.77'));
+    }
+
     public function testErsetztDasPaketEinesGeraetsUndVergisstEsAufWunsch(): void
     {
-        for ($device = 1; $device <= 10; ++$device) {
-            $this->send($device, [['kind' => 'aid', 'text' => 'Schleppleine']]);
-        }
+        $this->send(1, [['kind' => 'aid', 'text' => 'Schleppleine']]);
+        $this->send(2, [['kind' => 'aid', 'text' => 'Schleppleine']]);
         $this->signIn('admin@example.org');
         self::assertCount(1, self::map($this->api('GET', '/api/admin/learning')['terms'] ?? null));
 
-        $this->send(10, [['kind' => 'aid', 'text' => 'Futterdummy']], '203.0.113.99');
+        $this->send(2, [['kind' => 'aid', 'text' => 'Futterdummy']], '203.0.113.99');
         self::assertSame(204, $this->statusCode());
         $after = $this->api('GET', '/api/admin/learning');
-        self::assertSame([], $after['terms'] ?? null);
-        self::assertSame(10, $after['contributors'] ?? null);
+        self::assertSame(['futterdummy', 'schleppleine'], array_map(static fn (mixed $term): mixed => self::map($term)['text'] ?? null, self::map($after['terms'] ?? null)));
+        self::assertSame(2, $after['contributors'] ?? null);
 
-        $this->send(10, [['kind' => 'aid', 'text' => 'Schleppleine']], '203.0.113.99');
         $this->api('DELETE', '/api/learning/packages/' . $this->contributor(1), null, '203.0.113.98');
         self::assertSame(204, $this->statusCode());
         $forgotten = $this->api('GET', '/api/admin/learning');
-        self::assertSame([], $forgotten['terms'] ?? null);
-        self::assertSame(9, $forgotten['contributors'] ?? null);
+        self::assertSame(['futterdummy'], array_map(static fn (mixed $term): mixed => self::map($term)['text'] ?? null, self::map($forgotten['terms'] ?? null)));
+        self::assertSame(1, $forgotten['contributors'] ?? null);
     }
 
     public function testSpeichertDieKennungNurAlsHash(): void

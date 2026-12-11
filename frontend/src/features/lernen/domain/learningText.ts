@@ -55,6 +55,13 @@ export function previewRows(preview: LearningPreview): PreviewRow[] {
   ]
 }
 
+export const onboardingDescription =
+  'Einmal pro Woche gehen Begriffe wie Themen und Hilfsmittel raus, ohne Bezug zu dir. Nie Notizen, Namen oder Gesundheit. Unter Mehr siehst du jede Zeile und kannst es ausschalten.'
+
+export const inviteTitle = 'Hilfst du beim Lernen mit?'
+export const inviteText =
+  'Einmal pro Woche gehen Begriffe wie Themen und Hilfsmittel raus, ohne Bezug zu dir. Daraus werden Vorschläge für alle. Nie Notizen, Namen oder Gesundheit.'
+
 export function learningSubtitle(enabled: boolean): string {
   return enabled ? 'Ist an' : 'Ist aus'
 }

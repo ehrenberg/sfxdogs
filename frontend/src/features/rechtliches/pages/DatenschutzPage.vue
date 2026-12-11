@@ -73,17 +73,22 @@ import SfxCard from '@/ui/SfxCard.vue'
     <SfxCard class="datenschutz__card">
       <h2>Beim Lernen helfen</h2>
       <p>
-        Das ist aus, bis du es unter Mehr einschaltest (Art. 6 Abs. 1 lit. a DSGVO). Dann sendet die
-        App einmal pro Woche deine eigenen Tags zur Umgebung, die Namen deiner Themen, Methoden und
-        Hilfsmittel, drei Zähler, die App Version und eine zufällige Kennung. Die Seite zeigt dir
-        vorher genau diese Zeilen. Einzelne Begriffe kannst du dort abwählen. Solange es an ist,
-        holt die App dabei die Liste der freigegebenen Begriffe und zeigt sie dir als Vorschlag.
+        Beim Einrichten ist das vorausgewählt und du kannst es dort gleich ausschalten. Wer die App
+        schon hatte, wird auf der Startseite gefragt. Vorher wird nichts gesendet (Art. 6 Abs. 1
+        lit. f DSGVO, unser Interesse an besseren Vorschlägen). Du kannst jederzeit unter Mehr
+        widersprechen. Ist es an, sendet die App einmal pro Woche deine eigenen Tags zur Umgebung,
+        die Namen deiner Themen, Methoden und Hilfsmittel, drei Zähler, die App Version und eine
+        zufällige Kennung. Die Seite unter Mehr zeigt dir genau diese Zeilen. Einzelne Begriffe
+        kannst du dort abwählen. Solange es an ist, holt die App dabei die Liste der freigegebenen
+        Begriffe und zeigt sie dir als Vorschlag.
       </p>
       <p>
         Nie dabei sind Notizen, Freitexte, Gesundheit, Namen deiner Hunde, Orte, Fotos und deine
-        Mailadresse. Die Kennung speichern wir nur als Prüfsumme. Ein Begriff wird für uns erst
-        sichtbar, wenn ihn zehn Geräte gesendet haben. Schaltest du es aus, löschen wir, was von dir
-        da war.
+        Mailadresse. Die Kennung speichern wir nur als Prüfsumme. Wir sehen einen Begriff, sobald
+        ihn ein Gerät sendet, und wie viele Geräte ihn nennen. Wir sehen nicht, von wem er kommt.
+        Trag deshalb keine Namen von Menschen in Tags, Themen, Methoden oder Hilfsmittel ein, oder
+        wähl solche Begriffe ab. Schaltest du es aus, löschen wir, was von dir da war. Begriffe, die
+        schon in die Auswahl für alle übernommen sind, bleiben dort.
       </p>
     </SfxCard>
     <SfxCard class="datenschutz__card">

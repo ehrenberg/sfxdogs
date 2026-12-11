@@ -14,7 +14,7 @@ use Symfony\Component\Uid\Uuid;
 
 final readonly class LearningStore
 {
-    public const int VISIBLE_FROM_DEVICES = 10;
+    public const int VISIBLE_FROM_DEVICES = 1;
 
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -74,7 +74,12 @@ final readonly class LearningStore
      */
     public function visibleTerms(): array
     {
-        return array_map(static fn (array $entry): array => $entry['term']->describe($entry['devices']), $this->termsOverThreshold());
+        /** @var list<array{entry: LearningTerm, devices: int|numeric-string}> $rows */
+        $rows = $this->entityManager->createQuery('SELECT term AS entry, COUNT(sighting.id) AS devices FROM ' . LearningTerm::class . ' term LEFT JOIN ' . LearningSighting::class . ' sighting WITH sighting.term = term GROUP BY term.id HAVING COUNT(sighting.id) >= :threshold OR term.approved = true ORDER BY devices DESC, term.text ASC')
+            ->setParameter('threshold', self::VISIBLE_FROM_DEVICES)
+            ->getResult();
+
+        return array_map(static fn (array $row): array => $row['entry']->describe((int) $row['devices']), $rows);
     }
 
     /**
@@ -82,29 +87,14 @@ final readonly class LearningStore
      */
     public function approvedTerms(): array
     {
-        $approved = array_filter($this->termsOverThreshold(), static fn (array $entry): bool => $entry['term']->isApproved());
+        $approved = $this->entityManager->getRepository(LearningTerm::class)->findBy(['approved' => true], ['label' => 'ASC', 'id' => 'ASC']);
 
-        return array_values(array_map(static fn (array $entry): array => $entry['term']->suggestion(), $approved));
+        return array_map(static fn (LearningTerm $term): array => $term->suggestion(), $approved);
     }
 
-    /**
-     * @return list<array{term: LearningTerm, devices: int}>
-     */
-    private function termsOverThreshold(): array
+    public function approvedCount(): int
     {
-        /** @var list<array{term: string, devices: int|numeric-string}> $rows */
-        $rows = $this->entityManager->createQuery('SELECT IDENTITY(sighting.term) AS term, COUNT(sighting.id) AS devices FROM ' . LearningSighting::class . ' sighting GROUP BY sighting.term HAVING COUNT(sighting.id) >= :threshold ORDER BY devices DESC')
-            ->setParameter('threshold', self::VISIBLE_FROM_DEVICES)
-            ->getArrayResult();
-        $visible = [];
-        foreach ($rows as $row) {
-            $term = $this->entityManager->find(LearningTerm::class, $row['term']);
-            if ($term instanceof LearningTerm) {
-                $visible[] = ['term' => $term, 'devices' => (int) $row['devices']];
-            }
-        }
-
-        return $visible;
+        return $this->entityManager->getRepository(LearningTerm::class)->count(['approved' => true]);
     }
 
     public function contributorCount(): int

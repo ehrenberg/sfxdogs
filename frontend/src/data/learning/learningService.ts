@@ -252,6 +252,10 @@ export class LearningService {
     await this.sources.settings.set(learningEnabledKey, true)
   }
 
+  async decline(): Promise<void> {
+    await this.sources.settings.set(learningEnabledKey, false)
+  }
+
   async disable(): Promise<void> {
     await this.sources.settings.set(learningEnabledKey, false)
     await this.sources.settings.set(learningSentKey, null)

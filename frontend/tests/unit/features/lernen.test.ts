@@ -136,7 +136,7 @@ describe('Vorschläge beim Anlegen', () => {
   it('schlägt ein Hilfsmittel vor', async () => {
     const { mountApp, layer } = await withSuggestions()
     await layer.learning.enable()
-    await mountApp('/snacks')
+    await mountApp('/tasche')
     await settle()
     await click('Hilfsmittel')
     await click('Hilfsmittel anlegen')
@@ -277,8 +277,68 @@ describe('LernenPage', () => {
   })
 })
 
+describe('Lernen ist vorausgewählt', () => {
+  it('fragt bestehende Geräte auf der Startseite und sendet erst nach der Antwort', async () => {
+    const server = createFakeServer()
+    const { mountApp, layer } = await createHarness({ fetcher: server.device() })
+    const app = await mountApp('/')
+    expect(app.text()).toContain('Hilfst du beim Lernen mit?')
+    expect(server.requests.filter((request) => request.path.includes('learning'))).toEqual([])
+
+    await click('Mitmachen')
+    expect(await layer.settings.get(learningEnabledKey)).toBe(true)
+    expect(server.learningPackages.size).toBe(1)
+    expect(app.text()).not.toContain('Hilfst du beim Lernen mit?')
+  })
+
+  it('merkt sich ein Nein und fragt nicht wieder', async () => {
+    const server = createFakeServer()
+    const { mountApp, layer } = await createHarness({ fetcher: server.device() })
+    const app = await mountApp('/')
+    await click('Lieber nicht')
+    expect(await layer.settings.get(learningEnabledKey)).toBe(false)
+    expect(app.text()).not.toContain('Hilfst du beim Lernen mit?')
+    expect(server.requests).toEqual([])
+  })
+
+  it('bleibt ruhig, wenn beim Mitmachen kein Netz da ist', async () => {
+    const server = createFakeServer()
+    server.offline = true
+    const { mountApp, layer } = await createHarness({ fetcher: server.device() })
+    const app = await mountApp('/')
+    await click('Mitmachen')
+    expect(await layer.settings.get(learningEnabledKey)).toBe(true)
+    expect(app.find('h1').text()).toBe('Heute mit Bruno')
+  })
+
+  it('ist beim Einrichten an und lässt sich dort ausschalten', async () => {
+    const server = createFakeServer()
+    const { mountApp, layer } = await createHarness({ dogs: [], fetcher: server.device() })
+    const app = await mountApp('/willkommen/hund')
+    const toggle = app.find('[role="switch"]')
+    expect(toggle.attributes('aria-checked')).toBe('true')
+    expect(toggle.text()).toContain('Nie Notizen, Namen oder Gesundheit.')
+    await toggle.trigger('click')
+    await fill('Name', 'Bruno')
+    await click('Weiter')
+    expect(await layer.settings.get(learningEnabledKey)).toBe(false)
+    expect(server.requests).toEqual([])
+  })
+
+  it('übernimmt die Vorauswahl beim Einrichten, sendet aber erst beim nächsten Start', async () => {
+    const server = createFakeServer()
+    const { mountApp, layer } = await createHarness({ dogs: [], fetcher: server.device() })
+    const app = await mountApp('/willkommen/hund')
+    await fill('Name', 'Bruno')
+    await click('Weiter')
+    expect(await layer.settings.get(learningEnabledKey)).toBe(true)
+    expect(app.text()).not.toContain('Hilfst du beim Lernen mit?')
+    expect(server.learningPackages.size).toBe(0)
+  })
+})
+
 describe('Pflege: Lernen aus Eingaben', () => {
-  it('zeigt Begriffe über der Schwelle und gibt sie frei', async () => {
+  it('zeigt neue Begriffe und übernimmt sie in die Auswahl', async () => {
     const server = createFakeServer()
     server.adminEmails = ['admin@example.org']
     server.learningTerms.push({
@@ -291,17 +351,18 @@ describe('Pflege: Lernen aus Eingaben', () => {
     const { mountApp, layer } = await createHarness({ fetcher: server.device() })
     await layer.account.requestLogin('admin@example.org')
     await layer.account.verify({ email: 'admin@example.org', code: server.code })
-    const app = await mountApp('/admin')
+    const app = await mountApp('/admin/begriffe')
 
-    expect(app.text()).toContain('Lernen aus Eingaben')
-    expect(app.text()).toContain('Begriffe erscheinen ab 10 Geräten.')
+    expect(app.find('h1').text()).toBe('Begriffe')
+    expect(app.text()).toContain('sobald ihn ein Gerät sendet')
+    expect(app.text()).toContain('Noch nichts übernommen.')
     expect(app.text()).toContain('baustelle')
     expect(app.text()).toContain('12 Geräte')
 
-    await click('Begriff freigeben')
+    await click('In die Auswahl übernehmen')
     expect(server.learningTerms[0]?.approved).toBe(true)
-    expect(app.text()).toContain('Freigegeben')
-    await click('Freigabe zurückziehen')
+    expect(app.text()).toContain('Gerade kein neuer Begriff.')
+    await click('Aus der Auswahl nehmen')
     expect(server.learningTerms[0]?.approved).toBe(false)
 
     await fill('Schreibweise für baustelle', ' ')
@@ -313,13 +374,13 @@ describe('Pflege: Lernen aus Eingaben', () => {
     expect(app.find('input').exists()).toBe(true)
   })
 
-  it('sagt, wenn noch nichts über der Schwelle liegt', async () => {
+  it('sagt, wenn noch kein Begriff da ist', async () => {
     const server = createFakeServer()
     server.adminEmails = ['admin@example.org']
     const { mountApp, layer } = await createHarness({ fetcher: server.device() })
     await layer.account.requestLogin('admin@example.org')
     await layer.account.verify({ email: 'admin@example.org', code: server.code })
-    const app = await mountApp('/admin')
-    expect(app.text()).toContain('Noch kein Begriff über der Schwelle.')
+    const app = await mountApp('/admin/begriffe')
+    expect(app.text()).toContain('Gerade kein neuer Begriff.')
   })
 })

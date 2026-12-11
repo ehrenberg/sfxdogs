@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
+import { test as bare } from '@playwright/test'
 import type { Page } from '@playwright/test'
-import { dogName, expect, test } from './fixtures'
+import { createFirstDog, dogName, expect } from './fixtures'
 import { wcagTags } from './pages'
 
-test.use({ serviceWorkers: 'block' })
+bare.use({ serviceWorkers: 'block' })
 
 interface Sent {
   method: string
@@ -30,67 +31,89 @@ async function mockApi(page: Page): Promise<Sent[]> {
   return sent
 }
 
-test('Lernen ist aus, zeigt das Paket und sendet erst nach dem Einschalten genau das', async ({
-  page,
-}) => {
-  const sent = await mockApi(page)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/themen')
-  await page.getByRole('button', { name: 'Thema anlegen' }).click()
-  const sheet = page.getByRole('dialog', { name: 'Neues Thema' })
-  await sheet.getByLabel('Was übt ihr?').fill('Bahn fahren')
-  await sheet.getByRole('button', { name: 'Thema speichern' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Bahn fahren' })).toBeVisible()
+bare(
+  'Lernen ist nach dem Einrichten an, zeigt das Paket und sendet genau das',
+  async ({ page }) => {
+    await createFirstDog(page, true)
+    const sent = await mockApi(page)
+    const packages = (): Sent[] =>
+      sent.filter((request) => request.path === '/api/learning/packages')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/mehr')
+    await page.getByRole('link', { name: /Beim Lernen helfen/ }).click()
+    const toggle = page.getByRole('switch', { name: 'Beim Lernen helfen' })
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+    await expect.poll(() => packages().length).toBe(1)
+    const first: unknown = JSON.parse(packages()[0]?.body ?? '{}')
+    expect(first).toMatchObject({ terms: [], entries: 0, walks: 0, dogs: 1 })
+    expect(Object.keys(first as object).sort()).toEqual([
+      'appVersion',
+      'contributorId',
+      'dogs',
+      'entries',
+      'terms',
+      'walks',
+    ])
+    expect(packages()[0]?.body).not.toContain(dogName)
+    await expectNoViolations(page)
 
-  await page.goto('/mehr')
-  await page.getByRole('link', { name: /Beim Lernen helfen/ }).click()
-  const toggle = page.getByRole('switch', { name: 'Beim Lernen helfen' })
-  await expect(toggle).toHaveAttribute('aria-checked', 'false')
-  await expect(page.getByRole('definition').filter({ hasText: 'Bahn fahren' })).toBeVisible()
-  await expect(page.getByRole('checkbox', { name: 'Bahn fahren' })).toBeChecked()
-  await expectNoViolations(page)
-  expect(sent.filter((request) => request.path.includes('learning'))).toEqual([])
+    await toggle.click()
+    await expect(page.getByText('auf dem Server gelöscht')).toBeVisible()
+    expect(
+      sent.filter(
+        (request) =>
+          request.method === 'DELETE' && request.path.startsWith('/api/learning/packages/'),
+      ),
+    ).toHaveLength(1)
 
-  await toggle.click()
-  await expect(page.getByText('Dein erstes Paket ist gesendet.')).toBeVisible()
-  await expectNoViolations(page)
-  const packages = sent.filter((request) => request.path === '/api/learning/packages')
-  expect(packages).toHaveLength(1)
-  const body: unknown = JSON.parse(packages[0]?.body ?? '{}')
-  expect(body).toMatchObject({
-    terms: [{ kind: 'topic', text: 'Bahn fahren' }],
-    entries: 0,
-    walks: 0,
-    dogs: 1,
-  })
-  expect(Object.keys(body as object).sort()).toEqual([
-    'appVersion',
-    'contributorId',
-    'dogs',
-    'entries',
-    'terms',
-    'walks',
-  ])
-  expect(packages[0]?.body).not.toContain(dogName)
+    await page.goto('/themen')
+    await page.getByRole('button', { name: 'Thema anlegen' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Neues Thema' })
+    await sheet.getByLabel('Was übt ihr?').fill('Bahn fahren')
+    await sheet.getByRole('button', { name: 'Thema speichern' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Bahn fahren' })).toBeVisible()
 
-  await page.getByText('Bahn fahren', { exact: true }).last().click()
-  await expect(page.getByRole('checkbox', { name: 'Bahn fahren' })).not.toBeChecked()
-  await expect(page.getByRole('definition').filter({ hasText: 'Bahn fahren' })).toBeHidden()
-  await expect
-    .poll(() => sent.filter((request) => request.path === '/api/learning/packages').length)
-    .toBe(2)
-  const replaced: unknown = JSON.parse(
-    sent.filter((request) => request.path === '/api/learning/packages')[1]?.body ?? '{}',
-  )
-  expect(replaced).toMatchObject({ terms: [] })
-  await expectNoViolations(page)
+    await page.goto('/mehr/lernen')
+    await expect(toggle).toHaveAttribute('aria-checked', 'false')
+    await expect(page.getByRole('definition').filter({ hasText: 'Bahn fahren' })).toBeVisible()
+    await expect(page.getByRole('checkbox', { name: 'Bahn fahren' })).toBeChecked()
+    expect(packages()).toHaveLength(1)
 
-  await toggle.click()
-  await expect(page.getByText('auf dem Server gelöscht')).toBeVisible()
-  expect(
-    sent.filter(
-      (request) =>
-        request.method === 'DELETE' && request.path.startsWith('/api/learning/packages/'),
-    ),
-  ).toHaveLength(1)
-})
+    await toggle.click()
+    await expect(page.getByText('Dein erstes Paket ist gesendet.')).toBeVisible()
+    expect(packages()).toHaveLength(2)
+    expect(JSON.parse(packages()[1]?.body ?? '{}')).toMatchObject({
+      terms: [{ kind: 'topic', text: 'Bahn fahren' }],
+    })
+
+    await page.getByText('Bahn fahren', { exact: true }).last().click()
+    await expect(page.getByRole('checkbox', { name: 'Bahn fahren' })).not.toBeChecked()
+    await expect(page.getByRole('definition').filter({ hasText: 'Bahn fahren' })).toBeHidden()
+    await expect.poll(() => packages().length).toBe(3)
+    expect(JSON.parse(packages()[2]?.body ?? '{}')).toMatchObject({ terms: [] })
+    await expectNoViolations(page)
+  },
+)
+
+bare(
+  'beim Einrichten lässt sich Lernen ausschalten, dann wird nichts gesendet',
+  async ({ page }) => {
+    const sent = await mockApi(page)
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Los geht’s' }).click()
+    const toggle = page.getByRole('switch', { name: /Beim Lernen helfen/ })
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+    await expectNoViolations(page)
+    await toggle.click()
+    await page.getByLabel('Name').fill(dogName)
+    await page.getByRole('button', { name: 'Weiter' }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(dogName)
+    await expect(page.getByText('Hilfst du beim Lernen mit?')).toBeHidden()
+    await page.goto('/mehr/lernen')
+    await expect(page.getByRole('switch', { name: 'Beim Lernen helfen' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    )
+    expect(sent.filter((request) => request.path.includes('learning'))).toEqual([])
+  },
+)

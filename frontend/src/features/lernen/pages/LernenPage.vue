@@ -41,9 +41,10 @@ async function onToggle(wanted: boolean): Promise<void> {
     <BackBar to="/mehr" label="Mehr" />
     <PageTitle title="Beim Lernen helfen" />
     <p>
-      Wenn du magst, schickt die App einmal pro Woche ein kleines Paket. Daraus entstehen bessere
-      Vorschläge für alle. Ab zehn Geräten wird ein Begriff sichtbar, Basti gibt ihn frei. Wer
-      mithilft, sieht freigegebene Begriffe als Vorschlag beim Anlegen.
+      Die App schickt einmal pro Woche ein kleines Paket. Daraus entstehen bessere Vorschläge für
+      alle. Basti sieht die Begriffe ohne Bezug zu dir und nimmt passende in die Auswahl auf. Wer
+      mithilft, sieht sie als Vorschlag beim Anlegen. Du kannst jeden Begriff abwählen oder alles
+      ausschalten.
     </p>
 
     <SfxToggle

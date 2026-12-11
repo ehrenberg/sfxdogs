@@ -9,6 +9,8 @@ import SurveyCard from '@/features/feedback/components/SurveyCard.vue'
 import { useFeedbackStore } from '@/features/feedback/store'
 import { useDogsStore } from '@/features/hunde/store'
 import { useAccountStore } from '@/features/konto/store'
+import { inviteText, inviteTitle } from '@/features/lernen/domain/learningText'
+import { useLearningStore } from '@/features/lernen/store'
 import { ratioText } from '@/features/schnellcheck/domain/ratio'
 import { useWalksStore } from '@/features/schnellcheck/store'
 import { useTopicsStore } from '@/features/themen/store'
@@ -35,6 +37,7 @@ const walks = useWalksStore()
 const topics = useTopicsStore()
 const account = useAccountStore()
 const feedback = useFeedbackStore()
+const learning = useLearningStore()
 
 const dogName = computed(() => dogs.currentDog?.name ?? 'deinem Hund')
 const days = computed(() =>
@@ -138,6 +141,15 @@ onMounted(() => {
       <template #action>
         <SfxButton variant="text" to="/mehr/konto">Konto anlegen</SfxButton>
         <SfxButton variant="text" @click="account.postponeHint">Später</SfxButton>
+      </template>
+    </InfoBanner>
+
+    <InfoBanner v-if="learning.undecided" :title="inviteTitle" icon="funke">
+      {{ inviteText }}
+      <template #action>
+        <SfxButton variant="text" @click="learning.join">Mitmachen</SfxButton>
+        <SfxButton variant="text" @click="learning.choose(false)">Lieber nicht</SfxButton>
+        <SfxButton variant="text" to="/mehr/lernen">Was gesendet wird</SfxButton>
       </template>
     </InfoBanner>
 
